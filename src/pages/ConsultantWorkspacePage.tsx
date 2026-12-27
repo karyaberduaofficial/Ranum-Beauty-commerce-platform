@@ -11,6 +11,7 @@ import {
 } from 'lucide-react';
 import { useRanum } from '../context/RanumStore';
 import { ConsultantAvatar } from '../components/ConsultantAvatar';
+import { BrandLogo } from '../components/BrandLogo';
 import { formatIDR } from '../utils/format';
 
 export const ConsultantWorkspacePage: React.FC = () => {
@@ -63,7 +64,7 @@ export const ConsultantWorkspacePage: React.FC = () => {
   ];
 
   return (
-    <div className="min-h-dvh bg-[#FAF8F5] text-[#302A28]">
+    <div className="ranum-page-enter min-h-dvh bg-[#FAF8F5] text-[#302A28]">
       {/* Mode A Clean Operational Topbar */}
       <header className="sticky top-0 z-30 border-b border-[#E6DDD3] bg-white">
         <div className="ranum-container flex flex-wrap items-center justify-between gap-3 py-3">
@@ -79,8 +80,8 @@ export const ConsultantWorkspacePage: React.FC = () => {
               <ArrowLeft className="h-3.5 w-3.5" /> Storefront
             </button>
             <div>
-              <div className="flex items-center gap-2">
-                <span className="font-editorial text-xl font-bold tracking-[0.14em]">RANUM</span>
+              <div className="flex items-center gap-2.5">
+                <BrandLogo variant="secondary" className="h-6 w-auto object-contain" />
                 <span className="rounded-md bg-[#EBF5EF] px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-[#1F6B43]">
                   Beauty Consultant Workspace
                 </span>

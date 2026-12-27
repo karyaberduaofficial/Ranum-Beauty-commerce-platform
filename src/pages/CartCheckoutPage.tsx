@@ -3,6 +3,7 @@ import {
   AlertTriangle,
   CheckCircle2,
   CreditCard,
+  Download,
   FileText,
   MapPin,
   Package,
@@ -16,7 +17,10 @@ import {
 import { useRanum } from '../context/RanumStore';
 import type { Order } from '../types';
 import { formatIDR } from '../utils/format';
+import { downloadOrderInvoicePdf } from '../utils/pdfExport';
 import { ModalDialog } from '../components/ModalDialog';
+import { BrandLogo } from '../components/BrandLogo';
+import { Reveal } from '../components/MotionPrimitives';
 
 export const CartCheckoutPage: React.FC = () => {
   const {
@@ -465,7 +469,7 @@ export const CartCheckoutPage: React.FC = () => {
               type="checkbox"
               checked={agreeTerms}
               onChange={(e) => setAgreeTerms(e.target.checked)}
-              className="mt-0.5 accent-[#743E49]"
+              className="ranum-checkbox mt-0.5"
             />
             Saya menyetujui Syarat &amp; Ketentuan, estimasi pengiriman {regionAffected ? '(termasuk kondisi Overload)' : ''}, dan verifikasi pembayaran melalui webhook server.
           </label>
@@ -583,12 +587,13 @@ export const CartCheckoutPage: React.FC = () => {
       >
         {invoiceOrder && (
           <div className="print-only-sheet space-y-6">
-            {/* Invoice Sheet */}
+            {/* Invoice Sheet with Official RANUM Logo */}
+            <Reveal variant="fade">
             <div className="rounded-xl border border-[#302A28]/20 bg-white p-6">
-              <div className="flex flex-wrap items-start justify-between gap-4 border-b-2 border-[#302A28] pb-4">
+              <div className="flex flex-wrap items-start justify-between gap-4 border-b-2 border-[#743E49] pb-4">
                 <div>
-                  <div className="font-editorial text-3xl font-bold tracking-[0.16em]">RANUM</div>
-                  <div className="text-xs text-[#6E635E]">PT Ranum Kosmetika Nusantara · Jakarta Selatan, Indonesia</div>
+                  <BrandLogo variant="secondary" className="h-9 w-auto object-contain" />
+                  <div className="mt-1 text-xs text-[#6E635E]">PT Ranum Kosmetika Nusantara &middot; Jakarta Selatan, Indonesia</div>
                 </div>
                 <div className="text-right">
                   <div className="text-sm font-extrabold tracking-wider text-[#743E49]">INVOICE RESMI</div>
@@ -659,6 +664,7 @@ export const CartCheckoutPage: React.FC = () => {
                 </div>
               </div>
             </div>
+            </Reveal>
 
             {/* Packing Slip with QR */}
             <div className="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-dashed border-[#B99A83] bg-[#FAF8F5] p-4 text-xs">
@@ -687,13 +693,25 @@ export const CartCheckoutPage: React.FC = () => {
                   </div>
                 </div>
               </div>
-              <button
-                type="button"
-                onClick={() => window.print()}
-                className="no-print inline-flex items-center gap-1.5 rounded-xl bg-[#743E49] px-4 py-2.5 text-xs font-semibold text-white hover:bg-[#5C2E38]"
-              >
-                <Printer className="h-4 w-4" /> Cetak / Simpan PDF
-              </button>
+              <div className="no-print flex flex-wrap gap-2">
+                <button
+                  type="button"
+                  onClick={async () => {
+                    const fname = await downloadOrderInvoicePdf(invoiceOrder);
+                    pushToast('success', `Invoice PDF resmi ${fname} berhasil diunduh.`);
+                  }}
+                  className="inline-flex items-center gap-1.5 rounded-xl bg-[#743E49] px-4 py-2.5 text-xs font-semibold text-white hover:bg-[#5C2E38]"
+                >
+                  <Download className="h-4 w-4" /> Unduh Invoice PDF
+                </button>
+                <button
+                  type="button"
+                  onClick={() => window.print()}
+                  className="inline-flex items-center gap-1.5 rounded-xl border border-[#302A28] bg-white px-4 py-2.5 text-xs font-semibold text-[#302A28] hover:bg-[#FAF7F3]"
+                >
+                  <Printer className="h-4 w-4" /> Cetak
+                </button>
+              </div>
             </div>
           </div>
         )}

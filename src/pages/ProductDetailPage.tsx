@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import {
   Check,
   Heart,
@@ -14,6 +14,8 @@ import { useRanum } from '../context/RanumStore';
 import { formatIDR } from '../utils/format';
 import { ModalDialog } from '../components/ModalDialog';
 import { ProductCard } from '../components/ProductCard';
+import { BrandLogo } from '../components/BrandLogo';
+import { Reveal } from '../components/MotionPrimitives';
 
 interface ProductDetailPageProps {
   slug: string;
@@ -57,6 +59,14 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({ slug }) =>
   const [selectedBundleIds, setSelectedBundleIds] = useState<string[]>(() =>
     product.relatedIds.slice(0, 3)
   );
+
+  // Sync active variant & gallery whenever user navigates to a different product slug
+  useEffect(() => {
+    setSelectedVariantId(product.variants[0].id);
+    setActiveImgIdx(0);
+    setQty(1);
+    setSelectedBundleIds(product.relatedIds.slice(0, 3));
+  }, [product.id]);
 
   // Review & Q&A inputs
   const [revRating, setRevRating] = useState<number>(5);
@@ -113,13 +123,17 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({ slug }) =>
       {/* Main Split Product Showcase */}
       <div className="grid gap-8 lg:grid-cols-12">
         {/* Left Gallery */}
-        <div className="space-y-3 lg:col-span-6">
-          <div className="relative overflow-hidden rounded-2xl border border-[#E5D9CC] bg-[#FAF6F0]">
+        <Reveal variant="mask" className="space-y-3 lg:col-span-6">
+          <div className="relative overflow-hidden rounded-[26px] border border-[#E5D9CC] bg-[#FAF6F0]">
+            <div className="absolute left-4 top-4 z-10 inline-flex items-center gap-1.5 rounded-full border border-[#E5D9CC] bg-white/92 px-3 py-1 text-[10.5px] font-semibold text-[#765747]">
+              <BrandLogo variant="symbol" className="h-4 w-4 object-contain" alt="RANUM Official Packaging" />
+              Original RANUM Packaging
+            </div>
             <img
               src={product.images[activeImgIdx] ?? product.images[0]}
               alt={product.name}
               fetchPriority="high"
-              className="h-[360px] w-full object-contain p-6 sm:h-[460px]"
+              className="h-[360px] w-full object-contain p-6 transition-transform duration-500 hover:scale-[1.03] sm:h-[460px]"
             />
             <button
               type="button"
@@ -146,7 +160,7 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({ slug }) =>
               ))}
             </div>
           )}
-        </div>
+        </Reveal>
 
         {/* Right Purchase & Variant Specs */}
         <div className="space-y-5 lg:col-span-6">

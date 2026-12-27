@@ -4,6 +4,7 @@ import {
   BarChart3,
   Download,
   FileSpreadsheet,
+  FileText,
   Lock,
   Settings,
   ShieldCheck,
@@ -12,6 +13,9 @@ import {
 import { useRanum } from '../context/RanumStore';
 import { formatIDR, formatShortIDR } from '../utils/format';
 import { downloadCSV, downloadProfessionalExcel, type ReportKind } from '../utils/excelExport';
+import { downloadProfessionalPdf } from '../utils/pdfExport';
+import { BrandLogo } from '../components/BrandLogo';
+import { Reveal } from '../components/MotionPrimitives';
 
 type OwnerTab = 'executive' | 'reports' | 'rbac_audit' | 'settings';
 
@@ -38,7 +42,7 @@ export const OwnerDashboardPage: React.FC = () => {
   } = useRanum();
 
   const [tab, setTab] = useState<OwnerTab>('executive');
-  const [exportingKind, setExportingKind] = useState<ReportKind | null>(null);
+  const [exportingKey, setExportingKey] = useState<string | null>(null);
   const [maskPii, setMaskPii] = useState<boolean>(true);
   const [memDraft, setMemDraft] = useState(membershipConfig);
   const [newAdminName, setNewAdminName] = useState('');
@@ -73,30 +77,45 @@ export const OwnerDashboardPage: React.FC = () => {
     };
   }, [orders, products]);
 
+  const buildExportInput = (kind: ReportKind) => ({
+    kind,
+    exportedBy: `${currentUserLabel} (Owner)`,
+    role: 'Owner',
+    periodLabel: 'Des 2026',
+    filterSummary: `Status=All, MaskPII=${maskPii ? 'Ya' : 'Tidak'}`,
+    products,
+    orders,
+    batches,
+    movements: stockMovements,
+    consultants,
+    consultations,
+    loyaltyLedger,
+    maskPii,
+  });
+
   const handleExcelDownload = async (kind: ReportKind) => {
     try {
-      setExportingKind(kind);
-      const fname = await downloadProfessionalExcel({
-        kind,
-        exportedBy: `${currentUserLabel} (Owner)`,
-        role: 'Owner',
-        periodLabel: 'Des 2026',
-        filterSummary: `Status=All, MaskPII=${maskPii ? 'Ya' : 'Tidak'}`,
-        products,
-        orders,
-        batches,
-        movements: stockMovements,
-        consultants,
-        consultations,
-        loyaltyLedger,
-        maskPii,
-      });
+      setExportingKey(`${kind}-xlsx`);
+      const fname = await downloadProfessionalExcel(buildExportInput(kind));
       appendAuditLog('Export', 'DOWNLOAD_XLSX', `Mengunduh laporan profesional ${fname} (PII Masked=${maskPii})`);
       pushToast('success', `Workbook Excel profesional ${fname} berhasil diunduh!`);
     } catch {
       pushToast('error', 'Gagal mengekspor file Excel.');
     } finally {
-      setExportingKind(null);
+      setExportingKey(null);
+    }
+  };
+
+  const handlePdfDownload = async (kind: ReportKind) => {
+    try {
+      setExportingKey(`${kind}-pdf`);
+      const fname = await downloadProfessionalPdf(buildExportInput(kind));
+      appendAuditLog('Export', 'DOWNLOAD_PDF', `Mengunduh dokumen PDF terstruktur ${fname} (100% sinkron dengan Excel)`);
+      pushToast('success', `Dokumen PDF resmi ${fname} berhasil diunduh (100% identik dengan Excel)!`);
+    } catch {
+      pushToast('error', 'Gagal mengekspor dokumen PDF.');
+    } finally {
+      setExportingKey(null);
     }
   };
 
@@ -112,19 +131,19 @@ export const OwnerDashboardPage: React.FC = () => {
 
   const navItems: { id: OwnerTab; label: string; icon: React.ComponentType<{ className?: string }> }[] = [
     { id: 'executive', label: 'Executive & Financial Analytics', icon: BarChart3 },
-    { id: 'reports', label: 'Pusat Laporan & Excel (.xlsx)', icon: FileSpreadsheet },
+    { id: 'reports', label: 'Pusat Laporan (PDF & Excel)', icon: FileSpreadsheet },
     { id: 'rbac_audit', label: 'Admin RBAC & Audit Logs', icon: Users },
     { id: 'settings', label: 'Kebijakan Bisnis & 2FA', icon: Settings },
   ];
 
   return (
-    <div className="min-h-dvh bg-[#FAF8F5] text-[#302A28] lg:grid lg:grid-cols-[248px_1fr]">
+    <div className="ranum-page-enter min-h-dvh bg-[#FAF8F5] text-[#302A28] lg:grid lg:grid-cols-[256px_1fr]">
       {/* Owner Operational Sidebar */}
       <aside className="flex flex-col justify-between border-b border-[#E6DDD3] bg-white p-4 lg:border-b-0 lg:border-r">
         <div>
           <div className="border-b border-[#EFE6DC] pb-3.5">
             <div className="flex items-center justify-between">
-              <span className="font-editorial text-2xl font-bold tracking-[0.16em]">RANUM</span>
+              <BrandLogo variant="secondary" className="h-7 w-auto object-contain" />
               <button
                 type="button"
                 onClick={() => {
@@ -194,10 +213,17 @@ export const OwnerDashboardPage: React.FC = () => {
             </button>
             <button
               type="button"
+              onClick={() => handlePdfDownload('sales')}
+              className="inline-flex items-center gap-1.5 rounded-lg border border-[#302A28] bg-white px-3.5 py-1.5 text-xs font-semibold text-[#302A28] hover:bg-[#FAF7F3]"
+            >
+              <FileText className="h-3.5 w-3.5" /> Sales PDF
+            </button>
+            <button
+              type="button"
               onClick={() => handleExcelDownload('sales')}
               className="inline-flex items-center gap-1.5 rounded-lg bg-[#743E49] px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-[#5C2E38]"
             >
-              <Download className="h-3.5 w-3.5" /> Unduh Sales Report (.xlsx)
+              <Download className="h-3.5 w-3.5" /> Sales Excel (.xlsx)
             </button>
           </div>
         </header>
@@ -214,31 +240,32 @@ export const OwnerDashboardPage: React.FC = () => {
                   { label: 'Gross Profit (Net-HPP)', val: formatShortIDR(fin.grossProfit), sub: `Margin ${fin.grossMarginPct}% · HPP ${formatShortIDR(fin.hpp)}`, tone: 'info' },
                   { label: 'Biaya Tercatat', val: formatShortIDR(fin.opsCost), sub: 'Ops, Ongkir, PG, Mkt', tone: 'beige' },
                   { label: 'Estimated Net Profit', val: formatShortIDR(fin.estimatedNetProfit), sub: `Estimasi ${fin.netMarginPct}% (Non-Final)`, tone: 'warn', highlight: true },
-                ].map((k) => (
-                  <div
-                    key={k.label}
-                    className={`rounded-xl border bg-white p-3.5 ${
-                      k.highlight ? 'border-[#743E49] bg-[#FFFDFB]' : 'border-[#E6DDD3]'
-                    }`}
-                  >
-                    <div className="text-[10.5px] font-bold uppercase tracking-wider text-[#6E635E]">{k.label}</div>
-                    <div className={`tnum mt-1 text-lg font-bold ${k.highlight ? 'text-[#743E49]' : 'text-[#302A28]'}`}>
-                      {k.val}
-                    </div>
-                    <span
-                      className={`mt-1.5 inline-block rounded-full px-2 py-0.5 text-[9.5px] font-bold ${
-                        k.tone === 'ok'
-                          ? 'bg-[#EBF5EF] text-[#1F6B43]'
-                          : k.tone === 'warn'
-                            ? 'bg-[#FEF5E6] text-[#9A5B13]'
-                            : k.tone === 'info'
-                              ? 'bg-[#EEF2F8] text-[#2B5282]'
-                              : 'bg-[#EFE6DC] text-[#765747]'
+                ].map((k, idx) => (
+                  <Reveal key={k.label} delayMs={idx * 45}>
+                    <div
+                      className={`ranum-hover-card h-full rounded-xl border bg-white p-3.5 ${
+                        k.highlight ? 'border-[#743E49] bg-[#FFFDFB]' : 'border-[#E6DDD3]'
                       }`}
                     >
-                      {k.sub}
-                    </span>
-                  </div>
+                      <div className="text-[10.5px] font-bold uppercase tracking-wider text-[#6E635E]">{k.label}</div>
+                      <div className={`tnum mt-1 text-lg font-bold ${k.highlight ? 'text-[#743E49]' : 'text-[#302A28]'}`}>
+                        {k.val}
+                      </div>
+                      <span
+                        className={`mt-1.5 inline-block rounded-full px-2 py-0.5 text-[9.5px] font-bold ${
+                          k.tone === 'ok'
+                            ? 'bg-[#EBF5EF] text-[#1F6B43]'
+                            : k.tone === 'warn'
+                              ? 'bg-[#FEF5E6] text-[#9A5B13]'
+                              : k.tone === 'info'
+                                ? 'bg-[#EEF2F8] text-[#2B5282]'
+                                : 'bg-[#EFE6DC] text-[#765747]'
+                        }`}
+                      >
+                        {k.sub}
+                      </span>
+                    </div>
+                  </Reveal>
                 ))}
               </div>
 
@@ -375,16 +402,16 @@ export const OwnerDashboardPage: React.FC = () => {
             </>
           )}
 
-          {/* REPORTS & REAL EXCEL (.XLSX) EXPORT (PRD §20) */}
+          {/* REPORTS & 100% SYNCHRONIZED EXCEL (.XLSX) + STRUCTURED PDF (.PDF) EXPORT */}
           {tab === 'reports' && (
             <section className="space-y-4 rounded-xl border border-[#E6DDD3] bg-white p-6 text-xs">
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <div>
                   <h2 className="font-sans text-base font-bold text-[#302A28]">
-                    Pusat Laporan &amp; Professional Multi-Sheet Excel Export (.xlsx)
+                    Pusat Laporan Eksekutif &mdash; PDF Terstruktur &amp; Excel (.xlsx) 100% Identik
                   </h2>
                   <p className="text-[11px] text-[#6E635E]">
-                    File XLSX dihasilkan langsung dengan sheet terpisah, judul brand RANUM, Freeze Panes, AutoFilter, format Rupiah numerik, dan formula aktif.
+                    Seluruh kolom, urutan kolom, isi baris, nominal Rupiah, tanggal, total, periode, dan filter pada PDF resmi (berlogo RANUM, repeating table header, footer &amp; nomor halaman) berasal dari satu sumber data kanonik yang sama persis dengan Excel.
                   </p>
                 </div>
                 <label className="inline-flex cursor-pointer items-center gap-2 rounded-lg border border-[#E6DDD3] bg-[#FAF8F5] px-3 py-2 font-semibold">
@@ -392,7 +419,7 @@ export const OwnerDashboardPage: React.FC = () => {
                     type="checkbox"
                     checked={maskPii}
                     onChange={(e) => setMaskPii(e.target.checked)}
-                    className="accent-[#743E49]"
+                    className="ranum-checkbox"
                   />
                   Masking Data Pribadi (PII) pada Ekspor
                 </label>
@@ -401,46 +428,60 @@ export const OwnerDashboardPage: React.FC = () => {
               <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
                 {(
                   [
-                    { kind: 'sales', title: 'Sales & Financial Report', sheets: '6 Sheets: Executive Summary, Transactions, Product, Category, Date, Discounts & Refunds' },
-                    { kind: 'inventory', title: 'Inventory & FEFO Batch Report', sheets: '3 Sheets: Inventory Summary, Batch & Expiry FEFO, Stock Movement Ledger' },
-                    { kind: 'orders', title: 'Order & Fulfillment Report', sheets: 'Order Detail, Payment, AWB Resmi, Overload Impact & Status' },
-                    { kind: 'membership', title: 'Membership & Points Ledger', sheets: 'Immutable Points Ledger, Tier Upgrades, Reward Redemptions' },
-                    { kind: 'consultant', title: 'Consultant Performance & SLA', sheets: 'Response Time, Resolution Time, Rating & Volume per Consultant' },
+                    { kind: 'sales', title: 'Sales & Financial Report', sheets: '3 Bagian: Executive Summary, Sales Transactions, Sales by Product (Harga, HPP, Margin & Total)' },
+                    { kind: 'inventory', title: 'Inventory & FEFO Batch Report', sheets: '3 Bagian: Inventory Summary, Batch & Expiry FEFO, Stock Movement Ledger' },
+                    { kind: 'orders', title: 'Order & Fulfillment Report', sheets: 'Order Detail, Invoice, Payment, AWB Resmi, Overload Impact, Ongkir & Total' },
+                    { kind: 'membership', title: 'Membership & Points Ledger', sheets: 'Immutable Points Ledger, Tier Upgrades, Reward Redemptions & Total Saldo' },
+                    { kind: 'consultant', title: 'Consultant Performance & SLA', sheets: 'Spesialisasi, Sertifikasi, Response Time, Resolution Time, Rating & Volume' },
                   ] as const
                 ).map((rep) => (
                   <div key={rep.kind} className="flex flex-col justify-between rounded-xl border border-[#E6DDD3] bg-[#FAF8F5] p-4">
                     <div>
-                      <div className="flex items-center justify-between">
+                      <div className="flex items-center justify-between gap-2">
                         <strong className="text-sm text-[#302A28]">{rep.title}</strong>
-                        <span className="rounded-md bg-[#EBF5EF] px-2 py-0.5 text-[10px] font-bold text-[#1F6B43]">XLSX</span>
+                        <span className="rounded-md bg-[#EBF5EF] px-2 py-0.5 text-[10px] font-bold text-[#1F6B43]">
+                          PDF = XLSX
+                        </span>
                       </div>
                       <p className="mt-1.5 text-[11px] leading-relaxed text-[#6E635E]">{rep.sheets}</p>
                     </div>
-                    <button
-                      type="button"
-                      disabled={exportingKind === rep.kind}
-                      onClick={() => handleExcelDownload(rep.kind)}
-                      className="mt-4 inline-flex w-full items-center justify-center gap-1.5 rounded-lg bg-[#743E49] py-2 font-semibold text-white hover:bg-[#5C2E38] disabled:opacity-50"
-                    >
-                      <Download className="h-3.5 w-3.5" />
-                      {exportingKind === rep.kind ? 'Menyusun Workbook...' : 'Unduh Excel (.xlsx)'}
-                    </button>
+                    <div className="mt-4 flex gap-2">
+                      <button
+                        type="button"
+                        disabled={exportingKey === `${rep.kind}-xlsx`}
+                        onClick={() => handleExcelDownload(rep.kind)}
+                        className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-lg bg-[#743E49] py-2 font-semibold text-white hover:bg-[#5C2E38] disabled:opacity-50"
+                      >
+                        <Download className="h-3.5 w-3.5" />
+                        {exportingKey === `${rep.kind}-xlsx` ? 'Menyusun...' : 'Excel (.xlsx)'}
+                      </button>
+                      <button
+                        type="button"
+                        disabled={exportingKey === `${rep.kind}-pdf`}
+                        onClick={() => handlePdfDownload(rep.kind)}
+                        className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-lg border border-[#302A28] bg-white py-2 font-semibold text-[#302A28] hover:bg-[#EFE6DC]/50 disabled:opacity-50"
+                      >
+                        <FileText className="h-3.5 w-3.5" />
+                        {exportingKey === `${rep.kind}-pdf` ? 'Menyusun...' : 'PDF Resmi'}
+                      </button>
+                    </div>
                   </div>
                 ))}
 
                 <div className="flex flex-col justify-between rounded-xl border border-[#E6DDD3] bg-[#FAF8F5] p-4">
                   <div>
-                    <strong className="text-sm text-[#302A28]">Ekspor CSV &amp; Cetak Ringkasan PDF</strong>
+                    <strong className="text-sm text-[#302A28]">Ekspor Data Mentah CSV (UTF-8)</strong>
                     <p className="mt-1.5 text-[11px] text-[#6E635E]">
-                      Unduh data mentah pesanan dalam format CSV UTF-8 atau cetak ringkasan laporan PDF.
+                      Unduh daftar transaksi pesanan dalam format CSV UTF-8 untuk integrasi akuntansi eksternal.
                     </p>
                   </div>
-                  <div className="mt-4 flex gap-2">
-                    <button type="button" onClick={handleCsvDownload} className="flex-1 rounded-lg border border-[#302A28] py-2 font-semibold text-[#302A28]">
-                      Unduh CSV
-                    </button>
-                    <button type="button" onClick={() => window.print()} className="flex-1 rounded-lg bg-[#302A28] py-2 font-semibold text-white">
-                      Cetak PDF
+                  <div className="mt-4">
+                    <button
+                      type="button"
+                      onClick={handleCsvDownload}
+                      className="inline-flex w-full items-center justify-center gap-1.5 rounded-lg bg-[#302A28] py-2 font-semibold text-white hover:bg-[#743E49]"
+                    >
+                      <Download className="h-3.5 w-3.5" /> Unduh Orders CSV (.csv)
                     </button>
                   </div>
                 </div>

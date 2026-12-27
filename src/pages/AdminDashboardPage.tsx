@@ -3,7 +3,10 @@ import {
   AlertTriangle,
   ArrowLeft,
   Box,
+  Download,
   FileEdit,
+  FileSpreadsheet,
+  FileText,
   LayoutDashboard,
   MessageSquare,
   Package,
@@ -13,6 +16,10 @@ import {
 } from 'lucide-react';
 import { useRanum } from '../context/RanumStore';
 import { daysUntil, formatIDR } from '../utils/format';
+import { downloadProfessionalExcel, type ReportKind } from '../utils/excelExport';
+import { downloadProfessionalPdf } from '../utils/pdfExport';
+import { BrandLogo } from '../components/BrandLogo';
+import { Reveal } from '../components/MotionPrimitives';
 
 type AdminTab =
   | 'overview'
@@ -21,6 +28,7 @@ type AdminTab =
   | 'orders'
   | 'overload'
   | 'promotions'
+  | 'reports'
   | 'reviews_cms';
 
 export const AdminDashboardPage: React.FC = () => {
@@ -46,13 +54,19 @@ export const AdminDashboardPage: React.FC = () => {
     updateBannerText,
     articles,
     toggleArticleStatus,
+    consultants,
     consultations,
+    loyaltyLedger,
+    appendAuditLog,
     navigate,
     setRole,
     currentUserLabel,
+    pushToast,
   } = useRanum();
 
   const [tab, setTab] = useState<AdminTab>('overview');
+  const [exportingKey, setExportingKey] = useState<string | null>(null);
+  const [maskPii, setMaskPii] = useState<boolean>(true);
   const [overloadDraft, setOverloadDraft] = useState(overloadConfig);
   const [newVcrCode, setNewVcrCode] = useState('');
   const [newVcrVal, setNewVcrVal] = useState(20000);
@@ -84,17 +98,54 @@ export const AdminDashboardPage: React.FC = () => {
     { id: 'orders', label: 'Pesanan & Fulfillment', icon: Truck, badge: `${orders.length}` },
     { id: 'overload', label: 'Shipping Overload', icon: AlertTriangle, badge: overloadConfig.active ? 'ON' : 'OFF' },
     { id: 'promotions', label: 'Promosi & Voucher', icon: Tag, badge: `${vouchers.length}` },
+    { id: 'reports', label: 'Laporan PDF & Excel', icon: FileSpreadsheet },
     { id: 'reviews_cms', label: 'Ulasan & CMS Konten', icon: FileEdit },
   ];
 
+  const handleAdminExport = async (kind: Extract<ReportKind, 'orders' | 'inventory' | 'consultant'>, format: 'excel' | 'pdf') => {
+    const key = `${kind}-${format}`;
+    try {
+      setExportingKey(key);
+      const payload = {
+        kind,
+        exportedBy: `${currentUserLabel} (Admin Operasional)`,
+        role: 'Admin Operasional',
+        periodLabel: 'Des 2026',
+        filterSummary: `Scope=Operasional, MaskPII=${maskPii ? 'Ya' : 'Tidak'}`,
+        products,
+        orders,
+        batches,
+        movements: stockMovements,
+        consultants,
+        consultations,
+        loyaltyLedger,
+        maskPii,
+      };
+      const fname =
+        format === 'excel'
+          ? await downloadProfessionalExcel(payload)
+          : await downloadProfessionalPdf(payload);
+      appendAuditLog(
+        'Export',
+        format === 'excel' ? 'ADMIN_DOWNLOAD_XLSX' : 'ADMIN_DOWNLOAD_PDF',
+        `Admin mengunduh laporan ${fname} (Data PDF & Excel 100% identik)`
+      );
+      pushToast('success', `Laporan resmi ${fname} berhasil diunduh.`);
+    } catch {
+      pushToast('error', `Gagal mengekspor laporan ${format.toUpperCase()}.`);
+    } finally {
+      setExportingKey(null);
+    }
+  };
+
   return (
-    <div className="min-h-dvh bg-[#FAF8F5] text-[#302A28] lg:grid lg:grid-cols-[248px_1fr]">
+    <div className="ranum-page-enter min-h-dvh bg-[#FAF8F5] text-[#302A28] lg:grid lg:grid-cols-[256px_1fr]">
       {/* Mode A Clean Operational Sidebar */}
       <aside className="flex flex-col justify-between border-b border-[#E6DDD3] bg-white p-4 lg:border-b-0 lg:border-r">
         <div>
           <div className="border-b border-[#EFE6DC] pb-3.5">
             <div className="flex items-center justify-between">
-              <span className="font-editorial text-2xl font-bold tracking-[0.16em]">RANUM</span>
+              <BrandLogo variant="secondary" className="h-7 w-auto object-contain" />
               <button
                 type="button"
                 onClick={() => {
@@ -186,26 +237,28 @@ export const AdminDashboardPage: React.FC = () => {
               { label: 'Batch Expiry <60h', val: `${nearExpiryCount} Batch`, note: 'Prioritas FEFO', tone: 'err' },
               { label: 'Chat Antre', val: `${queuedChatsCount}`, note: 'Monitor Live Chat', tone: 'info' },
               { label: 'Status Overload', val: overloadConfig.active ? 'AKTIF' : 'NORMAL', note: `${overloadConfig.affectedRegions.length} wilayah`, tone: overloadConfig.active ? 'warn' : 'ok' },
-            ].map((k) => (
-              <div key={k.label} className="rounded-xl border border-[#E6DDD3] bg-white p-3.5">
-                <div className="text-[11px] font-semibold text-[#6E635E]">{k.label}</div>
-                <div className="tnum mt-1 text-xl font-bold text-[#302A28]">{k.val}</div>
-                <span
-                  className={`mt-1.5 inline-block rounded-full px-2 py-0.5 text-[10px] font-bold ${
-                    k.tone === 'ok'
-                      ? 'bg-[#EBF5EF] text-[#1F6B43]'
-                      : k.tone === 'warn'
-                        ? 'bg-[#FEF5E6] text-[#9A5B13]'
-                        : k.tone === 'err'
-                          ? 'bg-[#FCECED] text-[#A32A38]'
-                          : k.tone === 'rose'
-                            ? 'bg-[#F4EAEC] text-[#743E49]'
-                            : 'bg-[#EEF2F8] text-[#2B5282]'
-                  }`}
-                >
-                  {k.note}
-                </span>
-              </div>
+            ].map((k, idx) => (
+              <Reveal key={k.label} delayMs={idx * 45}>
+                <div className="ranum-hover-card h-full rounded-xl border border-[#E6DDD3] bg-white p-3.5">
+                  <div className="text-[11px] font-semibold text-[#6E635E]">{k.label}</div>
+                  <div className="tnum mt-1 text-xl font-bold text-[#302A28]">{k.val}</div>
+                  <span
+                    className={`mt-1.5 inline-block rounded-full px-2 py-0.5 text-[10px] font-bold ${
+                      k.tone === 'ok'
+                        ? 'bg-[#EBF5EF] text-[#1F6B43]'
+                        : k.tone === 'warn'
+                          ? 'bg-[#FEF5E6] text-[#9A5B13]'
+                          : k.tone === 'err'
+                            ? 'bg-[#FCECED] text-[#A32A38]'
+                            : k.tone === 'rose'
+                              ? 'bg-[#F4EAEC] text-[#743E49]'
+                              : 'bg-[#EEF2F8] text-[#2B5282]'
+                    }`}
+                  >
+                    {k.note}
+                  </span>
+                </div>
+              </Reveal>
             ))}
           </div>
 
@@ -633,6 +686,85 @@ export const AdminDashboardPage: React.FC = () => {
                     >
                       {v.active ? 'Aktif (Klik Nonaktifkan)' : 'Nonaktif'}
                     </button>
+                  </div>
+                ))}
+              </div>
+            </section>
+          )}
+
+          {/* OPERATIONAL REPORTS TAB (100% IDENTICAL PDF & EXCEL) */}
+          {tab === 'reports' && (
+            <section className="space-y-4 rounded-xl border border-[#E6DDD3] bg-white p-6 text-xs">
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <div>
+                  <h2 className="font-sans text-base font-bold text-[#302A28]">
+                    Pusat Laporan Operasional Admin (PDF &amp; Excel 100% Sinkron)
+                  </h2>
+                  <p className="text-[11px] text-[#6E635E]">
+                    Dokumen PDF terstruktur (berlogo RANUM, header tabel berulang, penomoran halaman) dan Excel (.xlsx) dibangun dari dataset kanonik identik. Laporan keuangan HPP hanya tersedia pada akses Owner.
+                  </p>
+                </div>
+                <label className="inline-flex cursor-pointer items-center gap-2 rounded-lg border border-[#E6DDD3] bg-[#FAF8F5] px-3 py-2 font-semibold">
+                  <input
+                    type="checkbox"
+                    checked={maskPii}
+                    onChange={(e) => setMaskPii(e.target.checked)}
+                    className="ranum-checkbox"
+                  />
+                  Masking Data Pribadi (PII)
+                </label>
+              </div>
+
+              <div className="grid gap-4 md:grid-cols-3">
+                {(
+                  [
+                    {
+                      kind: 'orders',
+                      title: 'Laporan Pesanan & Fulfillment',
+                      desc: 'Order ID, Invoice, tanggal, customer, ekspedisi, AWB resmi, dampak overload, status, ongkir & total Rupiah.',
+                    },
+                    {
+                      kind: 'inventory',
+                      title: 'Laporan Inventaris & Batch FEFO',
+                      desc: 'Ringkasan gudang, rincian batch kedaluwarsa FEFO, karantina, serta log mutasi stok terbaru.',
+                    },
+                    {
+                      kind: 'consultant',
+                      title: 'Laporan Kinerja & SLA Konsultan',
+                      desc: 'Spesialisasi, sertifikasi, total sesi, rata-rata waktu respon, resolusi & rating Beauty Consultant.',
+                    },
+                  ] as const
+                ).map((rep) => (
+                  <div key={rep.kind} className="flex flex-col justify-between rounded-xl border border-[#E6DDD3] bg-[#FAF8F5] p-4">
+                    <div>
+                      <div className="flex items-center justify-between gap-2">
+                        <strong className="text-sm text-[#302A28]">{rep.title}</strong>
+                        <span className="rounded-md bg-[#EBF5EF] px-2 py-0.5 text-[10px] font-bold text-[#1F6B43]">
+                          PDF = XLSX
+                        </span>
+                      </div>
+                      <p className="mt-1.5 text-[11px] leading-relaxed text-[#6E635E]">{rep.desc}</p>
+                    </div>
+                    <div className="mt-4 flex gap-2">
+                      <button
+                        type="button"
+                        disabled={exportingKey === `${rep.kind}-excel`}
+                        onClick={() => handleAdminExport(rep.kind, 'excel')}
+                        className="inline-flex flex-1 items-center justify-center gap-1 rounded-lg bg-[#743E49] py-2 font-semibold text-white hover:bg-[#5C2E38] disabled:opacity-50"
+                      >
+                        <Download className="h-3.5 w-3.5" />
+                        {exportingKey === `${rep.kind}-excel` ? 'Proses...' : 'Excel'}
+                      </button>
+                      <button
+                        type="button"
+                        disabled={exportingKey === `${rep.kind}-pdf`}
+                        onClick={() => handleAdminExport(rep.kind, 'pdf')}
+                        className="inline-flex flex-1 items-center justify-center gap-1 rounded-lg border border-[#302A28] bg-white py-2 font-semibold text-[#302A28] hover:bg-[#EFE6DC]/50 disabled:opacity-50"
+                      >
+                        <FileText className="h-3.5 w-3.5" />
+                        {exportingKey === `${rep.kind}-pdf` ? 'Proses...' : 'PDF Resmi'}
+                      </button>
+                    </div>
                   </div>
                 ))}
               </div>

@@ -1,19 +1,22 @@
-const CACHE_VERSION = 'ranum-pwa-v1';
+const CACHE_VERSION = 'ranum-pwa-v2';
 const APP_SHELL_CACHE = `${CACHE_VERSION}-shell`;
 const STATIC_ASSETS = [
   '/',
   '/index.html',
   '/manifest.webmanifest',
-  '/favicon.svg',
+  '/icons/favicon-64.png',
   '/icons/icon-192.png',
   '/icons/icon-512.png',
+  '/brand/logo-primary.png',
+  '/brand/logo-secondary.png',
+  '/brand/logo-symbol.png',
   '/images/hero-editorial.webp',
   '/images/banner-skincare.webp',
   '/images/banner-makeup.webp',
-  '/images/prod-serum.webp',
-  '/images/prod-cushion.webp',
-  '/images/prod-lipcream.webp',
-  '/images/prod-sunscreen.webp',
+  '/images/products/sk-serum.webp',
+  '/images/products/mk-cushion.webp',
+  '/images/products/mk-lipcream.webp',
+  '/images/products/sk-sunscreen.webp',
 ];
 
 self.addEventListener('install', (event) => {

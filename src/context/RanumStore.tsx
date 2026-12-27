@@ -93,8 +93,6 @@ interface RanumContextValue {
 
   // PWA Network & Install State
   isOnline: boolean;
-  simulatedOffline: boolean;
-  setSimulatedOffline: (v: boolean) => void;
   installPromptAvailable: boolean;
   triggerInstallPrompt: () => Promise<void>;
   dismissedInstallBanner: boolean;
@@ -276,11 +274,10 @@ export const RanumProvider: React.FC<{ children: React.ReactNode }> = ({ childre
   const [browserOnline, setBrowserOnline] = useState<boolean>(() =>
     typeof navigator !== 'undefined' ? navigator.onLine : true
   );
-  const [simulatedOffline, setSimulatedOffline] = useState<boolean>(false);
   const [deferredPrompt, setDeferredPrompt] = useState<any>(null);
   const [dismissedInstallBanner, setDismissedInstallBanner] = useState<boolean>(false);
 
-  const [products, setProducts] = useState<Product[]>(() => loadLS('ranum_products_v1', SEED_PRODUCTS));
+  const [products, setProducts] = useState<Product[]>(() => loadLS('ranum_products_v2', SEED_PRODUCTS));
   const [skincareSets] = useState<SkincareSet[]>(SEED_SKINCARE_SETS);
   const [makeupLooks] = useState<MakeupLook[]>(SEED_MAKEUP_LOOKS);
   const [wishlist, setWishlist] = useState<string[]>(() =>
@@ -346,7 +343,7 @@ export const RanumProvider: React.FC<{ children: React.ReactNode }> = ({ childre
   });
   const [toasts, setToasts] = useState<ToastMessage[]>([]);
 
-  const isOnline = browserOnline && !simulatedOffline;
+  const isOnline = browserOnline;
 
   const pushToast = (type: ToastMessage['type'], text: string) => {
     const id = `${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
@@ -359,6 +356,7 @@ export const RanumProvider: React.FC<{ children: React.ReactNode }> = ({ childre
   // Persist key slices to localStorage safely
   useEffect(() => {
     try {
+      localStorage.setItem('ranum_products_v2', JSON.stringify(products));
       localStorage.setItem('ranum_role', JSON.stringify(role));
       localStorage.setItem('ranum_cart_v1', JSON.stringify(cart));
       localStorage.setItem('ranum_wishlist_v1', JSON.stringify(wishlist));
@@ -375,6 +373,7 @@ export const RanumProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       // Ignore quota issues in private browsing
     }
   }, [
+    products,
     role,
     cart,
     wishlist,
@@ -658,7 +657,7 @@ export const RanumProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       prev.map((s) => (s.id === sessionId ? { ...s, status: 'active', messages: [...s.messages, msg] } : s))
     );
 
-    // Contextual non-medical guard auto-reply when customer sends in storefront demo
+    // Contextual non-medical guard auto-reply when customer chats from storefront
     if (sender === 'customer' && role !== 'consultant') {
       const lower = text.toLowerCase();
       setTimeout(() => {
@@ -1265,8 +1264,6 @@ export const RanumProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     setRole,
     currentUserLabel,
     isOnline,
-    simulatedOffline,
-    setSimulatedOffline,
     installPromptAvailable: Boolean(deferredPrompt),
     triggerInstallPrompt,
     dismissedInstallBanner,

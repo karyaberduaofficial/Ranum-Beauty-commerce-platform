@@ -14,6 +14,7 @@ import {
 import { useRanum } from '../context/RanumStore';
 import type { SkinConcern, SkinType } from '../types';
 import { formatDateID } from '../utils/format';
+import { BotanicalDivider, Reveal } from '../components/MotionPrimitives';
 
 interface QuizQuestion {
   id: string;
@@ -155,8 +156,9 @@ export const BeautyGuidePage: React.FC = () => {
 
       {/* 3-Column Wide Editorial Discovery Grid */}
       <div className="grid gap-6 xl:grid-cols-12">
-        {/* 1. SKIN TYPE QUIZ (PRD §7.4) */}
-        <section className="flex flex-col justify-between rounded-2xl border border-[#E5D9CC] bg-white p-6 xl:col-span-4">
+        {/* 1. SKIN TYPE QUIZ */}
+        <Reveal className="flex xl:col-span-4">
+        <section className="flex w-full flex-col justify-between rounded-[24px] border border-[#E5D9CC] bg-white p-6">
           <div className="space-y-4">
             <div className="flex items-center justify-between text-xs">
               <span className="font-bold uppercase tracking-wider text-[#743E49]">1. Skin Type Quiz</span>
@@ -242,7 +244,7 @@ export const BeautyGuidePage: React.FC = () => {
                 type="checkbox"
                 checked={saveConsent}
                 onChange={(e) => setSaveConsent(e.target.checked)}
-                className="h-4 w-4 accent-[#743E49]"
+                className="ranum-checkbox"
               />
               Saya menyetujui penyimpanan hasil pada Beauty Profile
             </label>
@@ -269,9 +271,11 @@ export const BeautyGuidePage: React.FC = () => {
             </button>
           </div>
         </section>
+        </Reveal>
 
-        {/* 2. SKINCARE ROUTINE BUILDER (AM & PM) (PRD §7.5) */}
-        <section className="flex flex-col justify-between rounded-2xl border border-[#E5D9CC] bg-white p-6 xl:col-span-5">
+        {/* 2. SKINCARE ROUTINE BUILDER (AM & PM) */}
+        <Reveal delayMs={80} className="flex xl:col-span-5">
+        <section className="flex w-full flex-col justify-between rounded-[24px] border border-[#E5D9CC] bg-white p-6">
           <div className="space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div>
@@ -422,9 +426,11 @@ export const BeautyGuidePage: React.FC = () => {
             </div>
           </div>
         </section>
+        </Reveal>
 
-        {/* 3. BEAUTY JOURNAL (PRD §17.1) */}
-        <section className="flex flex-col justify-between rounded-2xl border border-[#E5D9CC] bg-white p-6 xl:col-span-3">
+        {/* 3. BEAUTY JOURNAL */}
+        <Reveal delayMs={150} className="flex xl:col-span-3">
+        <section className="flex w-full flex-col justify-between rounded-[24px] border border-[#E5D9CC] bg-white p-6">
           <div className="space-y-4">
             <div className="flex items-center justify-between">
               <div>
@@ -521,7 +527,10 @@ export const BeautyGuidePage: React.FC = () => {
             )}
           </div>
         </section>
+        </Reveal>
       </div>
+
+      <BotanicalDivider label="Artikel Edukasi Kecantikan" />
 
       {/* Beauty Articles */}
       <section className="space-y-4">

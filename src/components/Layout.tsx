@@ -4,6 +4,7 @@ import {
   Download,
   Heart,
   Home,
+  LogIn,
   MessageCircle,
   Search,
   ShieldCheck,
@@ -18,6 +19,7 @@ import { useRanum } from '../context/RanumStore';
 import type { UserRole } from '../types';
 import { formatIDR } from '../utils/format';
 import { ModalDialog } from './ModalDialog';
+import { BrandLogo } from './BrandLogo';
 
 interface StorefrontLayoutProps {
   children: React.ReactNode;
@@ -36,8 +38,6 @@ export const StorefrontLayout: React.FC<StorefrontLayoutProps> = ({ children }) 
     recentSearches,
     addRecentSearch,
     isOnline,
-    simulatedOffline,
-    setSimulatedOffline,
     triggerInstallPrompt,
     dismissedInstallBanner,
     setDismissedInstallBanner,
@@ -99,104 +99,103 @@ export const StorefrontLayout: React.FC<StorefrontLayoutProps> = ({ children }) 
     {
       id: 'admin',
       title: 'Admin Operasional — Rina Kusuma',
-      subtitle: 'Operasional harian: produk/shade, FEFO batch & expiry, fulfillment, overload, promo, CMS.',
+      subtitle: 'Operasional harian: produk/shade, FEFO batch & expiry, fulfillment, overload, promo, laporan PDF & Excel.',
       badge: 'Admin RBAC',
     },
     {
       id: 'owner',
       title: 'Owner Management — Dina Pratama',
-      subtitle: 'Analitik finansial & HPP, manajemen Admin RBAC, immutable audit log, & ekspor Excel .xlsx.',
+      subtitle: 'Analitik finansial & HPP, manajemen Admin RBAC, immutable audit log, & laporan resmi PDF & Excel.',
       badge: 'Owner Penuh',
     },
   ];
 
   return (
     <div className="min-h-dvh flex flex-col bg-[#F8F4EE] text-[#302A28]">
-      {/* Offline Banner (PRD §21.3) */}
+      {/* Real Network Offline Banner */}
       {!isOnline && (
         <div className="no-print border-b border-[#EBC687] bg-[#FEF5E6] px-4 py-2 text-center text-xs font-semibold text-[#74420A]">
-          <div className="ranum-container flex flex-wrap items-center justify-between gap-2">
-            <span className="inline-flex items-center gap-2">
-              <WifiOff className="h-4 w-4" />
-              Mode Offline Aktif — Katalog publik tersimpan tetap dapat dilihat. Checkout &amp; pembayaran dinonaktifkan sementara hingga koneksi pulih.
+          <div className="ranum-container flex flex-wrap items-center justify-center gap-2">
+            <WifiOff className="h-4 w-4" />
+            <span>
+              Koneksi Terputus — Katalog tersimpan tetap dapat dilihat. Checkout &amp; pembayaran dinonaktifkan sementara hingga koneksi pulih.
             </span>
-            {simulatedOffline && (
-              <button
-                type="button"
-                onClick={() => setSimulatedOffline(false)}
-                className="rounded-md bg-[#743E49] px-3 py-1 text-[11px] font-semibold text-white"
-              >
-                Kembali Online
-              </button>
-            )}
           </div>
         </div>
       )}
 
       {/* Top Sticky Editorial Storefront Header — Full Width */}
-      <header className="no-print sticky top-0 z-40 border-b border-[#E5D9CC] bg-[#F8F4EE]/95 backdrop-blur-sm">
-        <div className="ranum-container flex h-16 items-center justify-between gap-4">
-          <div className="flex items-center gap-7">
+      <header className="no-print sticky top-0 z-40 border-b border-[#E5D9CC] bg-[#FBF8F3]/95 backdrop-blur-md">
+        <div className="ranum-container flex h-[68px] items-center justify-between gap-3">
+          <div className="flex items-center gap-5 xl:gap-7">
             <button
               type="button"
               onClick={() => navigate('/')}
-              className="font-editorial text-[28px] font-semibold tracking-[0.18em] text-[#302A28] transition-colors hover:text-[#743E49]"
+              aria-label="Beranda RANUM Beauty"
+              className="flex shrink-0 items-center transition-opacity hover:opacity-85"
             >
-              RANUM
+              <BrandLogo variant="secondary" className="h-6 w-auto object-contain sm:h-8 lg:h-9" />
             </button>
-            <nav aria-label="Navigasi utama" className="hidden items-center gap-4 xl:gap-6 lg:flex">
+            <nav aria-label="Navigasi utama" className="hidden items-center gap-3.5 xl:gap-5 lg:flex">
               {navLinks.map((item) => {
                 const isActive = route === item.path;
                 return (
                   <button
                     key={item.path}
                     type="button"
+                    data-active={isActive ? 'true' : 'false'}
                     onClick={() => navigate(item.path)}
-                    className={`relative whitespace-nowrap py-1 text-[13px] font-medium transition-colors ${
-                      isActive ? 'font-semibold text-[#743E49]' : 'text-[#6E635E] hover:text-[#302A28]'
+                    className={`ranum-nav-link relative whitespace-nowrap py-1 text-[13px] font-medium transition-colors ${
+                      isActive ? 'font-semibold text-[#743E49]' : 'text-[#5C514B] hover:text-[#302A28]'
                     }`}
                   >
                     {item.label}
-                    {isActive && (
-                      <span className="absolute -bottom-[19px] left-0 right-0 h-[2px] bg-[#743E49]" />
-                    )}
                   </button>
                 );
               })}
             </nav>
           </div>
 
-          <div className="flex shrink-0 items-center gap-2 sm:gap-2.5">
+          <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
             {/* Search trigger */}
             <button
               type="button"
               onClick={() => setSearchOpen(true)}
-              className="inline-flex items-center gap-2 whitespace-nowrap rounded-full border border-[#E5D9CC] bg-white px-3.5 py-1.5 text-xs text-[#6E635E] transition-colors hover:border-[#B99A83] hover:text-[#302A28]"
+              aria-label="Cari produk skincare atau shade make up"
+              className="inline-flex h-8 w-8 items-center justify-center gap-2 whitespace-nowrap rounded-full border border-[#E5D9CC] bg-white text-xs text-[#6E635E] transition-colors hover:border-[#B99A83] hover:text-[#302A28] sm:h-9 sm:w-auto sm:px-3"
             >
               <Search className="h-3.5 w-3.5 shrink-0" />
-              <span className="hidden xl:inline">Cari produk, shade...</span>
+              <span className="hidden 2xl:inline">Cari skincare, shade...</span>
             </button>
 
-            {/* Offline simulator toggle for quick PWA testing */}
-            <button
-              type="button"
-              onClick={() => setSimulatedOffline(!simulatedOffline)}
-              title="Uji mode Offline PWA"
-              className={`hidden items-center gap-1.5 whitespace-nowrap rounded-full border px-2.5 py-1.5 text-[11px] font-semibold transition-colors 2xl:inline-flex ${
+            {/* Passive live network badge */}
+            <span
+              title={isOnline ? 'Terhubung ke server RANUM' : 'Offline'}
+              className={`hidden items-center gap-1.5 whitespace-nowrap rounded-full border px-2.5 py-1.5 text-[11px] font-semibold 2xl:inline-flex ${
                 isOnline
-                  ? 'border-[#E5D9CC] bg-white text-[#1F6B43] hover:bg-[#EBF5EF]'
+                  ? 'border-[#E5D9CC] bg-white text-[#1F6B43]'
                   : 'border-[#EBC687] bg-[#FEF5E6] text-[#9A5B13]'
               }`}
             >
               {isOnline ? <Wifi className="h-3.5 w-3.5 shrink-0" /> : <WifiOff className="h-3.5 w-3.5 shrink-0" />}
               {isOnline ? 'Online' : 'Offline'}
+            </span>
+
+            {/* Direct Login / Register link */}
+            <button
+              type="button"
+              onClick={() => navigate('/auth')}
+              className="hidden h-9 items-center gap-1.5 whitespace-nowrap rounded-full border border-[#E5D9CC] bg-white px-3 text-xs font-semibold text-[#302A28] transition-colors hover:border-[#743E49] hover:text-[#743E49] md:inline-flex"
+            >
+              <LogIn className="h-3.5 w-3.5 shrink-0 text-[#743E49]" />
+              <span>{role === 'visitor' ? 'Masuk' : 'Akun'}</span>
             </button>
 
             {/* Role / Portal Switcher */}
             <button
               type="button"
               onClick={() => setRoleDialogOpen(true)}
-              className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border border-[#D7C0A8] bg-[#E8DCCE]/60 px-3 py-1.5 text-xs font-semibold text-[#302A28] transition-colors hover:bg-[#E8DCCE]"
+              className="inline-flex items-center gap-1 whitespace-nowrap rounded-full border border-[#D7C0A8] bg-[#F2E2E4]/70 px-2.5 py-1 text-[11px] font-semibold text-[#302A28] transition-colors hover:bg-[#E8DCCE] sm:gap-1.5 sm:px-3 sm:py-1.5 sm:text-xs"
             >
               <ShieldCheck className="h-3.5 w-3.5 shrink-0 text-[#743E49]" />
               <span className="hidden sm:inline">Portal:</span>
@@ -211,7 +210,7 @@ export const StorefrontLayout: React.FC<StorefrontLayoutProps> = ({ children }) 
                 markAllNotificationsRead();
               }}
               aria-label="Notifikasi"
-              className="relative inline-flex h-9 w-9 items-center justify-center rounded-full border border-[#E5D9CC] bg-white text-[#302A28] hover:border-[#B99A83]"
+              className="relative inline-flex h-8 w-8 items-center justify-center rounded-full border border-[#E5D9CC] bg-white text-[#302A28] transition-colors hover:border-[#B99A83] sm:h-9 sm:w-9"
             >
               <Bell className="h-4 w-4" />
               {unreadNotif > 0 && (
@@ -226,7 +225,7 @@ export const StorefrontLayout: React.FC<StorefrontLayoutProps> = ({ children }) 
               type="button"
               onClick={() => navigate('/account')}
               aria-label="Wishlist"
-              className="relative hidden h-9 w-9 items-center justify-center rounded-full border border-[#E5D9CC] bg-white text-[#302A28] hover:border-[#B99A83] sm:inline-flex"
+              className="relative hidden h-9 w-9 items-center justify-center rounded-full border border-[#E5D9CC] bg-white text-[#302A28] transition-colors hover:border-[#B99A83] sm:inline-flex"
             >
               <Heart className="h-4 w-4" />
               {wishlist.length > 0 && (
@@ -250,21 +249,23 @@ export const StorefrontLayout: React.FC<StorefrontLayoutProps> = ({ children }) 
         </div>
       </header>
 
-      {/* Main Content */}
-      <main className="flex-1 pb-20 lg:pb-0">{children}</main>
+      {/* Main Content with smooth page transition */}
+      <main key={route} className="ranum-page-enter flex-1 pb-20 lg:pb-0">
+        {children}
+      </main>
 
-      {/* PWA Installable Banner (PRD §21.1) */}
+      {/* PWA Installable Banner with official Brand Symbol */}
       {!dismissedInstallBanner && (
         <div className="no-print border-t border-[#E5D9CC] bg-[#302A28] text-[#F8F4EE]">
           <div className="ranum-container flex flex-wrap items-center justify-between gap-3 py-3">
             <div className="flex items-center gap-3">
-              <div className="font-editorial flex h-9 w-9 items-center justify-center rounded-lg bg-[#743E49] text-lg font-bold text-[#F8F4EE]">
-                R
+              <div className="flex h-10 w-10 items-center justify-center overflow-hidden rounded-xl bg-[#FBF8F3] p-1">
+                <BrandLogo variant="symbol" className="h-8 w-8 object-contain" alt="Ikon Aplikasi RANUM" />
               </div>
               <div>
-                <div className="text-xs font-bold">Pasang Aplikasi RANUM (PWA Standalone)</div>
+                <div className="text-xs font-bold">Pasang Aplikasi RANUM Beauty (PWA Standalone)</div>
                 <div className="text-[11px] text-[#D7C0A8]">
-                  Akses lebih cepat dari layar utama, cache katalog aman saat offline, dan notifikasi pesanan real-time.
+                  Akses cepat dari layar utama, katalog tersimpan saat offline, dan notifikasi pesanan real-time.
                 </div>
               </div>
             </div>
@@ -272,7 +273,7 @@ export const StorefrontLayout: React.FC<StorefrontLayoutProps> = ({ children }) 
               <button
                 type="button"
                 onClick={triggerInstallPrompt}
-                className="inline-flex items-center gap-1.5 rounded-lg bg-[#743E49] px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-[#5C2E38]"
+                className="inline-flex items-center gap-1.5 rounded-lg bg-[#743E49] px-3.5 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-[#5C2E38]"
               >
                 <Download className="h-3.5 w-3.5" />
                 Install Aplikasi
@@ -290,44 +291,47 @@ export const StorefrontLayout: React.FC<StorefrontLayoutProps> = ({ children }) 
         </div>
       )}
 
-      {/* Editorial Footer */}
-      <footer className="no-print border-t border-[#E5D9CC] bg-[#EFE6DC]/75 text-[#302A28]">
+      {/* Editorial Footer with Official Primary Logo */}
+      <footer className="no-print border-t border-[#E5D9CC] bg-gradient-to-b from-[#F5EDE4] to-[#EFE5D8] text-[#302A28]">
         <div className="ranum-container grid gap-8 py-12 md:grid-cols-2 lg:grid-cols-5">
           <div className="lg:col-span-2">
-            <div className="font-editorial text-3xl font-semibold tracking-[0.16em]">RANUM</div>
-            <p className="mt-2 max-w-md text-xs leading-relaxed text-[#6E635E]">
-              <em>Rawat kulitmu, pancarkan rona terbaikmu.</em> Platform beauty commerce PWA terintegrasi yang menghadirkan toko Skincare &amp; Make Up terpisah, panduan perawatan non-medis, dan konsultasi Beauty Consultant perempuan Indonesia.
+            <button type="button" onClick={() => navigate('/')} className="inline-block text-left">
+              <BrandLogo variant="primary" className="h-20 w-auto object-contain" />
+            </button>
+            <p className="mt-3 max-w-md text-xs leading-relaxed text-[#5C514B]">
+              <em>Rawat kulitmu, pancarkan rona terbaikmu.</em> Platform beauty commerce PWA terintegrasi yang menghadirkan Toko Skincare (10 kategori) &amp; Toko Make Up (26 kategori) terpisah, panduan perawatan non-medis, dan konsultasi Beauty Consultant perempuan Indonesia.
             </p>
             <div className="mt-4 flex flex-wrap gap-2 text-[11px] font-medium text-[#765747]">
-              <span className="rounded-full bg-[#E8DCCE] px-3 py-1">Bahasa Indonesia · IDR</span>
-              <span className="rounded-full bg-[#E8DCCE] px-3 py-1">BPOM &amp; PAO Transparan</span>
-              <span className="rounded-full bg-[#E8DCCE] px-3 py-1">PWA Offline-Safe</span>
+              <span className="rounded-full bg-white/80 px-3 py-1">Bahasa Indonesia · IDR</span>
+              <span className="rounded-full bg-white/80 px-3 py-1">BPOM &amp; PAO Transparan</span>
+              <span className="rounded-full bg-white/80 px-3 py-1">Packaging Resmi RANUM</span>
             </div>
           </div>
 
           <div>
             <h4 className="text-xs font-bold uppercase tracking-wider text-[#765747]">Belanja</h4>
-            <ul className="mt-3 space-y-2 text-xs text-[#6E635E]">
+            <ul className="mt-3 space-y-2 text-xs text-[#5C514B]">
               <li><button type="button" onClick={() => navigate('/skincare')} className="hover:text-[#743E49]">Toko Skincare (10 Kategori)</button></li>
-              <li><button type="button" onClick={() => navigate('/makeup')} className="hover:text-[#743E49]">Toko Make Up &amp; Shade Finder</button></li>
+              <li><button type="button" onClick={() => navigate('/makeup')} className="hover:text-[#743E49]">Toko Make Up (26 Kategori)</button></li>
               <li><button type="button" onClick={() => navigate('/promo')} className="hover:text-[#743E49]">Promo &amp; Skincare Sets</button></li>
               <li><button type="button" onClick={() => navigate('/checkout')} className="hover:text-[#743E49]">Keranjang &amp; Lacak Pesanan</button></li>
             </ul>
           </div>
 
           <div>
-            <h4 className="text-xs font-bold uppercase tracking-wider text-[#765747]">Edukasi &amp; Layanan</h4>
-            <ul className="mt-3 space-y-2 text-xs text-[#6E635E]">
+            <h4 className="text-xs font-bold uppercase tracking-wider text-[#765747]">Edukasi &amp; Akun</h4>
+            <ul className="mt-3 space-y-2 text-xs text-[#5C514B]">
               <li><button type="button" onClick={() => navigate('/beauty-guide')} className="hover:text-[#743E49]">Skin Type Quiz &amp; Routine Builder</button></li>
               <li><button type="button" onClick={() => navigate('/consultant')} className="hover:text-[#743E49]">Konsultasi Beauty Consultant</button></li>
               <li><button type="button" onClick={() => navigate('/account')} className="hover:text-[#743E49]">Membership &amp; Points Ledger</button></li>
+              <li><button type="button" onClick={() => navigate('/auth')} className="hover:text-[#743E49]">Masuk / Daftar Akun</button></li>
               <li><button type="button" onClick={() => setRoleDialogOpen(true)} className="hover:text-[#743E49]">Portal Staf / Admin / Owner</button></li>
             </ul>
           </div>
 
           <div>
             <h4 className="text-xs font-bold uppercase tracking-wider text-[#765747]">Kebijakan &amp; Kontak</h4>
-            <ul className="mt-3 space-y-2 text-xs text-[#6E635E]">
+            <ul className="mt-3 space-y-2 text-xs text-[#5C514B]">
               <li>Layanan Pelanggan: halo@ranum.id</li>
               <li>Operasional: Senin–Sabtu 09:00–18:00 WIB</li>
               <li>Kebijakan Privasi &amp; Retur/Refund</li>
@@ -343,10 +347,10 @@ export const StorefrontLayout: React.FC<StorefrontLayoutProps> = ({ children }) 
         </div>
       </footer>
 
-      {/* Mobile Bottom Navigation (PRD §21.5) */}
+      {/* Mobile Bottom Navigation */}
       <nav
         aria-label="Navigasi mobile"
-        className="no-print fixed bottom-0 left-0 right-0 z-40 grid grid-cols-5 border-t border-[#E5D9CC] bg-white/95 py-2 backdrop-blur-sm lg:hidden"
+        className="no-print fixed bottom-0 left-0 right-0 z-40 grid grid-cols-5 border-t border-[#E5D9CC] bg-white/95 py-2 backdrop-blur-md lg:hidden"
       >
         {[
           { path: '/', label: 'Beranda', icon: Home },
@@ -362,7 +366,7 @@ export const StorefrontLayout: React.FC<StorefrontLayoutProps> = ({ children }) 
               key={item.path}
               type="button"
               onClick={() => navigate(item.path)}
-              className={`flex flex-col items-center gap-0.5 text-[10.5px] font-semibold ${
+              className={`flex flex-col items-center gap-0.5 text-[10.5px] font-semibold transition-colors ${
                 active ? 'text-[#743E49]' : 'text-[#6E635E]'
               }`}
             >
@@ -373,12 +377,12 @@ export const StorefrontLayout: React.FC<StorefrontLayoutProps> = ({ children }) 
         })}
       </nav>
 
-      {/* Search Modal (PRD §9.2) */}
+      {/* Search Modal */}
       <ModalDialog
         open={searchOpen}
         onClose={() => setSearchOpen(false)}
-        title="Cari di RANUM"
-        subtitle="Cari nama produk, kategori, key ingredients, skin concern, atau kode shade"
+        title="Cari di RANUM Beauty"
+        subtitle="Cari nama produk, kategori skincare/makeup, key ingredients, atau kode shade"
       >
         <div className="space-y-4">
           <div className="flex items-center gap-2 rounded-xl border border-[#D7C0A8] bg-[#F8F4EE] px-3.5 py-2.5">
@@ -388,7 +392,7 @@ export const StorefrontLayout: React.FC<StorefrontLayoutProps> = ({ children }) 
               autoFocus
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Contoh: Ceramide, W03 Honey Beige, Kulit Sensitif, Sunscreen..."
+              placeholder="Contoh: Ceramide, Cushion, Lip Tint, Mascara, Blush On, Sunscreen..."
               className="w-full bg-transparent text-sm text-[#302A28] outline-none placeholder:text-[#8E827B]"
             />
           </div>
@@ -413,7 +417,7 @@ export const StorefrontLayout: React.FC<StorefrontLayoutProps> = ({ children }) 
               <div>
                 <div className="text-[11px] font-bold uppercase tracking-wider text-[#765747]">Populer di RANUM</div>
                 <div className="mt-2 flex flex-wrap gap-2">
-                  {['Cushion', 'Niacinamide', 'PHA', 'Rosewood', 'Dehidrasi'].map((term) => (
+                  {['Cushion', 'Foundation', 'Lip Tint', 'Eyeshadow', 'Niacinamide', 'Ceramide'].map((term) => (
                     <button
                       key={term}
                       type="button"
@@ -432,7 +436,7 @@ export const StorefrontLayout: React.FC<StorefrontLayoutProps> = ({ children }) 
                 Produk untuk &ldquo;{searchQuery}&rdquo; belum ditemukan.
               </p>
               <p className="mt-1 text-xs text-[#6E635E]">
-                Coba gunakan kata kunci bahan aktif (Ceramide, Niacinamide) atau tanyakan ke Beauty Consultant kami.
+                Coba gunakan kata kunci kategori atau tanyakan langsung ke Beauty Consultant kami.
               </p>
               <button
                 type="button"
@@ -447,7 +451,7 @@ export const StorefrontLayout: React.FC<StorefrontLayoutProps> = ({ children }) 
             </div>
           ) : (
             <div className="divide-y divide-[#EFE6DC]">
-              {searchResults.map((p) => (
+              {searchResults.slice(0, 12).map((p) => (
                 <button
                   key={p.id}
                   type="button"
@@ -466,7 +470,7 @@ export const StorefrontLayout: React.FC<StorefrontLayoutProps> = ({ children }) 
                   <div className="flex-1">
                     <div className="text-sm font-semibold text-[#302A28]">{p.name}</div>
                     <div className="text-xs text-[#6E635E]">
-                      {p.storeLine === 'skincare' ? 'Toko Skincare' : 'Toko Make Up'} · {p.category}
+                      {p.storeLine === 'skincare' ? 'Toko Skincare' : `Toko Make Up · ${p.makeupGroup}`} · {p.category}
                     </div>
                   </div>
                   <div className="tnum text-sm font-bold text-[#743E49]">{formatIDR(p.variants[0].price)}</div>
@@ -477,7 +481,7 @@ export const StorefrontLayout: React.FC<StorefrontLayoutProps> = ({ children }) 
         </div>
       </ModalDialog>
 
-      {/* Role & Portal Switcher Modal (PRD §5 RBAC) */}
+      {/* Role & Portal Switcher Modal */}
       <ModalDialog
         open={roleDialogOpen}
         onClose={() => setRoleDialogOpen(false)}
@@ -515,6 +519,18 @@ export const StorefrontLayout: React.FC<StorefrontLayoutProps> = ({ children }) 
               </button>
             );
           })}
+          <div className="pt-2 text-right">
+            <button
+              type="button"
+              onClick={() => {
+                setRoleDialogOpen(false);
+                navigate('/auth');
+              }}
+              className="text-xs font-semibold text-[#743E49] hover:underline"
+            >
+              Buka Halaman Login &amp; Register Lengkap &rarr;
+            </button>
+          </div>
         </div>
       </ModalDialog>
 
@@ -558,7 +574,7 @@ export const StorefrontLayout: React.FC<StorefrontLayoutProps> = ({ children }) 
         {toasts.map((t) => (
           <div
             key={t.id}
-            className={`pointer-events-auto max-w-sm rounded-xl border px-4 py-3 text-xs font-medium shadow-lg ${
+            className={`ranum-toast-enter pointer-events-auto max-w-sm rounded-xl border px-4 py-3 text-xs font-medium shadow-lg ${
               t.type === 'error'
                 ? 'border-[#E7B5BC] bg-[#FCECED] text-[#A32A38]'
                 : t.type === 'warn'

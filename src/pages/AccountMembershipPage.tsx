@@ -13,6 +13,8 @@ import {
 import { useRanum } from '../context/RanumStore';
 import { formatIDR } from '../utils/format';
 import { ProductCard } from '../components/ProductCard';
+import { BrandLogo } from '../components/BrandLogo';
+import { Reveal } from '../components/MotionPrimitives';
 
 type AccountTab = 'membership' | 'profile' | 'orders' | 'wishlist' | 'addresses' | 'privacy';
 
@@ -51,21 +53,31 @@ export const AccountMembershipPage: React.FC = () => {
   if (role === 'visitor') {
     return (
       <div className="ranum-container py-16">
-        <div className="mx-auto max-w-lg rounded-2xl border border-[#E5D9CC] bg-white p-8 text-center">
-          <User className="mx-auto h-10 w-10 text-[#743E49]" />
+        <div className="mx-auto max-w-lg rounded-[26px] border border-[#E5D9CC] bg-white p-8 text-center">
+          <BrandLogo variant="primary" className="mx-auto mb-3 h-20 w-auto object-contain" />
+          <User className="mx-auto h-8 w-8 text-[#743E49]" />
           <h1 className="mt-3 font-editorial text-3xl font-semibold text-[#302A28]">
             Masuk ke Akun Member RANUM
           </h1>
           <p className="mt-2 text-xs leading-relaxed text-[#6E635E]">
-            Kelola Beauty Profile, Wishlist, riwayat pesanan &amp; invoice, serta kumpulkan dan tukarkan poin membership Anda.
+            Kelola Beauty Profile, Wishlist, riwayat pesanan &amp; invoice resmi, serta kumpulkan dan tukarkan poin membership Anda.
           </p>
-          <button
-            type="button"
-            onClick={() => setRole('customer')}
-            className="mt-5 rounded-xl bg-[#743E49] px-6 py-3 text-xs font-semibold text-white hover:bg-[#5C2E38]"
-          >
-            Masuk sebagai Customer (Sari Wulandari · Silver)
-          </button>
+          <div className="mt-5 flex flex-wrap justify-center gap-2.5">
+            <button
+              type="button"
+              onClick={() => navigate('/auth')}
+              className="rounded-full bg-[#743E49] px-6 py-3 text-xs font-semibold text-white hover:bg-[#5C2E38]"
+            >
+              Buka Halaman Login &amp; Register
+            </button>
+            <button
+              type="button"
+              onClick={() => setRole('customer')}
+              className="rounded-full border border-[#D7C0A8] bg-[#FAF8F5] px-5 py-3 text-xs font-semibold text-[#302A28]"
+            >
+              Masuk Cepat (Sari Wulandari)
+            </button>
+          </div>
         </div>
       </div>
     );
@@ -101,7 +113,13 @@ export const AccountMembershipPage: React.FC = () => {
     <div className="ranum-container py-8">
       <div className="grid gap-6 lg:grid-cols-12">
         {/* Left Account Navigation */}
-        <aside className="rounded-2xl border border-[#E5D9CC] bg-white p-4 lg:col-span-3 lg:self-start">
+        <aside className="rounded-[24px] border border-[#E5D9CC] bg-white p-4 lg:col-span-3 lg:self-start">
+          <div className="mb-3 flex items-center justify-between border-b border-[#EFE6DC] pb-3">
+            <BrandLogo variant="secondary" className="h-6 w-auto object-contain" />
+            <span className="rounded-full bg-[#F4EAEC] px-2.5 py-0.5 text-[10px] font-bold text-[#743E49]">
+              Customer Portal
+            </span>
+          </div>
           <div className="flex items-center gap-3 border-b border-[#EFE6DC] pb-4">
             <div className="flex h-11 w-11 items-center justify-center rounded-full bg-[#743E49] text-sm font-bold text-white">
               SW
@@ -160,14 +178,18 @@ export const AccountMembershipPage: React.FC = () => {
         <div className="space-y-6 lg:col-span-9">
           {tab === 'membership' && (
             <>
-              {/* Membership Hero Card (PRD §14.2 & §14.7) */}
-              <section className="rounded-2xl bg-gradient-to-br from-[#302A28] via-[#5A363D] to-[#743E49] p-6 text-[#F8F4EE]">
+              {/* Membership Hero Card with RANUM Logo */}
+              <Reveal variant="zoom">
+              <section className="ranum-ambient-gradient rounded-[26px] bg-gradient-to-br from-[#302A28] via-[#5A363D] to-[#743E49] p-6 text-[#F8F4EE]">
                 <div className="flex flex-wrap items-start justify-between gap-4">
                   <div>
-                    <div className="text-[11px] font-bold uppercase tracking-[0.16em] text-[#D7C0A8]">
-                      RANUM Loyalty &amp; Membership
+                    <div className="flex items-center gap-2.5">
+                      <BrandLogo variant="secondary-light" className="h-6 w-auto object-contain" />
+                      <span className="text-[11px] font-bold uppercase tracking-[0.16em] text-[#D7C0A8]">
+                        Loyalty &amp; Membership
+                      </span>
                     </div>
-                    <h1 className="mt-1 font-editorial text-4xl font-semibold">{currentTier} Member</h1>
+                    <h1 className="mt-2 font-editorial text-4xl font-semibold">{currentTier} Member</h1>
                     <p className="mt-1 text-xs text-[#E8DCCE]">
                       Multiplier Poin <strong>{multiplier}&times;</strong> · Masa berlaku tier s/d 31 Des 2027
                     </p>
@@ -228,6 +250,7 @@ export const AccountMembershipPage: React.FC = () => {
                   ))}
                 </div>
               </section>
+              </Reveal>
 
               {/* Reward Redemption Catalog + Points Ledger */}
               <div className="grid gap-6 xl:grid-cols-12">
@@ -504,7 +527,7 @@ export const AccountMembershipPage: React.FC = () => {
                       type="checkbox"
                       checked={notificationPrefs[item.key]}
                       onChange={(e) => updateNotificationPrefs({ [item.key]: e.target.checked })}
-                      className="h-4 w-4 accent-[#743E49]"
+                      className="ranum-checkbox"
                     />
                   </label>
                 ))}

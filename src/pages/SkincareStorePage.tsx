@@ -5,10 +5,11 @@ import { useRanum } from '../context/RanumStore';
 import type { SkinConcern, SkinType } from '../types';
 import { ProductCard } from '../components/ProductCard';
 import { ModalDialog } from '../components/ModalDialog';
+import { BotanicalDivider, Reveal } from '../components/MotionPrimitives';
 import { formatIDR } from '../utils/format';
 
 const SKIN_TYPES: SkinType[] = ['Oily', 'Dry', 'Combination', 'Normal', 'Sensitive'];
-const KEY_INGREDIENTS = ['Ceramide', 'Niacinamide', 'Centella Asiatica', 'Hyaluronic Acid', 'Colloidal Oat', 'PHA'];
+const KEY_INGREDIENTS = ['Ceramide', 'Niacinamide', 'Centella Asiatica', 'Hyaluronic Acid', 'Colloidal Oat', 'PHA', 'Salicylic Acid', 'Peptide'];
 
 export const SkincareStorePage: React.FC = () => {
   const { products, skincareSets, addToCart, navigate, pushToast } = useRanum();
@@ -108,16 +109,16 @@ export const SkincareStorePage: React.FC = () => {
 
       <div>
         <div className="mb-2 font-bold text-[#302A28]">Jenis Kulit (Skin Type)</div>
-        <div className="space-y-1.5">
+        <div className="space-y-0.5">
           {SKIN_TYPES.map((st) => (
-            <label key={st} className="flex cursor-pointer items-center gap-2 text-[#5C514B]">
+            <label key={st} className="flex min-h-[36px] cursor-pointer items-center gap-2.5 text-[#5C514B] hover:text-[#302A28]">
               <input
                 type="checkbox"
                 checked={selectedSkinTypes.includes(st)}
                 onChange={() => toggleItem(selectedSkinTypes, st, setSelectedSkinTypes)}
-                className="h-4 w-4 rounded accent-[#743E49]"
+                className="ranum-checkbox"
               />
-              {st}
+              <span>{st}</span>
             </label>
           ))}
         </div>
@@ -125,16 +126,16 @@ export const SkincareStorePage: React.FC = () => {
 
       <div>
         <div className="mb-2 font-bold text-[#302A28]">Key Ingredients</div>
-        <div className="space-y-1.5">
+        <div className="space-y-0.5">
           {KEY_INGREDIENTS.map((ing) => (
-            <label key={ing} className="flex cursor-pointer items-center gap-2 text-[#5C514B]">
+            <label key={ing} className="flex min-h-[34px] cursor-pointer items-center gap-2.5 text-[#5C514B] hover:text-[#302A28]">
               <input
                 type="checkbox"
                 checked={selectedIngredients.includes(ing)}
                 onChange={() => toggleItem(selectedIngredients, ing, setSelectedIngredients)}
-                className="h-4 w-4 rounded accent-[#743E49]"
+                className="ranum-checkbox"
               />
-              {ing}
+              <span>{ing}</span>
             </label>
           ))}
         </div>
@@ -164,7 +165,7 @@ export const SkincareStorePage: React.FC = () => {
               key={r}
               type="button"
               onClick={() => setMinRating(r)}
-              className={`rounded-lg border px-2.5 py-1.5 font-semibold ${
+              className={`rounded-lg border px-2.5 py-1.5 font-semibold transition-colors ${
                 minRating === r
                   ? 'border-[#743E49] bg-[#F4EAEC] text-[#743E49]'
                   : 'border-[#E5D9CC] bg-white text-[#5C514B]'
@@ -176,123 +177,138 @@ export const SkincareStorePage: React.FC = () => {
         </div>
       </div>
 
-      <label className="flex cursor-pointer items-center justify-between rounded-xl border border-[#EFE6DC] bg-[#FAF7F3] px-3 py-2.5">
+      <label className="flex min-h-[44px] cursor-pointer items-center justify-between rounded-xl border border-[#EFE6DC] bg-[#FAF7F3] px-3 py-2">
         <span className="font-semibold text-[#302A28]">Hanya Stok Tersedia</span>
         <input
           type="checkbox"
           checked={onlyAvailable}
           onChange={(e) => setOnlyAvailable(e.target.checked)}
-          className="h-4 w-4 accent-[#743E49]"
+          className="ranum-checkbox"
         />
       </label>
     </div>
   );
 
   return (
-    <div className="ranum-container space-y-8 py-8">
-      {/* Header Banner */}
-      <div className="flex flex-wrap items-end justify-between gap-4 border-b border-[#E5D9CC] pb-5">
-        <div>
-          <div className="text-[11px] font-bold uppercase tracking-[0.14em] text-[#765747]">
-            Toko Khusus Skincare · Terpisah dari Make Up
+    <div className="ranum-container space-y-9 py-8">
+      {/* Split-Screen Editorial Skincare Header Banner */}
+      <section className="ranum-ambient-gradient grid items-center gap-6 overflow-hidden rounded-[28px] border border-[#E5D9CC] bg-gradient-to-br from-[#FBF8F3] via-[#F4ECE3] to-[#ECE0D1] p-6 sm:p-9 lg:grid-cols-12">
+        <div className="space-y-4 lg:col-span-8">
+          <div className="text-[11px] font-bold uppercase tracking-[0.16em] text-[#765747]">
+            Toko Khusus Skincare &middot; 10 Kategori Wajib RANUM
           </div>
-          <h1 className="font-editorial text-4xl font-semibold text-[#302A28] sm:text-5xl">Toko Skincare RANUM</h1>
-          <p className="mt-1 text-xs text-[#6E635E] sm:text-sm">
-            Kurasi 10 kategori perawatan kulit lengkap dengan informasi bahan aktif, cara pakai, PAO, dan izin edar.
+          <h1 className="font-editorial text-4xl font-semibold leading-tight text-[#302A28] sm:text-5xl">
+            Perawatan Kulit Lembut dengan Komposisi Transparan
+          </h1>
+          <p className="max-w-2xl text-xs leading-relaxed text-[#5C514B] sm:text-sm">
+            Seluruh 10 kategori skincare hadir dalam kemasan resmi RANUM—lengkap dengan daftar INCI, manfaat bahan aktif, kecocokan jenis kulit, cara penggunaan, dan nomor BPOM.
           </p>
+          <div className="flex flex-wrap gap-2.5 pt-1">
+            <button
+              type="button"
+              onClick={() => navigate('/beauty-guide')}
+              className="inline-flex items-center gap-1.5 rounded-full bg-[#743E49] px-5 py-2.5 text-xs font-semibold text-white hover:bg-[#5C2E38]"
+            >
+              <Sparkles className="h-3.5 w-3.5" />
+              Skin Type Quiz &amp; Routine Builder
+            </button>
+            <button
+              type="button"
+              onClick={() => navigate('/makeup')}
+              className="rounded-full border border-[#D7C0A8] bg-white px-5 py-2.5 text-xs font-semibold text-[#302A28] hover:border-[#743E49]"
+            >
+              Pindah ke Toko Make Up &rarr;
+            </button>
+          </div>
         </div>
-        <div className="flex flex-wrap gap-2">
-          <button
-            type="button"
-            onClick={() => navigate('/beauty-guide')}
-            className="inline-flex items-center gap-1.5 rounded-xl bg-[#743E49] px-4 py-2.5 text-xs font-semibold text-white hover:bg-[#5C2E38]"
-          >
-            <Sparkles className="h-3.5 w-3.5" />
-            Ikuti Skin Type Quiz &amp; Routine Builder
-          </button>
-          <button
-            type="button"
-            onClick={() => navigate('/makeup')}
-            className="rounded-xl border border-[#D7C0A8] bg-white px-4 py-2.5 text-xs font-semibold text-[#302A28] hover:border-[#743E49]"
-          >
-            Pindah ke Toko Make Up &rarr;
-          </button>
+        <div className="hidden justify-end lg:col-span-4 lg:flex">
+          <div className="overflow-hidden rounded-t-[130px] rounded-b-2xl border-2 border-white bg-[#FAF6F0] shadow-sm">
+            <img
+              src="/images/banner-skincare.webp"
+              alt="Koleksi Skincare RANUM"
+              className="h-56 w-72 object-cover"
+            />
+          </div>
         </div>
-      </div>
+      </section>
 
-      {/* 10 Mandatory Skincare Category Pills (PRD §7.2) */}
+      {/* 10 Mandatory Skincare Category Pills */}
       <div className="flex flex-wrap gap-2">
         {['Semua', ...SKINCARE_CATEGORIES].map((cat) => {
           const active = selectedCategory === cat;
+          const cnt = cat === 'Semua' ? skincareProducts.length : skincareProducts.filter((p) => p.category === cat).length;
           return (
             <button
               key={cat}
               type="button"
               onClick={() => setSelectedCategory(cat)}
-              className={`rounded-full border px-3.5 py-1.5 text-xs font-semibold transition-colors ${
+              className={`inline-flex items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-xs font-semibold transition-colors ${
                 active
                   ? 'border-[#302A28] bg-[#302A28] text-[#F8F4EE]'
                   : 'border-[#E5D9CC] bg-white text-[#5C514B] hover:border-[#743E49]'
               }`}
             >
-              {cat}
+              <span>{cat}</span>
+              <span className={`tnum text-[10px] ${active ? 'text-[#D7C0A8]' : 'text-[#8E827B]'}`}>({cnt})</span>
             </button>
           );
         })}
       </div>
 
-      {/* Skin Concern Finder Strip (PRD §7.3) */}
-      <section className="rounded-2xl border border-[#DFD1C2] bg-[#E8DCCE]/60 p-5">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <div>
-            <h2 className="font-editorial text-2xl font-semibold text-[#302A28]">
-              Skin Concern Finder — Temukan Berdasarkan Kebutuhan Kulit
-            </h2>
-            <p className="text-xs text-[#5C514B]">
-              Pilih satu atau beberapa kebutuhan kulit untuk menyaring produk berdasarkan atribut formulasi (bukan diagnosis medis).
-            </p>
+      {/* Skin Concern Finder Strip */}
+      <Reveal variant="fade">
+        <section className="rounded-[24px] border border-[#DFD1C2] bg-gradient-to-r from-[#F4EAEC]/60 to-[#EFE5D8]/75 p-5">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 className="font-editorial text-2xl font-semibold text-[#302A28]">
+                Skin Concern Finder &mdash; Saring Berdasarkan Kebutuhan Kulit
+              </h2>
+              <p className="text-xs text-[#5C514B]">
+                Pilih satu atau beberapa kebutuhan kulit untuk menemukan formula pendukung yang sesuai (edukasi kosmetik, bukan diagnosis medis).
+              </p>
+            </div>
+            {selectedConcerns.length > 0 && (
+              <button
+                type="button"
+                onClick={() => setSelectedConcerns([])}
+                className="text-xs font-semibold text-[#743E49] underline"
+              >
+                Hapus Pilihan ({selectedConcerns.length})
+              </button>
+            )}
+          </div>
+          <div className="mt-3.5 flex flex-wrap gap-2">
+            {SKIN_CONCERNS.map((concern) => {
+              const active = selectedConcerns.includes(concern);
+              return (
+                <button
+                  key={concern}
+                  type="button"
+                  onClick={() => toggleItem(selectedConcerns, concern, setSelectedConcerns)}
+                  className={`rounded-full border px-3.5 py-1.5 text-xs font-semibold transition-colors ${
+                    active
+                      ? 'border-[#743E49] bg-[#743E49] text-white'
+                      : 'border-[#D7C0A8] bg-white text-[#302A28] hover:border-[#743E49]'
+                  }`}
+                >
+                  {active ? '✓ ' : ''}
+                  {concern}
+                </button>
+              );
+            })}
           </div>
           {selectedConcerns.length > 0 && (
-            <button
-              type="button"
-              onClick={() => setSelectedConcerns([])}
-              className="text-xs font-semibold text-[#743E49] underline"
-            >
-              Hapus Pilihan ({selectedConcerns.length})
-            </button>
+            <div className="mt-3 rounded-xl border border-[#D7C0A8] bg-white/90 px-4 py-2.5 text-xs text-[#5C514B]">
+              <strong>Alasan Rekomendasi:</strong> Menampilkan produk dengan atribut kecocokan untuk{' '}
+              <strong className="text-[#743E49]">{selectedConcerns.join(', ')}</strong> berdasarkan data key ingredients dan petunjuk pemakaian resmi RANUM.
+            </div>
           )}
-        </div>
-        <div className="mt-3.5 flex flex-wrap gap-2">
-          {SKIN_CONCERNS.map((concern) => {
-            const active = selectedConcerns.includes(concern);
-            return (
-              <button
-                key={concern}
-                type="button"
-                onClick={() => toggleItem(selectedConcerns, concern, setSelectedConcerns)}
-                className={`rounded-full border px-3.5 py-1.5 text-xs font-semibold transition-colors ${
-                  active
-                    ? 'border-[#743E49] bg-[#743E49] text-white'
-                    : 'border-[#D7C0A8] bg-white text-[#302A28] hover:border-[#743E49]'
-                }`}
-              >
-                {active ? '✓ ' : ''}
-                {concern}
-              </button>
-            );
-          })}
-        </div>
-        {selectedConcerns.length > 0 && (
-          <div className="mt-3 rounded-xl border border-[#D7C0A8] bg-white/90 px-4 py-2.5 text-xs text-[#5C514B]">
-            <strong>Alasan Rekomendasi:</strong> Menampilkan produk dengan atribut kecocokan untuk{' '}
-            <strong className="text-[#743E49]">{selectedConcerns.join(', ')}</strong> berdasarkan data key ingredients dan petunjuk pemakaian resmi RANUM, bukan klaim penyembuhan medis.
-          </div>
-        )}
-      </section>
+        </section>
+      </Reveal>
 
       {/* Main Split: Desktop Sidebar Filter + Catalog Grid */}
       <div className="grid gap-6 lg:grid-cols-12">
-        <aside className="hidden rounded-2xl border border-[#E5D9CC] bg-white p-5 lg:col-span-3 lg:block lg:self-start">
+        <aside className="hidden rounded-[24px] border border-[#E5D9CC] bg-white p-5 lg:sticky lg:top-24 lg:col-span-3 lg:block lg:self-start">
           {filterPanelBody}
         </aside>
 
@@ -307,7 +323,7 @@ export const SkincareStorePage: React.FC = () => {
                 <SlidersHorizontal className="h-3.5 w-3.5 text-[#743E49]" /> Filter
               </button>
               <span className="text-xs font-medium text-[#6E635E]">
-                Menampilkan <strong className="text-[#302A28]">{filtered.length}</strong> produk skincare
+                Menampilkan <strong className="text-[#302A28]">{filtered.length}</strong> dari {skincareProducts.length} produk skincare
               </span>
             </div>
 
@@ -319,7 +335,7 @@ export const SkincareStorePage: React.FC = () => {
                 id="skincare-sort"
                 value={sortBy}
                 onChange={(e) => setSortBy(e.target.value as typeof sortBy)}
-                className="rounded-lg border border-[#E5D9CC] bg-white px-3 py-1.5 font-semibold text-[#302A28] outline-none"
+                className="rounded-xl border border-[#E5D9CC] bg-white px-3 py-1.5 font-semibold text-[#302A28] outline-none"
               >
                 <option value="popular">Terlaris</option>
                 <option value="newest">Terbaru</option>
@@ -339,62 +355,68 @@ export const SkincareStorePage: React.FC = () => {
               <button
                 type="button"
                 onClick={resetFilters}
-                className="mt-4 rounded-xl bg-[#743E49] px-5 py-2.5 text-xs font-semibold text-white"
+                className="mt-4 rounded-full bg-[#743E49] px-5 py-2.5 text-xs font-semibold text-white"
               >
                 Reset Semua Filter
               </button>
             </div>
           ) : (
             <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
-              {filtered.map((prod) => (
-                <ProductCard key={prod.id} product={prod} />
+              {filtered.map((prod, idx) => (
+                <Reveal key={prod.id} delayMs={Math.min(idx, 5) * 55}>
+                  <ProductCard product={prod} />
+                </Reveal>
               ))}
             </div>
           )}
         </div>
       </div>
 
-      {/* Skincare Sets Section (PRD §7.7) */}
-      <section className="rounded-2xl border border-[#DFD1C2] bg-[#E8DCCE]/55 p-6">
-        <div className="mb-5 flex flex-wrap items-end justify-between gap-2">
-          <div>
-            <div className="text-[11px] font-bold uppercase tracking-[0.14em] text-[#765747]">Bundel Terkurasi</div>
-            <h2 className="font-editorial text-3xl font-semibold text-[#302A28]">Skincare Sets — Paket Hemat</h2>
-          </div>
-          <span className="text-xs text-[#5C514B]">Harga, isi, dan panduan pemakaian dikelola melalui Admin Management</span>
-        </div>
+      <BotanicalDivider label="Bundel Hemat Terkurasi" />
 
-        <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-5">
-          {skincareSets.map((set) => (
-            <div key={set.id} className="flex flex-col justify-between rounded-2xl border border-[#E5D9CC] bg-white p-4">
-              <div>
-                <div className="relative overflow-hidden rounded-xl bg-[#FAF6F0]">
-                  <img src={set.image} alt={set.name} loading="lazy" className="h-32 w-full object-cover" />
-                  <span className="absolute left-2.5 top-2.5 rounded-full bg-[#743E49] px-2.5 py-0.5 text-[10px] font-bold text-white">
-                    Hemat {set.savePercent}%
-                  </span>
-                </div>
-                <h3 className="mt-3 font-sans text-sm font-bold text-[#302A28]">{set.name}</h3>
-                <p className="mt-0.5 text-[11px] font-medium text-[#743E49]">{set.subtitle}</p>
-                <p className="mt-1.5 text-[11.5px] leading-relaxed text-[#6E635E]">{set.description}</p>
-              </div>
-              <div className="mt-4 border-t border-[#F1EAE1] pt-3">
-                <div className="flex items-baseline gap-2">
-                  <span className="tnum text-sm font-bold text-[#302A28]">{formatIDR(set.bundlePrice)}</span>
-                  <span className="tnum text-[11px] text-[#8E827B] line-through">{formatIDR(set.normalPrice)}</span>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => addSetToCart(set.productIds, set.name)}
-                  className="mt-2.5 inline-flex w-full items-center justify-center gap-1.5 rounded-lg bg-[#743E49] px-3 py-2 text-xs font-semibold text-white hover:bg-[#5C2E38]"
-                >
-                  <ShoppingBag className="h-3.5 w-3.5" /> Tambah Paket
-                </button>
-              </div>
+      {/* Skincare Sets Section */}
+      <Reveal variant="fade">
+        <section className="rounded-[28px] border border-[#DFD1C2] bg-gradient-to-br from-[#F4ECE3] to-[#E8DCCE]/70 p-6 sm:p-8">
+          <div className="mb-5 flex flex-wrap items-end justify-between gap-2">
+            <div>
+              <div className="text-[11px] font-bold uppercase tracking-[0.14em] text-[#765747]">Bundel Terkurasi</div>
+              <h2 className="font-editorial text-3xl font-semibold text-[#302A28]">Skincare Sets &mdash; Paket Hemat</h2>
             </div>
-          ))}
-        </div>
-      </section>
+            <span className="text-xs text-[#5C514B]">Harga, isi, dan panduan pemakaian terverifikasi RANUM</span>
+          </div>
+
+          <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-5">
+            {skincareSets.map((set) => (
+              <div key={set.id} className="ranum-hover-card flex flex-col justify-between rounded-2xl border border-[#E5D9CC] bg-white p-4">
+                <div>
+                  <div className="relative overflow-hidden rounded-t-[60px] rounded-b-xl bg-[#FAF6F0]">
+                    <img src={set.image} alt={set.name} loading="lazy" className="h-32 w-full object-cover" />
+                    <span className="absolute left-2.5 top-2.5 rounded-full bg-[#743E49] px-2.5 py-0.5 text-[10px] font-bold text-white">
+                      Hemat {set.savePercent}%
+                    </span>
+                  </div>
+                  <h3 className="mt-3 font-sans text-sm font-bold text-[#302A28]">{set.name}</h3>
+                  <p className="mt-0.5 text-[11px] font-medium text-[#743E49]">{set.subtitle}</p>
+                  <p className="mt-1.5 text-[11.5px] leading-relaxed text-[#6E635E]">{set.description}</p>
+                </div>
+                <div className="mt-4 border-t border-[#F1EAE1] pt-3">
+                  <div className="flex items-baseline gap-2">
+                    <span className="tnum text-sm font-bold text-[#302A28]">{formatIDR(set.bundlePrice)}</span>
+                    <span className="tnum text-[11px] text-[#8E827B] line-through">{formatIDR(set.normalPrice)}</span>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => addSetToCart(set.productIds, set.name)}
+                    className="mt-2.5 inline-flex w-full items-center justify-center gap-1.5 rounded-xl bg-[#743E49] px-3 py-2 text-xs font-semibold text-white hover:bg-[#5C2E38]"
+                  >
+                    <ShoppingBag className="h-3.5 w-3.5" /> Tambah Paket
+                  </button>
+                </div>
+              </div>
+            ))}
+          </div>
+        </section>
+      </Reveal>
 
       {/* Mobile Filter Dialog */}
       <ModalDialog

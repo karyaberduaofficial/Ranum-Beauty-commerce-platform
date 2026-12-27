@@ -1,8 +1,11 @@
 @import "tailwindcss";
 
 @theme {
+  --color-cream: #FBF8F3;
   --color-ivory: #F8F4EE;
   --color-beige: #E8DCCE;
+  --color-blush: #F2E2E4;
+  --color-dusty-rose: #C78A93;
   --color-champagne: #D7C0A8;
   --color-mocha: #B99A83;
   --color-deep-brown: #765747;
@@ -42,7 +45,7 @@
   }
 }
 
-/* Edge-conscious full-bleed fluid container — zero oversized empty space on left/right */
+/* Edge-conscious wide luxury container — no wasted giant empty side margins */
 .ranum-container {
   width: 100%;
   max-width: 1920px;
@@ -50,51 +53,220 @@
   padding-inline: clamp(16px, 2.5vw, 44px);
 }
 
-/* Subtle editorial motion — opt-in via prefers-reduced-motion: no-preference */
-@keyframes fadeSlideUp {
-  from {
-    opacity: 0;
-    transform: translateY(10px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
+/* ============================================================================
+   RANUM MOTION & MICRO-INTERACTION SYSTEM (12 Patterns · Soft Luxury Identity)
+   All spatial motion strictly opted-in under prefers-reduced-motion: no-preference
+   ============================================================================ */
+
+@keyframes ranumPageFade {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
 }
 
-@keyframes maskReveal {
-  from {
-    opacity: 0;
-    transform: scale(1.025);
-  }
-  to {
-    opacity: 1;
-    transform: scale(1);
-  }
+@keyframes ranumMaskReveal {
+  from { opacity: 0; clip-path: inset(6% 0 0 0 round 24px); transform: scale(1.03); }
+  to { opacity: 1; clip-path: inset(0 0 0 0 round 24px); transform: scale(1); }
+}
+
+@keyframes ranumGradientDrift {
+  0% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+
+@keyframes ranumPetalBreath {
+  0%, 100% { opacity: 0.72; transform: scale(1); }
+  50% { opacity: 1; transform: scale(1.06); }
+}
+
+@keyframes ranumToastIn {
+  from { opacity: 0; transform: translateY(8px) scale(0.98); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+/* Default static visible state for reduced-motion users */
+.ranum-reveal-up,
+.ranum-reveal-fade,
+.ranum-reveal-zoom,
+.ranum-reveal-mask {
+  opacity: 1;
+  transform: none;
 }
 
 @media (prefers-reduced-motion: no-preference) {
+  /* 1 & 11. Smooth Page Transition & Fade */
+  .ranum-page-enter {
+    animation: ranumPageFade 320ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  /* 2, 4, 5, 6 & 12. Scroll-triggered Reveals, Stagger, Soft Zoom & Image Mask Reveal */
+  .ranum-reveal-up {
+    opacity: 0;
+    transform: translateY(16px);
+    transition: opacity 480ms cubic-bezier(0.22, 1, 0.36, 1), transform 520ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .ranum-reveal-up[data-visible="true"] {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  .ranum-reveal-fade {
+    opacity: 0;
+    transition: opacity 420ms ease-out;
+  }
+  .ranum-reveal-fade[data-visible="true"] {
+    opacity: 1;
+  }
+
+  .ranum-reveal-zoom {
+    opacity: 0;
+    transform: scale(0.975);
+    transition: opacity 440ms cubic-bezier(0.22, 1, 0.36, 1), transform 480ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .ranum-reveal-zoom[data-visible="true"] {
+    opacity: 1;
+    transform: scale(1);
+  }
+
+  .ranum-reveal-mask {
+    opacity: 0;
+    clip-path: inset(5% 0 0 0 round 20px);
+    transition: opacity 520ms ease-out, clip-path 620ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .ranum-reveal-mask[data-visible="true"] {
+    opacity: 1;
+    clip-path: inset(0 0 0 0 round 20px);
+  }
+
   .animate-editorial-enter {
-    animation: fadeSlideUp 280ms cubic-bezier(0.22, 1, 0.36, 1) both;
+    animation: ranumPageFade 340ms cubic-bezier(0.22, 1, 0.36, 1) both;
   }
 
   .animate-hero-reveal {
-    animation: maskReveal 420ms cubic-bezier(0.22, 1, 0.36, 1) both;
+    animation: ranumMaskReveal 560ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  /* 8. Subtle Gradient Movement (luxury champagne-blush-rosewood shimmer) */
+  .ranum-ambient-gradient {
+    background-size: 200% 200%;
+    animation: ranumGradientDrift 14s ease-in-out infinite;
+  }
+
+  /* 9. Animated Decorative Botanical Accent */
+  .ranum-petal-glow {
+    animation: ranumPetalBreath 5s ease-in-out infinite;
+  }
+
+  /* 10. Elegant Hover Interactions (smooth lift & sheen without jarring bounce) */
+  .ranum-hover-card {
+    transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1), border-color 200ms ease, box-shadow 240ms ease;
+  }
+  .ranum-hover-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 14px 32px -12px rgba(116, 62, 73, 0.14);
+  }
+
+  .ranum-nav-link::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: -18px;
+    height: 2px;
+    background: #743E49;
+    transform: scaleX(0);
+    transform-origin: center;
+    transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .ranum-nav-link:hover::after,
+  .ranum-nav-link[data-active="true"]::after {
+    transform: scaleX(1);
+  }
+
+  .ranum-toast-enter {
+    animation: ranumToastIn 220ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  .ranum-carousel {
+    scroll-behavior: smooth;
+  }
+
+  .ranum-checkbox::before {
+    transition: transform 150ms cubic-bezier(0.22, 1, 0.36, 1);
   }
 }
 
-/* Native accessible modal dialog styling (Modern Web Guidance) */
+/* 7. Smooth Horizontal Carousel (WCAG & native scroll-snap best practices) */
+.ranum-carousel {
+  scroll-snap-type: x mandatory;
+  overscroll-behavior-x: contain;
+  touch-action: manipulation;
+  scrollbar-width: none;
+}
+.ranum-carousel::-webkit-scrollbar {
+  display: none;
+}
+
+/* Modern accessible custom checkbox for Make Up & Skincare filters */
+:root {
+  --ranum-icon-check: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'><polyline points='20 6 9 17 4 12'></polyline></svg>");
+}
+
+.ranum-checkbox {
+  appearance: none;
+  display: inline-grid;
+  place-content: center;
+  inline-size: 1.15rem;
+  block-size: 1.15rem;
+  flex-shrink: 0;
+  margin: 0;
+  border-radius: 6px;
+  border: 1.5px solid #B99A83;
+  background-color: #FFFFFF;
+  cursor: pointer;
+}
+
+.ranum-checkbox::before {
+  content: "";
+  inline-size: 0.72rem;
+  block-size: 0.72rem;
+  background-color: #FFFFFF;
+  mask: var(--ranum-icon-check) no-repeat center / contain;
+  -webkit-mask: var(--ranum-icon-check) no-repeat center / contain;
+  transform: scale(0);
+}
+
+.ranum-checkbox:checked {
+  border-color: #743E49;
+  background-color: #743E49;
+}
+
+.ranum-checkbox:checked::before {
+  transform: scale(1);
+}
+
+.ranum-checkbox:focus-visible {
+  outline: 2px solid #743E49;
+  outline-offset: 2px;
+}
+
+.ranum-checkbox:disabled {
+  cursor: not-allowed;
+  opacity: 0.45;
+}
+
+/* Native accessible modal dialog styling */
 dialog.ranum-dialog {
   margin: auto;
   padding: 0;
   border: 1px solid #E5D9CC;
-  border-radius: 18px;
+  border-radius: 20px;
   background: #FFFFFF;
   color: #302A28;
-  max-width: min(94vw, 820px);
+  max-width: min(94vw, 840px);
   max-height: 90dvh;
   overflow: auto;
-  box-shadow: 0 24px 60px rgba(48, 42, 40, 0.2);
+  box-shadow: 0 28px 70px rgba(48, 42, 40, 0.22);
 }
 
 dialog.ranum-dialog:modal {
@@ -103,7 +275,7 @@ dialog.ranum-dialog:modal {
 
 dialog.ranum-dialog::backdrop {
   background: rgba(48, 42, 40, 0.45);
-  backdrop-filter: blur(2px);
+  backdrop-filter: blur(3px);
   overflow: hidden;
   overscroll-behavior: contain;
 }
@@ -113,7 +285,6 @@ dialog.ranum-dialog::backdrop {
   font-variant-numeric: tabular-nums;
 }
 
-/* Print-friendly styles for Invoice & Packing Slip */
 @media print {
   body {
     background: #FFFFFF !important;

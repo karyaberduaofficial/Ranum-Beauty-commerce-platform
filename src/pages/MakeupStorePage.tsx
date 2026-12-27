@@ -1,10 +1,20 @@
 import React, { useMemo, useState } from 'react';
-import { Palette, ShoppingBag, Sparkles, ZoomIn } from 'lucide-react';
+import {
+  CheckSquare,
+  Filter,
+  Palette,
+  RotateCcw,
+  ShoppingBag,
+  SlidersHorizontal,
+  Sparkles,
+  ZoomIn,
+} from 'lucide-react';
 import { MAKEUP_CATEGORY_MAP, SWATCH_GALLERY_ITEMS } from '../data/seedData';
 import { useRanum } from '../context/RanumStore';
 import type { MakeupFinish, MakeupGroup, SkinTone, Undertone } from '../types';
 import { ProductCard } from '../components/ProductCard';
 import { ModalDialog } from '../components/ModalDialog';
+import { BotanicalDivider, Reveal } from '../components/MotionPrimitives';
 import { formatIDR } from '../utils/format';
 
 const SKIN_TONES: { id: SkinTone; hex: string }[] = [
@@ -15,22 +25,44 @@ const SKIN_TONES: { id: SkinTone; hex: string }[] = [
   { id: 'Deep', hex: '#7D4F37' },
 ];
 
+const GROUP_META: { id: MakeupGroup; label: string; desc: string }[] = [
+  { id: 'Face', label: 'Face Makeup', desc: 'Primer, Foundation, Cushion, Concealer, Powder, Blush, Contour...' },
+  { id: 'Eyes', label: 'Eye Makeup', desc: 'Eyeshadow, Eyeliner, Mascara, Brow Pencil, Gel, Lashes...' },
+  { id: 'Lips', label: 'Lip Makeup', desc: 'Lipstick, Lip Tint, Lip Gloss, Lip Cream, Lip Liner, Lip Balm' },
+];
+
+const SHADE_FAMILIES: { id: string; label: string; dot: string; keywords: string[] }[] = [
+  { id: 'nude', label: 'Nude & Beige', dot: '#D9B18E', keywords: ['nude', 'beige', 'ivory', 'sand', 'vanilla', 'honey', 'caramel', 'porcelain', 'buff', 'taupe', 'champagne'] },
+  { id: 'rose', label: 'Rose & Pink', dot: '#C97B84', keywords: ['rose', 'pink', 'petal', 'mauve', 'blush', 'peony', 'berry', 'plum', 'fig', 'dusty'] },
+  { id: 'coral', label: 'Peach & Coral', dot: '#DC8D78', keywords: ['peach', 'coral', 'apricot', 'nectar', 'terracotta', 'amber', 'bronze', 'sun'] },
+  { id: 'red', label: 'Red & Wine', dot: '#983546', keywords: ['red', 'crimson', 'ruby', 'garnet', 'cherry', 'velvet'] },
+  { id: 'dark', label: 'Brown & Espresso', dot: '#4A362C', keywords: ['brown', 'espresso', 'cocoa', 'choco', 'ash', 'ebony', 'black', 'noir', 'charcoal'] },
+];
+
 export const MakeupStorePage: React.FC = () => {
   const { products, makeupLooks, addToCart, navigate, pushToast } = useRanum();
 
-  const [selectedGroup, setSelectedGroup] = useState<'Semua' | MakeupGroup>('Semua');
-  const [selectedSubCat, setSelectedSubCat] = useState<string>('Semua');
+  // Strict Multi-Select Checkbox Category Filters (Section 7)
+  const [selectedGroups, setSelectedGroups] = useState<MakeupGroup[]>([]);
+  const [selectedSubCats, setSelectedSubCats] = useState<string[]>([]);
+  const [selectedUndertones, setSelectedUndertones] = useState<Undertone[]>([]);
+  const [selectedShadeFamilies, setSelectedShadeFamilies] = useState<string[]>([]);
+  const [maxPrice, setMaxPrice] = useState<number>(300000);
+  const [minRating, setMinRating] = useState<number>(0);
+  const [onlyAvailable, setOnlyAvailable] = useState<boolean>(false);
+  const [sortBy, setSortBy] = useState<'popular' | 'newest' | 'price_asc' | 'price_desc' | 'rating'>('popular');
+  const [mobileFilterOpen, setMobileFilterOpen] = useState<boolean>(false);
 
-  // Virtual Shade Finder State (PRD §8.3)
+  // Virtual Shade Finder State
   const [finderTone, setFinderTone] = useState<SkinTone>('Medium');
   const [finderUndertone, setFinderUndertone] = useState<Undertone>('Warm');
   const [finderFinish, setFinderFinish] = useState<MakeupFinish>('Natural');
   const [previousShadeNote, setPreviousShadeNote] = useState<string>('');
 
-  // Swatch Zoom Modal State (PRD §8.4)
+  // Swatch Zoom Modal State
   const [zoomSwatch, setZoomSwatch] = useState<(typeof SWATCH_GALLERY_ITEMS)[number] | null>(null);
 
-  // Makeup Look Filter (PRD §8.5)
+  // Makeup Look Filter
   const [lookFilter, setLookFilter] = useState<string>('Semua');
 
   const makeupProducts = useMemo(
@@ -38,13 +70,117 @@ export const MakeupStorePage: React.FC = () => {
     [products]
   );
 
+  // Group counts straight from real catalog data
+  const groupCounts = useMemo(
+    () => ({
+      Face: makeupProducts.filter((p) => p.makeupGroup === 'Face').length,
+      Eyes: makeupProducts.filter((p) => p.makeupGroup === 'Eyes').length,
+      Lips: makeupProducts.filter((p) => p.makeupGroup === 'Lips').length,
+    }),
+    [makeupProducts]
+  );
+
+  const toggleGroup = (grp: MakeupGroup) => {
+    setSelectedGroups((prev) => {
+      const next = prev.includes(grp) ? prev.filter((x) => x !== grp) : [...prev, grp];
+      // Prune subcategories that no longer belong to the selected primary groups
+      if (next.length > 0) {
+        const allowedSubs = new Set<string>(next.flatMap((g) => [...MAKEUP_CATEGORY_MAP[g]]));
+        setSelectedSubCats((subs) => subs.filter((s) => allowedSubs.has(s)));
+      }
+      return next;
+    });
+  };
+
+  const toggleSubCat = (cat: string) => {
+    setSelectedSubCats((prev) => (prev.includes(cat) ? prev.filter((x) => x !== cat) : [...prev, cat]));
+  };
+
+  const toggleUndertone = (u: Undertone) => {
+    setSelectedUndertones((prev) => (prev.includes(u) ? prev.filter((x) => x !== u) : [...prev, u]));
+  };
+
+  const toggleShadeFamily = (id: string) => {
+    setSelectedShadeFamilies((prev) => (prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]));
+  };
+
+  const resetAllFilters = () => {
+    setSelectedGroups([]);
+    setSelectedSubCats([]);
+    setSelectedUndertones([]);
+    setSelectedShadeFamilies([]);
+    setMaxPrice(300000);
+    setMinRating(0);
+    setOnlyAvailable(false);
+  };
+
+  const activeFilterCount =
+    selectedGroups.length +
+    selectedSubCats.length +
+    selectedUndertones.length +
+    selectedShadeFamilies.length +
+    (maxPrice < 300000 ? 1 : 0) +
+    (minRating > 0 ? 1 : 0) +
+    (onlyAvailable ? 1 : 0);
+
+  // Strict category-isolated filtering (NEVER mixes unchosen Face/Eye/Lip categories!)
   const filteredCatalog = useMemo(() => {
-    return makeupProducts.filter((p) => {
-      if (selectedGroup !== 'Semua' && p.makeupGroup !== selectedGroup) return false;
-      if (selectedSubCat !== 'Semua' && p.category !== selectedSubCat) return false;
+    let list = makeupProducts.filter((p) => {
+      // 1. Primary Category Checkbox Isolation (Face / Eyes / Lips)
+      if (selectedGroups.length > 0) {
+        if (!p.makeupGroup || !selectedGroups.includes(p.makeupGroup)) return false;
+      }
+      // 2. Subcategory Checkboxes
+      if (selectedSubCats.length > 0 && !selectedSubCats.includes(p.category)) {
+        return false;
+      }
+      // 3. Undertone Filter
+      if (
+        selectedUndertones.length > 0 &&
+        !p.variants.some((v) => v.undertone && selectedUndertones.includes(v.undertone))
+      ) {
+        return false;
+      }
+      // 4. Shade Family Filter
+      if (selectedShadeFamilies.length > 0) {
+        const wantedKeywords = SHADE_FAMILIES.filter((f) => selectedShadeFamilies.includes(f.id)).flatMap(
+          (f) => f.keywords
+        );
+        const matchesShade = p.variants.some((v) =>
+          wantedKeywords.some((kw) => v.label.toLowerCase().includes(kw))
+        );
+        if (!matchesShade) return false;
+      }
+      // 5. Price, Rating & Stock
+      const minVarPrice = Math.min(...p.variants.map((v) => v.price));
+      if (minVarPrice > maxPrice) return false;
+      if (p.rating < minRating) return false;
+      if (onlyAvailable && p.variants.reduce((acc, v) => acc + v.stockAvailable, 0) === 0) return false;
       return true;
     });
-  }, [makeupProducts, selectedGroup, selectedSubCat]);
+
+    list = [...list].sort((a, b) => {
+      if (sortBy === 'price_asc') return a.variants[0].price - b.variants[0].price;
+      if (sortBy === 'price_desc') return b.variants[0].price - a.variants[0].price;
+      if (sortBy === 'rating') return b.rating - a.rating;
+      if (sortBy === 'newest') return Number(Boolean(b.isNewArrival)) - Number(Boolean(a.isNewArrival));
+      return b.reviewCount - a.reviewCount;
+    });
+    return list;
+  }, [
+    makeupProducts,
+    selectedGroups,
+    selectedSubCats,
+    selectedUndertones,
+    selectedShadeFamilies,
+    maxPrice,
+    minRating,
+    onlyAvailable,
+    sortBy,
+  ]);
+
+  const visibleSubcategoryGroups: MakeupGroup[] =
+    selectedGroups.length > 0 ? selectedGroups : ['Face', 'Eyes', 'Lips'];
 
   const shadeMatches = useMemo(() => {
     const cushion = makeupProducts.find((p) => p.id === 'mk-cushion');
@@ -76,281 +212,538 @@ export const MakeupStorePage: React.FC = () => {
     pushToast('success', `Seluruh produk pada look "${lookTitle}" ditambahkan ke tas.`);
   };
 
-  return (
-    <div className="ranum-container space-y-10 py-8">
-      {/* Header */}
-      <div className="flex flex-wrap items-end justify-between gap-4 border-b border-[#E5D9CC] pb-5">
-        <div>
-          <div className="text-[11px] font-bold uppercase tracking-[0.14em] text-[#743E49]">
-            Toko Khusus Make Up · Terpisah dari Skincare
-          </div>
-          <h1 className="font-editorial text-4xl font-semibold text-[#302A28] sm:text-5xl">Toko Make Up RANUM</h1>
-          <p className="mt-1 text-xs text-[#6E635E] sm:text-sm">
-            Eksplorasi Face, Eyes, dan Lips dengan manajemen varian shade, Virtual Shade Finder, Swatch Gallery kulit Indonesia, dan Look Inspiration.
-          </p>
-        </div>
-        <button
-          type="button"
-          onClick={() => navigate('/skincare')}
-          className="rounded-xl border border-[#D7C0A8] bg-white px-4 py-2.5 text-xs font-semibold text-[#302A28] hover:border-[#743E49]"
-        >
-          &larr; Pindah ke Toko Skincare
-        </button>
+  // Modern Accessible Checkbox Filter Panel (shared between Desktop Sidebar & Mobile Drawer)
+  const checkboxFilterContent = (
+    <div className="space-y-5 text-xs">
+      <div className="flex items-center justify-between border-b border-[#EFE6DC] pb-3">
+        <span className="inline-flex items-center gap-1.5 font-bold text-[#302A28]">
+          <CheckSquare className="h-4 w-4 text-[#743E49]" /> Filter Kategori Make Up
+        </span>
+        {activeFilterCount > 0 && (
+          <button
+            type="button"
+            onClick={resetAllFilters}
+            className="inline-flex items-center gap-1 font-semibold text-[#743E49] hover:underline"
+          >
+            <RotateCcw className="h-3 w-3" /> Reset ({activeFilterCount})
+          </button>
+        )}
       </div>
 
-      {/* Structured Face / Eyes / Lips Category Directory (PRD §8.1) */}
-      <section className="rounded-2xl border border-[#E5D9CC] bg-white p-5">
-        <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-          <div className="flex flex-wrap gap-2">
-            {(['Semua', 'Face', 'Eyes', 'Lips'] as const).map((grp) => (
-              <button
-                key={grp}
-                type="button"
-                onClick={() => {
-                  setSelectedGroup(grp);
-                  setSelectedSubCat('Semua');
-                }}
-                className={`rounded-full px-4 py-1.5 text-xs font-semibold transition-colors ${
-                  selectedGroup === grp
-                    ? 'bg-[#743E49] text-white'
-                    : 'bg-[#F8F4EE] text-[#5C514B] hover:bg-[#E8DCCE]'
+      {/* PRIMARY CATEGORY CHECKBOXES: Face Makeup, Eye Makeup, Lip Makeup */}
+      <fieldset className="space-y-1.5">
+        <legend className="mb-2 text-[11px] font-bold uppercase tracking-wider text-[#765747]">
+          Kategori Utama
+        </legend>
+        {GROUP_META.map((grp) => {
+          const checked = selectedGroups.includes(grp.id);
+          return (
+            <label
+              key={grp.id}
+              className={`flex min-h-[44px] cursor-pointer items-center justify-between gap-2.5 rounded-xl border px-3 py-2 transition-colors ${
+                checked
+                  ? 'border-[#743E49] bg-[#F4EAEC]/70 text-[#5C2E38]'
+                  : 'border-[#EFE6DC] bg-[#FAF8F5] text-[#302A28] hover:border-[#C78A93]'
+              }`}
+            >
+              <span className="flex items-center gap-2.5">
+                <input
+                  type="checkbox"
+                  checked={checked}
+                  onChange={() => toggleGroup(grp.id)}
+                  className="ranum-checkbox"
+                />
+                <span className="font-semibold">{grp.label}</span>
+              </span>
+              <span
+                className={`tnum rounded-full px-2 py-0.5 text-[10.5px] font-bold ${
+                  checked ? 'bg-[#743E49] text-white' : 'bg-white text-[#765747]'
                 }`}
               >
-                {grp === 'Semua' ? 'Semua Make Up' : `${grp} Make Up`}
-              </button>
-            ))}
-          </div>
-          {selectedSubCat !== 'Semua' && (
-            <button
-              type="button"
-              onClick={() => setSelectedSubCat('Semua')}
-              className="text-xs font-semibold text-[#743E49] underline"
-            >
-              Reset Subkategori ({selectedSubCat})
-            </button>
-          )}
-        </div>
+                {groupCounts[grp.id]}
+              </span>
+            </label>
+          );
+        })}
+      </fieldset>
 
-        <div className="grid gap-4 border-t border-[#EFE6DC] pt-4 md:grid-cols-3">
-          {(Object.keys(MAKEUP_CATEGORY_MAP) as MakeupGroup[]).map((group) => (
-            <div key={group}>
-              <div className="text-[11px] font-bold uppercase tracking-wider text-[#765747]">{group} Make Up</div>
-              <div className="mt-2 flex flex-wrap gap-1.5">
-                {MAKEUP_CATEGORY_MAP[group].map((cat) => {
-                  const active = selectedSubCat === cat;
+      {/* SUBCATEGORY CHECKBOXES (dynamically scoped to selected Face / Eye / Lip groups) */}
+      <div className="space-y-3 border-t border-[#EFE6DC] pt-4">
+        <div className="text-[11px] font-bold uppercase tracking-wider text-[#765747]">
+          Subkategori Produk ({selectedGroups.length > 0 ? selectedGroups.join(' + ') : '26 Kategori'})
+        </div>
+        <div className="max-h-60 space-y-3 overflow-y-auto pr-1">
+          {visibleSubcategoryGroups.map((grp) => (
+            <div key={grp}>
+              <div className="mb-1 text-[10.5px] font-bold text-[#743E49]">
+                {grp === 'Face' ? 'Face Makeup (12)' : grp === 'Eyes' ? 'Eye Makeup (8)' : 'Lip Makeup (6)'}
+              </div>
+              <div className="space-y-0.5">
+                {MAKEUP_CATEGORY_MAP[grp].map((subCat) => {
+                  const checked = selectedSubCats.includes(subCat);
                   return (
-                    <button
-                      key={cat}
-                      type="button"
-                      onClick={() => {
-                        setSelectedGroup(group);
-                        setSelectedSubCat(active ? 'Semua' : cat);
-                      }}
-                      className={`rounded-md border px-2 py-0.5 text-[11px] transition-colors ${
-                        active
-                          ? 'border-[#743E49] bg-[#F4EAEC] font-semibold text-[#743E49]'
-                          : 'border-[#EFE6DC] bg-[#FAF8F5] text-[#5C514B] hover:border-[#B99A83]'
-                      }`}
+                    <label
+                      key={subCat}
+                      className="flex min-h-[32px] cursor-pointer items-center gap-2.5 text-[#5C514B] hover:text-[#302A28]"
                     >
-                      {cat}
-                    </button>
+                      <input
+                        type="checkbox"
+                        checked={checked}
+                        onChange={() => toggleSubCat(subCat)}
+                        className="ranum-checkbox"
+                      />
+                      <span className={checked ? 'font-semibold text-[#743E49]' : ''}>{subCat}</span>
+                    </label>
                   );
                 })}
               </div>
             </div>
           ))}
         </div>
+      </div>
+
+      {/* SHADE COLOR FAMILY FILTER */}
+      <div className="space-y-2 border-t border-[#EFE6DC] pt-4">
+        <div className="text-[11px] font-bold uppercase tracking-wider text-[#765747]">Nuansa Shade</div>
+        <div className="space-y-0.5">
+          {SHADE_FAMILIES.map((fam) => {
+            const checked = selectedShadeFamilies.includes(fam.id);
+            return (
+              <label key={fam.id} className="flex min-h-[34px] cursor-pointer items-center gap-2.5 text-[#5C514B]">
+                <input
+                  type="checkbox"
+                  checked={checked}
+                  onChange={() => toggleShadeFamily(fam.id)}
+                  className="ranum-checkbox"
+                />
+                <span className="h-3.5 w-3.5 shrink-0 rounded-full border border-black/20" style={{ backgroundColor: fam.dot }} />
+                <span className={checked ? 'font-semibold text-[#743E49]' : ''}>{fam.label}</span>
+              </label>
+            );
+          })}
+        </div>
+      </div>
+
+      {/* UNDERTONE CHECKBOXES */}
+      <div className="space-y-2 border-t border-[#EFE6DC] pt-4">
+        <div className="text-[11px] font-bold uppercase tracking-wider text-[#765747]">Undertone</div>
+        <div className="flex flex-wrap gap-2">
+          {(['Cool', 'Warm', 'Neutral'] as Undertone[]).map((u) => {
+            const checked = selectedUndertones.includes(u);
+            return (
+              <label
+                key={u}
+                className={`inline-flex min-h-[36px] cursor-pointer items-center gap-2 rounded-lg border px-2.5 py-1 ${
+                  checked ? 'border-[#743E49] bg-[#F4EAEC] font-semibold text-[#743E49]' : 'border-[#E5D9CC] bg-white text-[#5C514B]'
+                }`}
+              >
+                <input
+                  type="checkbox"
+                  checked={checked}
+                  onChange={() => toggleUndertone(u)}
+                  className="ranum-checkbox"
+                />
+                {u}
+              </label>
+            );
+          })}
+        </div>
+      </div>
+
+      {/* PRICE SLIDER */}
+      <div className="border-t border-[#EFE6DC] pt-4">
+        <div className="mb-1.5 flex items-center justify-between font-bold text-[#302A28]">
+          <span>Harga Maksimal</span>
+          <span className="tnum text-[#743E49]">{formatIDR(maxPrice)}</span>
+        </div>
+        <input
+          type="range"
+          min={70000}
+          max={300000}
+          step={10000}
+          value={maxPrice}
+          onChange={(e) => setMaxPrice(Number(e.target.value))}
+          className="w-full accent-[#743E49]"
+        />
+      </div>
+
+      {/* RATING & STOCK */}
+      <div className="space-y-3 border-t border-[#EFE6DC] pt-4">
+        <div>
+          <div className="mb-1.5 font-bold text-[#302A28]">Rating Minimal</div>
+          <div className="flex gap-2">
+            {[0, 4.7, 4.8].map((r) => (
+              <button
+                key={r}
+                type="button"
+                onClick={() => setMinRating(r)}
+                className={`rounded-lg border px-2.5 py-1.5 font-semibold ${
+                  minRating === r ? 'border-[#743E49] bg-[#F4EAEC] text-[#743E49]' : 'border-[#E5D9CC] bg-white text-[#5C514B]'
+                }`}
+              >
+                {r === 0 ? 'Semua' : `★ ${r}+`}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        <label className="flex min-h-[44px] cursor-pointer items-center justify-between rounded-xl border border-[#EFE6DC] bg-[#FAF7F3] px-3 py-2">
+          <span className="font-semibold text-[#302A28]">Hanya Stok Tersedia</span>
+          <input
+            type="checkbox"
+            checked={onlyAvailable}
+            onChange={(e) => setOnlyAvailable(e.target.checked)}
+            className="ranum-checkbox"
+          />
+        </label>
+      </div>
+    </div>
+  );
+
+  return (
+    <div className="ranum-container space-y-10 py-8">
+      {/* Split-Screen Editorial Header Banner */}
+      <section className="ranum-ambient-gradient grid items-center gap-6 overflow-hidden rounded-[28px] border border-[#E5D3D6] bg-gradient-to-br from-[#FBF6F7] via-[#F2E2E4]/70 to-[#EDE0D1] p-6 sm:p-9 lg:grid-cols-12">
+        <div className="space-y-4 lg:col-span-8">
+          <div className="text-[11px] font-bold uppercase tracking-[0.16em] text-[#743E49]">
+            Toko Khusus Make Up &middot; 26 Kategori Lengkap (12 Face &middot; 8 Eye &middot; 6 Lip)
+          </div>
+          <h1 className="font-editorial text-4xl font-semibold leading-tight text-[#302A28] sm:text-5xl">
+            Eksplorasi Warna &amp; Shade Khusus Kulit Indonesia
+          </h1>
+          <p className="max-w-2xl text-xs leading-relaxed text-[#5C514B] sm:text-sm">
+            Pilih kategori Face Makeup, Eye Makeup, atau Lip Makeup dengan filter checkbox interaktif, bandingkan shade swatches langsung di kartu produk, dan temukan kecocokan undertone via Virtual Shade Finder.
+          </p>
+          <div className="flex flex-wrap gap-2.5 pt-1">
+            <a
+              href="#shade-finder"
+              className="inline-flex items-center gap-1.5 rounded-full bg-[#743E49] px-5 py-2.5 text-xs font-semibold text-white hover:bg-[#5C2E38]"
+            >
+              <Palette className="h-3.5 w-3.5" /> Virtual Shade Finder
+            </a>
+            <button
+              type="button"
+              onClick={() => navigate('/skincare')}
+              className="rounded-full border border-[#D7C0A8] bg-white px-5 py-2.5 text-xs font-semibold text-[#302A28] hover:border-[#743E49]"
+            >
+              &larr; Pindah ke Toko Skincare
+            </button>
+          </div>
+        </div>
+        <div className="hidden justify-end lg:col-span-4 lg:flex">
+          <div className="overflow-hidden rounded-t-[130px] rounded-b-2xl border-2 border-white bg-[#FAF6F0] shadow-sm">
+            <img src="/images/banner-makeup.webp" alt="Koleksi Make Up RANUM" className="h-56 w-72 object-cover" />
+          </div>
+        </div>
       </section>
 
-      {/* Virtual Shade Finder (PRD §8.3) */}
-      <section className="grid gap-6 rounded-2xl border border-[#DFD1C2] bg-white p-6 lg:grid-cols-12">
-        <div className="space-y-5 lg:col-span-6">
-          <div>
-            <div className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-widest text-[#743E49]">
-              <Palette className="h-3.5 w-3.5" /> Virtual Shade Finder
-            </div>
-            <h2 className="font-editorial text-3xl font-semibold text-[#302A28]">
-              Temukan Shade Terbaik untuk Undertone-mu
-            </h2>
-          </div>
+      {/* MAIN CHECKBOX FILTER + MAKE UP CATALOG SECTION (Section 7) */}
+      <section className="grid gap-6 lg:grid-cols-12">
+        {/* Desktop Checkbox Filter Sidebar */}
+        <aside
+          aria-label="Filter katalog make up"
+          className="hidden rounded-[24px] border border-[#E5D9CC] bg-white p-5 lg:sticky lg:top-24 lg:col-span-3 lg:block lg:self-start"
+        >
+          {checkboxFilterContent}
+        </aside>
 
-          {/* 1. Skin Tone */}
-          <div>
-            <div className="mb-2 text-xs font-bold text-[#302A28]">1. Pilih Rona Kulit (Skin Tone)</div>
-            <div className="flex flex-wrap gap-3">
-              {SKIN_TONES.map((st) => {
-                const active = finderTone === st.id;
-                return (
+        {/* Right Catalog Grid & Live Filter Header */}
+        <div className="space-y-5 lg:col-span-9">
+          {/* Quick Top Bar with inline Category Checkbox toggles + Live Count + Sort */}
+          <div className="rounded-[22px] border border-[#E5D9CC] bg-white p-4">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div className="flex flex-wrap items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => setMobileFilterOpen(true)}
+                  className="inline-flex items-center gap-1.5 rounded-xl border border-[#743E49] bg-[#F4EAEC] px-3.5 py-2 text-xs font-semibold text-[#743E49] lg:hidden"
+                >
+                  <SlidersHorizontal className="h-3.5 w-3.5" /> Filter ({activeFilterCount})
+                </button>
+                <span className="inline-flex items-center gap-1.5 text-xs font-medium text-[#5C514B]">
+                  <Filter className="hidden h-3.5 w-3.5 text-[#743E49] sm:inline" />
+                  <span>
+                    Menampilkan <strong className="tnum text-[#302A28]">{filteredCatalog.length}</strong> dari{' '}
+                    <span className="tnum">{makeupProducts.length}</span> produk make up
+                  </span>
+                </span>
+              </div>
+
+              <div className="flex flex-wrap items-center gap-2 text-xs">
+                {activeFilterCount > 0 && (
                   <button
-                    key={st.id}
                     type="button"
-                    onClick={() => setFinderTone(st.id)}
-                    className={`flex flex-col items-center gap-1.5 rounded-xl border px-3 py-2 transition-colors ${
-                      active ? 'border-[#743E49] bg-[#F4EAEC]' : 'border-[#EFE6DC] bg-[#FAF8F5]'
+                    onClick={resetAllFilters}
+                    className="inline-flex items-center gap-1 rounded-full border border-[#D7C0A8] bg-[#FAF8F5] px-3 py-1.5 text-[11px] font-semibold text-[#743E49] hover:bg-[#F4EAEC]"
+                  >
+                    <RotateCcw className="h-3 w-3" /> Reset Filter
+                  </button>
+                )}
+                <label htmlFor="makeup-sort" className="text-[#6E635E]">
+                  Urutkan:
+                </label>
+                <select
+                  id="makeup-sort"
+                  value={sortBy}
+                  onChange={(e) => setSortBy(e.target.value as typeof sortBy)}
+                  className="rounded-xl border border-[#E5D9CC] bg-[#FAF8F5] px-3 py-1.5 font-semibold text-[#302A28] outline-none"
+                >
+                  <option value="popular">Terlaris</option>
+                  <option value="newest">Terbaru</option>
+                  <option value="price_asc">Harga Terendah</option>
+                  <option value="price_desc">Harga Tertinggi</option>
+                  <option value="rating">Rating Tertinggi</option>
+                </select>
+              </div>
+            </div>
+
+            {/* Inline Quick Checkboxes (Synced 1:1 with Sidebar for instant visibility on desktop & mobile) */}
+            <div className="mt-3 flex flex-wrap items-center gap-2 border-t border-[#EFE6DC] pt-3">
+              <span className="text-[11px] font-bold uppercase tracking-wider text-[#765747]">Centang Kategori:</span>
+              {GROUP_META.map((grp) => {
+                const checked = selectedGroups.includes(grp.id);
+                return (
+                  <label
+                    key={grp.id}
+                    className={`inline-flex min-h-[38px] cursor-pointer items-center gap-2 rounded-full border px-3.5 py-1 text-xs font-semibold transition-colors ${
+                      checked
+                        ? 'border-[#743E49] bg-[#F4EAEC] text-[#743E49]'
+                        : 'border-[#E5D9CC] bg-[#FAF8F5] text-[#302A28] hover:border-[#B99A83]'
                     }`}
                   >
-                    <span
-                      className="h-8 w-8 rounded-full border border-black/15"
-                      style={{ backgroundColor: st.hex }}
+                    <input
+                      type="checkbox"
+                      checked={checked}
+                      onChange={() => toggleGroup(grp.id)}
+                      className="ranum-checkbox"
                     />
-                    <span className="text-[11px] font-semibold text-[#302A28]">{st.id}</span>
-                  </button>
+                    <span>{grp.label}</span>
+                    <span className="tnum text-[10.5px] opacity-75">({groupCounts[grp.id]})</span>
+                  </label>
                 );
               })}
             </div>
           </div>
 
-          {/* 2. Undertone & 3. Finish */}
-          <div className="grid gap-4 sm:grid-cols-2">
-            <div>
-              <div className="mb-2 text-xs font-bold text-[#302A28]">2. Undertone</div>
-              <div className="flex gap-2">
-                {(['Cool', 'Warm', 'Neutral'] as Undertone[]).map((u) => (
-                  <button
-                    key={u}
-                    type="button"
-                    onClick={() => setFinderUndertone(u)}
-                    className={`flex-1 rounded-lg border py-2 text-xs font-semibold ${
-                      finderUndertone === u
-                        ? 'border-[#743E49] bg-[#743E49] text-white'
-                        : 'border-[#E5D9CC] bg-white text-[#302A28]'
-                    }`}
-                  >
-                    {u}
-                  </button>
-                ))}
-              </div>
+          {/* Product Grid */}
+          {filteredCatalog.length === 0 ? (
+            <div className="rounded-2xl border border-[#E5D9CC] bg-white p-10 text-center">
+              <p className="font-editorial text-2xl font-semibold text-[#302A28]">
+                Tidak ada produk Make Up yang cocok dengan filter ini.
+              </p>
+              <p className="mt-1 text-xs text-[#6E635E]">
+                Klik Reset Filter untuk menampilkan kembali seluruh 26 kategori Make Up RANUM.
+              </p>
+              <button
+                type="button"
+                onClick={resetAllFilters}
+                className="mt-4 rounded-full bg-[#743E49] px-5 py-2.5 text-xs font-semibold text-white"
+              >
+                Reset Semua Filter
+              </button>
             </div>
-            <div>
-              <div className="mb-2 text-xs font-bold text-[#302A28]">3. Preferensi Hasil Akhir</div>
-              <div className="flex gap-2">
-                {(['Matte', 'Natural', 'Dewy'] as MakeupFinish[]).map((f) => (
-                  <button
-                    key={f}
-                    type="button"
-                    onClick={() => setFinderFinish(f)}
-                    className={`flex-1 rounded-lg border py-2 text-xs font-semibold ${
-                      finderFinish === f
-                        ? 'border-[#302A28] bg-[#302A28] text-white'
-                        : 'border-[#E5D9CC] bg-white text-[#302A28]'
-                    }`}
-                  >
-                    {f}
-                  </button>
-                ))}
-              </div>
+          ) : (
+            <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
+              {filteredCatalog.map((prod, idx) => (
+                <Reveal key={prod.id} delayMs={Math.min(idx, 5) * 45}>
+                  <ProductCard product={prod} />
+                </Reveal>
+              ))}
             </div>
-          </div>
-
-          <div>
-            <label htmlFor="prev-shade" className="mb-1 block text-xs font-semibold text-[#5C514B]">
-              Shade produk yang pernah digunakan (Opsional)
-            </label>
-            <input
-              id="prev-shade"
-              type="text"
-              value={previousShadeNote}
-              onChange={(e) => setPreviousShadeNote(e.target.value)}
-              placeholder="Contoh: Natural Beige / Warm Sand / 220"
-              className="w-full rounded-xl border border-[#E5D9CC] bg-[#FAF8F5] px-3.5 py-2 text-xs outline-none focus:border-[#743E49]"
-            />
-          </div>
-        </div>
-
-        {/* Matched Recommendation Output */}
-        <div className="flex flex-col justify-between rounded-2xl border border-[#E5D9CC] bg-[#F8F4EE] p-5 lg:col-span-6">
-          <div className="space-y-4">
-            <div className="flex items-center justify-between">
-              <span className="font-editorial text-2xl font-semibold text-[#302A28]">
-                Rekomendasi Shade Untukmu
-              </span>
-              <span className="rounded-full bg-[#EBF5EF] px-3 py-1 text-[11px] font-semibold text-[#1F6B43]">
-                {finderTone} · {finderUndertone} · {finderFinish}
-              </span>
-            </div>
-
-            {shadeMatches.cushion && shadeMatches.matchedCushion && (
-              <div className="flex flex-col gap-4 rounded-xl border border-[#E5D9CC] bg-white p-4 sm:flex-row sm:items-center">
-                <img
-                  src="/images/prod-cushion.webp"
-                  alt={shadeMatches.cushion.name}
-                  className="h-24 w-24 shrink-0 rounded-xl bg-[#FAF6F0] object-contain p-2"
-                />
-                <div className="flex-1 space-y-1">
-                  <div className="text-[11px] font-bold uppercase text-[#765747]">Complexion Utama</div>
-                  <div className="text-sm font-bold text-[#302A28]">{shadeMatches.cushion.name}</div>
-                  <div className="flex items-center gap-2 text-xs">
-                    <span
-                      className="h-4 w-4 rounded-full border border-black/15"
-                      style={{ backgroundColor: shadeMatches.matchedCushion.swatchHex }}
-                    />
-                    <strong>{shadeMatches.matchedCushion.label}</strong>
-                    <span className="font-mono text-[11px] text-[#6E635E]">
-                      ({shadeMatches.matchedCushion.sku})
-                    </span>
-                  </div>
-                  <div className="flex items-center justify-between pt-1.5">
-                    <span className="tnum text-sm font-bold text-[#743E49]">
-                      {formatIDR(shadeMatches.matchedCushion.price)}
-                    </span>
-                    <div className="flex gap-2">
-                      <button
-                        type="button"
-                        onClick={() => navigate(`/product/${shadeMatches.cushion!.slug}`)}
-                        className="rounded-lg border border-[#E5D9CC] px-3 py-1.5 text-xs font-semibold"
-                      >
-                        Detail
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => addToCart(shadeMatches.cushion!.id, shadeMatches.matchedCushion!.id, 1)}
-                        className="rounded-lg bg-[#743E49] px-3 py-1.5 text-xs font-semibold text-white"
-                      >
-                        + Tas
-                      </button>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            )}
-
-            {shadeMatches.lip && shadeMatches.matchedLip && (
-              <div className="flex items-center gap-4 rounded-xl border border-[#E5D9CC] bg-white p-3.5">
-                <img
-                  src="/images/prod-lipcream.webp"
-                  alt={shadeMatches.lip.name}
-                  className="h-16 w-16 shrink-0 rounded-lg bg-[#FAF6F0] object-contain p-1.5"
-                />
-                <div className="flex-1">
-                  <div className="text-xs font-bold text-[#302A28]">
-                    Pasangan Bibir: {shadeMatches.lip.name} — {shadeMatches.matchedLip.label}
-                  </div>
-                  <div className="mt-0.5 flex items-center gap-2 text-[11px] text-[#6E635E]">
-                    <span
-                      className="h-3.5 w-3.5 rounded-full"
-                      style={{ backgroundColor: shadeMatches.matchedLip.swatchHex }}
-                    />
-                    SKU: {shadeMatches.matchedLip.sku} · Stok {shadeMatches.matchedLip.stockAvailable} pcs
-                  </div>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => addToCart(shadeMatches.lip!.id, shadeMatches.matchedLip!.id, 1)}
-                  className="rounded-lg border border-[#743E49] px-3 py-1.5 text-xs font-semibold text-[#743E49] hover:bg-[#F4EAEC]"
-                >
-                  + Tas
-                </button>
-              </div>
-            )}
-          </div>
-
-          <p className="mt-4 rounded-lg border border-[#E5D9CC] bg-white/80 px-3 py-2 text-[11px] text-[#6E635E]">
-            <strong>Catatan Akurasi Warna (PRD &sect;8.3):</strong> Tampilan warna dapat berbeda karena pencahayaan ruangan, kalibrasi layar perangkat, dan kondisi kulit masing-masing.
-          </p>
+          )}
         </div>
       </section>
 
-      {/* Makeup Swatch Gallery (PRD §8.4) */}
+      <BotanicalDivider label="Temukan Shade & Swatch Kulit Indonesia" />
+
+      {/* VIRTUAL SHADE FINDER */}
+      <Reveal variant="fade">
+        <section id="shade-finder" className="grid gap-6 rounded-[28px] border border-[#DFD1C2] bg-white p-6 sm:p-8 lg:grid-cols-12">
+          <div className="space-y-5 lg:col-span-6">
+            <div>
+              <div className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-widest text-[#743E49]">
+                <Palette className="h-3.5 w-3.5" /> Virtual Shade Finder
+              </div>
+              <h2 className="font-editorial text-3xl font-semibold text-[#302A28]">
+                Temukan Shade Terbaik untuk Undertone-mu
+              </h2>
+            </div>
+
+            <div>
+              <div className="mb-2 text-xs font-bold text-[#302A28]">1. Pilih Rona Kulit (Skin Tone)</div>
+              <div className="flex flex-wrap gap-3">
+                {SKIN_TONES.map((st) => {
+                  const active = finderTone === st.id;
+                  return (
+                    <button
+                      key={st.id}
+                      type="button"
+                      onClick={() => setFinderTone(st.id)}
+                      className={`flex flex-col items-center gap-1.5 rounded-xl border px-3 py-2 transition-colors ${
+                        active ? 'border-[#743E49] bg-[#F4EAEC]' : 'border-[#EFE6DC] bg-[#FAF8F5]'
+                      }`}
+                    >
+                      <span
+                        className="h-8 w-8 rounded-full border border-black/15"
+                        style={{ backgroundColor: st.hex }}
+                      />
+                      <span className="text-[11px] font-semibold text-[#302A28]">{st.id}</span>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            <div className="grid gap-4 sm:grid-cols-2">
+              <div>
+                <div className="mb-2 text-xs font-bold text-[#302A28]">2. Undertone</div>
+                <div className="flex gap-2">
+                  {(['Cool', 'Warm', 'Neutral'] as Undertone[]).map((u) => (
+                    <button
+                      key={u}
+                      type="button"
+                      onClick={() => setFinderUndertone(u)}
+                      className={`flex-1 rounded-lg border py-2 text-xs font-semibold ${
+                        finderUndertone === u
+                          ? 'border-[#743E49] bg-[#743E49] text-white'
+                          : 'border-[#E5D9CC] bg-white text-[#302A28]'
+                      }`}
+                    >
+                      {u}
+                    </button>
+                  ))}
+                </div>
+              </div>
+              <div>
+                <div className="mb-2 text-xs font-bold text-[#302A28]">3. Preferensi Hasil Akhir</div>
+                <div className="flex gap-2">
+                  {(['Matte', 'Natural', 'Dewy'] as MakeupFinish[]).map((f) => (
+                    <button
+                      key={f}
+                      type="button"
+                      onClick={() => setFinderFinish(f)}
+                      className={`flex-1 rounded-lg border py-2 text-xs font-semibold ${
+                        finderFinish === f
+                          ? 'border-[#302A28] bg-[#302A28] text-white'
+                          : 'border-[#E5D9CC] bg-white text-[#302A28]'
+                      }`}
+                    >
+                      {f}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            </div>
+
+            <div>
+              <label htmlFor="prev-shade" className="mb-1 block text-xs font-semibold text-[#5C514B]">
+                Shade produk yang pernah digunakan (Opsional)
+              </label>
+              <input
+                id="prev-shade"
+                type="text"
+                value={previousShadeNote}
+                onChange={(e) => setPreviousShadeNote(e.target.value)}
+                placeholder="Contoh: Natural Beige / Warm Sand / 220"
+                className="w-full rounded-xl border border-[#E5D9CC] bg-[#FAF8F5] px-3.5 py-2 text-xs outline-none focus:border-[#743E49]"
+              />
+            </div>
+          </div>
+
+          <div className="flex flex-col justify-between rounded-2xl border border-[#E5D9CC] bg-[#F8F4EE] p-5 lg:col-span-6">
+            <div className="space-y-4">
+              <div className="flex items-center justify-between">
+                <span className="font-editorial text-2xl font-semibold text-[#302A28]">
+                  Rekomendasi Shade Untukmu
+                </span>
+                <span className="rounded-full bg-[#EBF5EF] px-3 py-1 text-[11px] font-semibold text-[#1F6B43]">
+                  {finderTone} &middot; {finderUndertone} &middot; {finderFinish}
+                </span>
+              </div>
+
+              {shadeMatches.cushion && shadeMatches.matchedCushion && (
+                <div className="flex flex-col gap-4 rounded-xl border border-[#E5D9CC] bg-white p-4 sm:flex-row sm:items-center">
+                  <img
+                    src={shadeMatches.cushion.images[0]}
+                    alt={shadeMatches.cushion.name}
+                    className="h-24 w-24 shrink-0 rounded-xl bg-[#FAF6F0] object-contain p-1.5"
+                  />
+                  <div className="flex-1 space-y-1">
+                    <div className="text-[11px] font-bold uppercase text-[#765747]">Complexion Utama</div>
+                    <div className="text-sm font-bold text-[#302A28]">{shadeMatches.cushion.name}</div>
+                    <div className="flex items-center gap-2 text-xs">
+                      <span
+                        className="h-4 w-4 rounded-full border border-black/15"
+                        style={{ backgroundColor: shadeMatches.matchedCushion.swatchHex }}
+                      />
+                      <strong>{shadeMatches.matchedCushion.label}</strong>
+                      <span className="font-mono text-[11px] text-[#6E635E]">
+                        ({shadeMatches.matchedCushion.sku})
+                      </span>
+                    </div>
+                    <div className="flex items-center justify-between pt-1.5">
+                      <span className="tnum text-sm font-bold text-[#743E49]">
+                        {formatIDR(shadeMatches.matchedCushion.price)}
+                      </span>
+                      <div className="flex gap-2">
+                        <button
+                          type="button"
+                          onClick={() => navigate(`/product/${shadeMatches.cushion!.slug}`)}
+                          className="rounded-lg border border-[#E5D9CC] px-3 py-1.5 text-xs font-semibold"
+                        >
+                          Detail
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => addToCart(shadeMatches.cushion!.id, shadeMatches.matchedCushion!.id, 1)}
+                          className="rounded-lg bg-[#743E49] px-3 py-1.5 text-xs font-semibold text-white"
+                        >
+                          + Tas
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              )}
+
+              {shadeMatches.lip && shadeMatches.matchedLip && (
+                <div className="flex items-center gap-4 rounded-xl border border-[#E5D9CC] bg-white p-3.5">
+                  <img
+                    src={shadeMatches.lip.images[0]}
+                    alt={shadeMatches.lip.name}
+                    className="h-16 w-16 shrink-0 rounded-lg bg-[#FAF6F0] object-contain p-1"
+                  />
+                  <div className="flex-1">
+                    <div className="text-xs font-bold text-[#302A28]">
+                      Pasangan Bibir: {shadeMatches.lip.name} — {shadeMatches.matchedLip.label}
+                    </div>
+                    <div className="mt-0.5 flex items-center gap-2 text-[11px] text-[#6E635E]">
+                      <span
+                        className="h-3.5 w-3.5 rounded-full"
+                        style={{ backgroundColor: shadeMatches.matchedLip.swatchHex }}
+                      />
+                      SKU: {shadeMatches.matchedLip.sku} &middot; Stok {shadeMatches.matchedLip.stockAvailable} pcs
+                    </div>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => addToCart(shadeMatches.lip!.id, shadeMatches.matchedLip!.id, 1)}
+                    className="rounded-lg border border-[#743E49] px-3 py-1.5 text-xs font-semibold text-[#743E49] hover:bg-[#F4EAEC]"
+                  >
+                    + Tas
+                  </button>
+                </div>
+              )}
+            </div>
+
+            <p className="mt-4 rounded-lg border border-[#E5D9CC] bg-white/80 px-3 py-2 text-[11px] text-[#6E635E]">
+              <strong>Catatan Akurasi Warna:</strong> Tampilan warna dapat berbeda karena pencahayaan ruangan, kalibrasi layar perangkat, dan kondisi kulit masing-masing.
+            </p>
+          </div>
+        </section>
+      </Reveal>
+
+      {/* MAKEUP SWATCH GALLERY */}
       <section className="space-y-4">
         <div className="flex flex-wrap items-end justify-between gap-2">
           <div>
@@ -360,117 +753,120 @@ export const MakeupStorePage: React.FC = () => {
           <span className="text-xs text-[#6E635E]">Klik gambar swatch untuk memperbesar detail warna</span>
         </div>
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          {SWATCH_GALLERY_ITEMS.map((sw) => (
-            <button
-              key={sw.id}
-              type="button"
-              onClick={() => setZoomSwatch(sw)}
-              className="group overflow-hidden rounded-2xl border border-[#E5D9CC] bg-white p-3 text-left transition-colors hover:border-[#743E49]"
-            >
-              <div className="relative overflow-hidden rounded-xl bg-[#FAF6F0]">
-                <img
-                  src={sw.image}
-                  alt={`Swatch ${sw.toneLabel}`}
-                  loading="lazy"
-                  className="h-44 w-full object-cover transition-transform duration-300 group-hover:scale-105"
-                />
-                <span className="absolute bottom-2.5 right-2.5 inline-flex h-8 w-8 items-center justify-center rounded-full bg-white/90 text-[#302A28] shadow-sm">
-                  <ZoomIn className="h-4 w-4" />
-                </span>
-              </div>
-              <div className="mt-3 flex items-center justify-between">
-                <strong className="text-sm text-[#302A28]">{sw.toneLabel}</strong>
-                <span className="text-[11px] font-medium text-[#743E49]">{sw.undertone}</span>
-              </div>
-              <div className="mt-0.5 text-xs text-[#6E635E]">{sw.shades}</div>
-            </button>
+          {SWATCH_GALLERY_ITEMS.map((sw, idx) => (
+            <Reveal key={sw.id} variant="mask" delayMs={idx * 70}>
+              <button
+                type="button"
+                onClick={() => setZoomSwatch(sw)}
+                className="ranum-hover-card group w-full overflow-hidden rounded-2xl border border-[#E5D9CC] bg-white p-3 text-left"
+              >
+                <div className="relative overflow-hidden rounded-xl bg-[#FAF6F0]">
+                  <img
+                    src={sw.image}
+                    alt={`Swatch ${sw.toneLabel}`}
+                    loading="lazy"
+                    className="h-44 w-full object-cover transition-transform duration-500 group-hover:scale-105"
+                  />
+                  <span className="absolute bottom-2.5 right-2.5 inline-flex h-8 w-8 items-center justify-center rounded-full bg-white/90 text-[#302A28] shadow-sm">
+                    <ZoomIn className="h-4 w-4" />
+                  </span>
+                </div>
+                <div className="mt-3 flex items-center justify-between">
+                  <strong className="text-sm text-[#302A28]">{sw.toneLabel}</strong>
+                  <span className="text-[11px] font-medium text-[#743E49]">{sw.undertone}</span>
+                </div>
+                <div className="mt-0.5 text-xs text-[#6E635E]">{sw.shades}</div>
+              </button>
+            </Reveal>
           ))}
         </div>
       </section>
 
-      {/* Make Up Catalog Grid */}
-      <section className="space-y-4">
-        <div className="flex items-end justify-between">
-          <div>
-            <div className="text-[11px] font-bold uppercase tracking-[0.14em] text-[#765747]">Katalog Make Up</div>
-            <h2 className="font-editorial text-3xl font-semibold text-[#302A28]">
-              Produk Make Up ({filteredCatalog.length})
-            </h2>
-          </div>
-        </div>
-        <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-          {filteredCatalog.map((prod) => (
-            <ProductCard key={prod.id} product={prod} />
-          ))}
-        </div>
-      </section>
-
-      {/* Makeup Look Inspiration (PRD §8.5) */}
-      <section className="space-y-4 rounded-2xl border border-[#DFD1C2] bg-[#E8DCCE]/50 p-6">
-        <div className="flex flex-wrap items-end justify-between gap-3">
-          <div>
-            <div className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.14em] text-[#743E49]">
-              <Sparkles className="h-3.5 w-3.5" /> Editorial Lookbook
+      {/* MAKEUP LOOK INSPIRATION */}
+      <Reveal variant="fade">
+        <section className="space-y-5 rounded-[28px] border border-[#DFD1C2] bg-gradient-to-br from-[#F4ECE3] to-[#F2E2E4]/55 p-6 sm:p-8">
+          <div className="flex flex-wrap items-end justify-between gap-3">
+            <div>
+              <div className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.14em] text-[#743E49]">
+                <Sparkles className="h-3.5 w-3.5" /> Editorial Lookbook
+              </div>
+              <h2 className="font-editorial text-3xl font-semibold text-[#302A28]">Makeup Look Inspiration</h2>
             </div>
-            <h2 className="font-editorial text-3xl font-semibold text-[#302A28]">Makeup Look Inspiration</h2>
-          </div>
-          <div className="flex flex-wrap gap-1.5">
-            {['Semua', 'Natural Makeup', 'Korean Makeup', 'Soft Glam', 'Daily Makeup', 'Office Makeup', 'Bold Makeup', 'Party Makeup'].map(
-              (cat) => (
-                <button
-                  key={cat}
-                  type="button"
-                  onClick={() => setLookFilter(cat)}
-                  className={`rounded-full px-3 py-1 text-[11.5px] font-semibold ${
-                    lookFilter === cat ? 'bg-[#302A28] text-white' : 'bg-white text-[#5C514B]'
-                  }`}
-                >
-                  {cat}
-                </button>
-              )
-            )}
-          </div>
-        </div>
-
-        <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-          {visibleLooks.map((look) => {
-            const lookProducts = look.productIds
-              .map((pid) => products.find((p) => p.id === pid))
-              .filter((p): p is NonNullable<typeof p> => Boolean(p));
-            return (
-              <article key={look.id} className="flex flex-col justify-between overflow-hidden rounded-2xl border border-[#E5D9CC] bg-white">
-                <div>
-                  <img src={look.image} alt={look.title} loading="lazy" className="h-52 w-full object-cover object-top" />
-                  <div className="p-4">
-                    <span className="rounded-full bg-[#F4EAEC] px-2.5 py-0.5 text-[10.5px] font-bold text-[#743E49]">
-                      {look.category}
-                    </span>
-                    <h3 className="mt-2 font-editorial text-2xl font-semibold text-[#302A28]">{look.title}</h3>
-                    <p className="mt-1 text-xs leading-relaxed text-[#6E635E]">{look.description}</p>
-                    <ul className="mt-3 space-y-1 border-t border-[#F1EAE1] pt-2.5 text-[11.5px] text-[#5C514B]">
-                      {lookProducts.map((lp) => (
-                        <li key={lp.id} className="flex justify-between gap-2">
-                          <span className="truncate">&bull; {lp.name}</span>
-                          <span className="tnum shrink-0 font-semibold">{formatIDR(lp.variants[0].price)}</span>
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-                </div>
-                <div className="p-4 pt-0">
+            <div className="flex flex-wrap gap-1.5">
+              {['Semua', 'Natural Makeup', 'Korean Makeup', 'Soft Glam', 'Daily Makeup', 'Office Makeup', 'Bold Makeup', 'Party Makeup'].map(
+                (cat) => (
                   <button
+                    key={cat}
                     type="button"
-                    onClick={() => shopFullLook(look.productIds, look.title)}
-                    className="inline-flex w-full items-center justify-center gap-1.5 rounded-xl bg-[#743E49] py-2.5 text-xs font-semibold text-white hover:bg-[#5C2E38]"
+                    onClick={() => setLookFilter(cat)}
+                    className={`rounded-full px-3 py-1 text-[11.5px] font-semibold transition-colors ${
+                      lookFilter === cat ? 'bg-[#302A28] text-white' : 'bg-white text-[#5C514B] hover:text-[#743E49]'
+                    }`}
                   >
-                    <ShoppingBag className="h-3.5 w-3.5" /> Belanja Look Ini ({lookProducts.length} Produk)
+                    {cat}
                   </button>
-                </div>
-              </article>
-            );
-          })}
-        </div>
-      </section>
+                )
+              )}
+            </div>
+          </div>
+
+          <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+            {visibleLooks.map((look) => {
+              const lookProducts = look.productIds
+                .map((pid) => products.find((p) => p.id === pid))
+                .filter((p): p is NonNullable<typeof p> => Boolean(p));
+              return (
+                <article key={look.id} className="ranum-hover-card flex flex-col justify-between overflow-hidden rounded-[22px] border border-[#E5D9CC] bg-white">
+                  <div>
+                    <img src={look.image} alt={look.title} loading="lazy" className="h-52 w-full object-cover object-top" />
+                    <div className="p-4">
+                      <span className="rounded-full bg-[#F4EAEC] px-2.5 py-0.5 text-[10.5px] font-bold text-[#743E49]">
+                        {look.category}
+                      </span>
+                      <h3 className="mt-2 font-editorial text-2xl font-semibold text-[#302A28]">{look.title}</h3>
+                      <p className="mt-1 text-xs leading-relaxed text-[#6E635E]">{look.description}</p>
+                      <ul className="mt-3 space-y-1 border-t border-[#F1EAE1] pt-2.5 text-[11.5px] text-[#5C514B]">
+                        {lookProducts.map((lp) => (
+                          <li key={lp.id} className="flex justify-between gap-2">
+                            <span className="truncate">&bull; {lp.name}</span>
+                            <span className="tnum shrink-0 font-semibold">{formatIDR(lp.variants[0].price)}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  </div>
+                  <div className="p-4 pt-0">
+                    <button
+                      type="button"
+                      onClick={() => shopFullLook(look.productIds, look.title)}
+                      className="inline-flex w-full items-center justify-center gap-1.5 rounded-xl bg-[#743E49] py-2.5 text-xs font-semibold text-white hover:bg-[#5C2E38]"
+                    >
+                      <ShoppingBag className="h-3.5 w-3.5" /> Belanja Look Ini ({lookProducts.length} Produk)
+                    </button>
+                  </div>
+                </article>
+              );
+            })}
+          </div>
+        </section>
+      </Reveal>
+
+      {/* Mobile Filter Drawer Dialog */}
+      <ModalDialog
+        open={mobileFilterOpen}
+        onClose={() => setMobileFilterOpen(false)}
+        title="Filter Katalog Make Up"
+        subtitle="Centang Face Makeup, Eye Makeup, Lip Makeup, dan nuansa shade"
+      >
+        {checkboxFilterContent}
+        <button
+          type="button"
+          onClick={() => setMobileFilterOpen(false)}
+          className="mt-5 w-full rounded-xl bg-[#743E49] py-2.5 text-xs font-semibold text-white"
+        >
+          Tampilkan {filteredCatalog.length} Produk Make Up
+        </button>
+      </ModalDialog>
 
       {/* Zoom Swatch Lightbox Dialog */}
       <ModalDialog

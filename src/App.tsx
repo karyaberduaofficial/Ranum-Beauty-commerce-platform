@@ -2,6 +2,7 @@ import React from 'react';
 import { ShieldAlert } from 'lucide-react';
 import { RanumProvider, useRanum } from './context/RanumStore';
 import { StorefrontLayout } from './components/Layout';
+import { BrandLogo } from './components/BrandLogo';
 import { HomePage } from './pages/HomePage';
 import { SkincareStorePage } from './pages/SkincareStorePage';
 import { MakeupStorePage } from './pages/MakeupStorePage';
@@ -11,6 +12,7 @@ import { ConsultantDirectoryPage } from './pages/ConsultantDirectoryPage';
 import { CartCheckoutPage } from './pages/CartCheckoutPage';
 import { AccountMembershipPage } from './pages/AccountMembershipPage';
 import { PromoPage } from './pages/PromoPage';
+import { AuthPage } from './pages/AuthPage';
 import { ConsultantWorkspacePage } from './pages/ConsultantWorkspacePage';
 import { AdminDashboardPage } from './pages/AdminDashboardPage';
 import { OwnerDashboardPage } from './pages/OwnerDashboardPage';
@@ -23,6 +25,7 @@ const AccessDeniedView: React.FC<{ requiredLabel: string; targetRole: 'consultan
   return (
     <div className="ranum-container py-16">
       <div className="mx-auto max-w-lg rounded-2xl border border-[#E5D9CC] bg-white p-8 text-center">
+        <BrandLogo variant="secondary" className="mx-auto mb-4 h-8 w-auto" />
         <ShieldAlert className="mx-auto h-10 w-10 text-[#743E49]" />
         <h1 className="mt-3 font-editorial text-3xl font-semibold text-[#302A28]">Akses Terbatas (RBAC)</h1>
         <p className="mt-2 text-xs leading-relaxed text-[#6E635E]">
@@ -86,6 +89,7 @@ const AppRouter: React.FC = () => {
   }
 
   const renderStorefrontPage = () => {
+    if (route === '/auth' || route === '/login' || route === '/register') return <AuthPage />;
     if (route === '/skincare') return <SkincareStorePage />;
     if (route === '/makeup') return <MakeupStorePage />;
     if (route.startsWith('/product/')) {

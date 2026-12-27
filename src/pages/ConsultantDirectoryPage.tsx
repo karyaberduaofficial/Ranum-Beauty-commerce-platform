@@ -11,6 +11,8 @@ import {
 } from 'lucide-react';
 import { useRanum } from '../context/RanumStore';
 import { ConsultantAvatar } from '../components/ConsultantAvatar';
+import { BrandLogo } from '../components/BrandLogo';
+import { Reveal } from '../components/MotionPrimitives';
 import { formatIDR } from '../utils/format';
 import type { ConsultationSession } from '../types';
 
@@ -125,12 +127,12 @@ export const ConsultantDirectoryPage: React.FC = () => {
           </div>
 
           <div className="grid gap-4 md:grid-cols-2">
-            {visibleConsultants.map((c) => {
+            {visibleConsultants.map((c, idx) => {
               const isCurrent = activeConsultant.id === c.id;
               return (
+                <Reveal key={c.id} delayMs={idx * 65}>
                 <article
-                  key={c.id}
-                  className={`flex flex-col justify-between gap-3 rounded-2xl border bg-white p-4 transition-colors ${
+                  className={`ranum-hover-card flex h-full flex-col justify-between gap-3 rounded-[22px] border bg-white p-4 transition-colors ${
                     isCurrent ? 'border-[#743E49] ring-1 ring-[#743E49]/20' : 'border-[#E5D9CC]'
                   }`}
                 >
@@ -208,6 +210,7 @@ export const ConsultantDirectoryPage: React.FC = () => {
                     </button>
                   </div>
                 </article>
+                </Reveal>
               );
             })}
           </div>
@@ -219,11 +222,11 @@ export const ConsultantDirectoryPage: React.FC = () => {
 
         {/* RIGHT: REAL-TIME CUSTOMER LIVE CHAT PANEL (PRD §10.3–§10.5) */}
         <section className="flex h-[680px] flex-col overflow-hidden rounded-2xl border border-[#E5D9CC] bg-white xl:col-span-5">
-          {/* Chat Header */}
-          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#EFE6DC] bg-[#FFFDFB] px-4 py-3">
+          {/* Chat Header with RANUM Brand Mark */}
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#EFE6DC] bg-gradient-to-r from-[#FBF8F3] to-[#F4EAEC]/45 px-4 py-3">
             <div className="flex items-center gap-3">
-              <div className="overflow-hidden rounded-xl border border-[#E5D9CC]">
-                <ConsultantAvatar avatarKey={activeConsultant.avatarKey} size={42} />
+              <div className="overflow-hidden rounded-full border-2 border-[#D7C0A8]">
+                <ConsultantAvatar avatarKey={activeConsultant.avatarKey} size={44} />
               </div>
               <div>
                 <div className="flex items-center gap-2 text-sm font-bold text-[#302A28]">
@@ -234,12 +237,15 @@ export const ConsultantDirectoryPage: React.FC = () => {
                     }`}
                   >
                     {isOnline ? <Wifi className="h-3 w-3" /> : <WifiOff className="h-3 w-3" />}
-                    {isOnline ? 'Real-Time (<1 dtk)' : 'Reconnect...'}
+                    {isOnline ? 'Real-Time' : 'Reconnect...'}
                   </span>
                 </div>
-                <div className="text-[11px] text-[#6E635E]">
-                  Topik: <strong className="text-[#743E49]">{activeSession?.topic}</strong> · Status:{' '}
-                  {activeSession?.status === 'ended' ? 'Sesi Berakhir' : 'Aktif'}
+                <div className="flex items-center gap-2 text-[11px] text-[#6E635E]">
+                  <BrandLogo variant="secondary" className="h-3.5 w-auto opacity-85" />
+                  <span>&middot;</span>
+                  <span>
+                    Topik: <strong className="text-[#743E49]">{activeSession?.topic}</strong>
+                  </span>
                 </div>
               </div>
             </div>
