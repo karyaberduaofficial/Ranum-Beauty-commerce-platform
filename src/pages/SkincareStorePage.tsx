@@ -1,0 +1,417 @@
+import React, { useMemo, useState } from 'react';
+import { Filter, RotateCcw, ShoppingBag, SlidersHorizontal, Sparkles } from 'lucide-react';
+import { SKINCARE_CATEGORIES, SKIN_CONCERNS } from '../data/seedData';
+import { useRanum } from '../context/RanumStore';
+import type { SkinConcern, SkinType } from '../types';
+import { ProductCard } from '../components/ProductCard';
+import { ModalDialog } from '../components/ModalDialog';
+import { formatIDR } from '../utils/format';
+
+const SKIN_TYPES: SkinType[] = ['Oily', 'Dry', 'Combination', 'Normal', 'Sensitive'];
+const KEY_INGREDIENTS = ['Ceramide', 'Niacinamide', 'Centella Asiatica', 'Hyaluronic Acid', 'Colloidal Oat', 'PHA'];
+
+export const SkincareStorePage: React.FC = () => {
+  const { products, skincareSets, addToCart, navigate, pushToast } = useRanum();
+
+  const [selectedCategory, setSelectedCategory] = useState<string>('Semua');
+  const [selectedConcerns, setSelectedConcerns] = useState<SkinConcern[]>([]);
+  const [selectedSkinTypes, setSelectedSkinTypes] = useState<SkinType[]>([]);
+  const [selectedIngredients, setSelectedIngredients] = useState<string[]>([]);
+  const [maxPrice, setMaxPrice] = useState<number>(350000);
+  const [minRating, setMinRating] = useState<number>(0);
+  const [onlyAvailable, setOnlyAvailable] = useState<boolean>(false);
+  const [sortBy, setSortBy] = useState<'popular' | 'newest' | 'price_asc' | 'price_desc' | 'rating'>('popular');
+  const [mobileFilterOpen, setMobileFilterOpen] = useState<boolean>(false);
+
+  const skincareProducts = useMemo(
+    () => products.filter((p) => p.published && p.storeLine === 'skincare'),
+    [products]
+  );
+
+  const toggleItem = <T,>(arr: T[], val: T, setter: React.Dispatch<React.SetStateAction<T[]>>) => {
+    setter(arr.includes(val) ? arr.filter((x) => x !== val) : [...arr, val]);
+  };
+
+  const resetFilters = () => {
+    setSelectedCategory('Semua');
+    setSelectedConcerns([]);
+    setSelectedSkinTypes([]);
+    setSelectedIngredients([]);
+    setMaxPrice(350000);
+    setMinRating(0);
+    setOnlyAvailable(false);
+  };
+
+  const filtered = useMemo(() => {
+    let list = skincareProducts.filter((p) => {
+      if (selectedCategory !== 'Semua' && p.category !== selectedCategory) return false;
+      if (selectedConcerns.length > 0 && !selectedConcerns.some((c) => p.skinConcerns.includes(c))) return false;
+      if (selectedSkinTypes.length > 0 && !selectedSkinTypes.some((s) => p.skinTypes.includes(s))) return false;
+      if (
+        selectedIngredients.length > 0 &&
+        !selectedIngredients.some((ing) =>
+          p.keyIngredients.some((k) => k.toLowerCase().includes(ing.toLowerCase()))
+        )
+      ) {
+        return false;
+      }
+      if (p.variants[0].price > maxPrice) return false;
+      if (p.rating < minRating) return false;
+      if (onlyAvailable && p.variants.reduce((a, v) => a + v.stockAvailable, 0) === 0) return false;
+      return true;
+    });
+
+    list = [...list].sort((a, b) => {
+      if (sortBy === 'price_asc') return a.variants[0].price - b.variants[0].price;
+      if (sortBy === 'price_desc') return b.variants[0].price - a.variants[0].price;
+      if (sortBy === 'rating') return b.rating - a.rating;
+      if (sortBy === 'newest') return Number(Boolean(b.isNewArrival)) - Number(Boolean(a.isNewArrival));
+      return b.reviewCount - a.reviewCount;
+    });
+    return list;
+  }, [
+    skincareProducts,
+    selectedCategory,
+    selectedConcerns,
+    selectedSkinTypes,
+    selectedIngredients,
+    maxPrice,
+    minRating,
+    onlyAvailable,
+    sortBy,
+  ]);
+
+  const addSetToCart = (productIds: string[], setName: string) => {
+    productIds.forEach((pid) => {
+      const prod = products.find((p) => p.id === pid);
+      if (prod && prod.variants[0]) {
+        addToCart(prod.id, prod.variants[0].id, 1);
+      }
+    });
+    pushToast('success', `Seluruh isi paket ${setName} ditambahkan ke tas belanja.`);
+  };
+
+  const filterPanelBody = (
+    <div className="space-y-5 text-xs">
+      <div className="flex items-center justify-between border-b border-[#EFE6DC] pb-3">
+        <span className="inline-flex items-center gap-1.5 font-bold text-[#302A28]">
+          <Filter className="h-3.5 w-3.5 text-[#743E49]" /> Filter Skincare
+        </span>
+        <button
+          type="button"
+          onClick={resetFilters}
+          className="inline-flex items-center gap-1 font-semibold text-[#743E49] hover:underline"
+        >
+          <RotateCcw className="h-3 w-3" /> Reset Filter
+        </button>
+      </div>
+
+      <div>
+        <div className="mb-2 font-bold text-[#302A28]">Jenis Kulit (Skin Type)</div>
+        <div className="space-y-1.5">
+          {SKIN_TYPES.map((st) => (
+            <label key={st} className="flex cursor-pointer items-center gap-2 text-[#5C514B]">
+              <input
+                type="checkbox"
+                checked={selectedSkinTypes.includes(st)}
+                onChange={() => toggleItem(selectedSkinTypes, st, setSelectedSkinTypes)}
+                className="h-4 w-4 rounded accent-[#743E49]"
+              />
+              {st}
+            </label>
+          ))}
+        </div>
+      </div>
+
+      <div>
+        <div className="mb-2 font-bold text-[#302A28]">Key Ingredients</div>
+        <div className="space-y-1.5">
+          {KEY_INGREDIENTS.map((ing) => (
+            <label key={ing} className="flex cursor-pointer items-center gap-2 text-[#5C514B]">
+              <input
+                type="checkbox"
+                checked={selectedIngredients.includes(ing)}
+                onChange={() => toggleItem(selectedIngredients, ing, setSelectedIngredients)}
+                className="h-4 w-4 rounded accent-[#743E49]"
+              />
+              {ing}
+            </label>
+          ))}
+        </div>
+      </div>
+
+      <div>
+        <div className="mb-1.5 flex items-center justify-between font-bold text-[#302A28]">
+          <span>Harga Maksimal</span>
+          <span className="tnum text-[#743E49]">{formatIDR(maxPrice)}</span>
+        </div>
+        <input
+          type="range"
+          min={95000}
+          max={350000}
+          step={10000}
+          value={maxPrice}
+          onChange={(e) => setMaxPrice(Number(e.target.value))}
+          className="w-full accent-[#743E49]"
+        />
+      </div>
+
+      <div>
+        <div className="mb-2 font-bold text-[#302A28]">Rating Minimal</div>
+        <div className="flex gap-2">
+          {[0, 4.5, 4.8].map((r) => (
+            <button
+              key={r}
+              type="button"
+              onClick={() => setMinRating(r)}
+              className={`rounded-lg border px-2.5 py-1.5 font-semibold ${
+                minRating === r
+                  ? 'border-[#743E49] bg-[#F4EAEC] text-[#743E49]'
+                  : 'border-[#E5D9CC] bg-white text-[#5C514B]'
+              }`}
+            >
+              {r === 0 ? 'Semua' : `★ ${r}+`}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      <label className="flex cursor-pointer items-center justify-between rounded-xl border border-[#EFE6DC] bg-[#FAF7F3] px-3 py-2.5">
+        <span className="font-semibold text-[#302A28]">Hanya Stok Tersedia</span>
+        <input
+          type="checkbox"
+          checked={onlyAvailable}
+          onChange={(e) => setOnlyAvailable(e.target.checked)}
+          className="h-4 w-4 accent-[#743E49]"
+        />
+      </label>
+    </div>
+  );
+
+  return (
+    <div className="ranum-container space-y-8 py-8">
+      {/* Header Banner */}
+      <div className="flex flex-wrap items-end justify-between gap-4 border-b border-[#E5D9CC] pb-5">
+        <div>
+          <div className="text-[11px] font-bold uppercase tracking-[0.14em] text-[#765747]">
+            Toko Khusus Skincare · Terpisah dari Make Up
+          </div>
+          <h1 className="font-editorial text-4xl font-semibold text-[#302A28] sm:text-5xl">Toko Skincare RANUM</h1>
+          <p className="mt-1 text-xs text-[#6E635E] sm:text-sm">
+            Kurasi 10 kategori perawatan kulit lengkap dengan informasi bahan aktif, cara pakai, PAO, dan izin edar.
+          </p>
+        </div>
+        <div className="flex flex-wrap gap-2">
+          <button
+            type="button"
+            onClick={() => navigate('/beauty-guide')}
+            className="inline-flex items-center gap-1.5 rounded-xl bg-[#743E49] px-4 py-2.5 text-xs font-semibold text-white hover:bg-[#5C2E38]"
+          >
+            <Sparkles className="h-3.5 w-3.5" />
+            Ikuti Skin Type Quiz &amp; Routine Builder
+          </button>
+          <button
+            type="button"
+            onClick={() => navigate('/makeup')}
+            className="rounded-xl border border-[#D7C0A8] bg-white px-4 py-2.5 text-xs font-semibold text-[#302A28] hover:border-[#743E49]"
+          >
+            Pindah ke Toko Make Up &rarr;
+          </button>
+        </div>
+      </div>
+
+      {/* 10 Mandatory Skincare Category Pills (PRD §7.2) */}
+      <div className="flex flex-wrap gap-2">
+        {['Semua', ...SKINCARE_CATEGORIES].map((cat) => {
+          const active = selectedCategory === cat;
+          return (
+            <button
+              key={cat}
+              type="button"
+              onClick={() => setSelectedCategory(cat)}
+              className={`rounded-full border px-3.5 py-1.5 text-xs font-semibold transition-colors ${
+                active
+                  ? 'border-[#302A28] bg-[#302A28] text-[#F8F4EE]'
+                  : 'border-[#E5D9CC] bg-white text-[#5C514B] hover:border-[#743E49]'
+              }`}
+            >
+              {cat}
+            </button>
+          );
+        })}
+      </div>
+
+      {/* Skin Concern Finder Strip (PRD §7.3) */}
+      <section className="rounded-2xl border border-[#DFD1C2] bg-[#E8DCCE]/60 p-5">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 className="font-editorial text-2xl font-semibold text-[#302A28]">
+              Skin Concern Finder — Temukan Berdasarkan Kebutuhan Kulit
+            </h2>
+            <p className="text-xs text-[#5C514B]">
+              Pilih satu atau beberapa kebutuhan kulit untuk menyaring produk berdasarkan atribut formulasi (bukan diagnosis medis).
+            </p>
+          </div>
+          {selectedConcerns.length > 0 && (
+            <button
+              type="button"
+              onClick={() => setSelectedConcerns([])}
+              className="text-xs font-semibold text-[#743E49] underline"
+            >
+              Hapus Pilihan ({selectedConcerns.length})
+            </button>
+          )}
+        </div>
+        <div className="mt-3.5 flex flex-wrap gap-2">
+          {SKIN_CONCERNS.map((concern) => {
+            const active = selectedConcerns.includes(concern);
+            return (
+              <button
+                key={concern}
+                type="button"
+                onClick={() => toggleItem(selectedConcerns, concern, setSelectedConcerns)}
+                className={`rounded-full border px-3.5 py-1.5 text-xs font-semibold transition-colors ${
+                  active
+                    ? 'border-[#743E49] bg-[#743E49] text-white'
+                    : 'border-[#D7C0A8] bg-white text-[#302A28] hover:border-[#743E49]'
+                }`}
+              >
+                {active ? '✓ ' : ''}
+                {concern}
+              </button>
+            );
+          })}
+        </div>
+        {selectedConcerns.length > 0 && (
+          <div className="mt-3 rounded-xl border border-[#D7C0A8] bg-white/90 px-4 py-2.5 text-xs text-[#5C514B]">
+            <strong>Alasan Rekomendasi:</strong> Menampilkan produk dengan atribut kecocokan untuk{' '}
+            <strong className="text-[#743E49]">{selectedConcerns.join(', ')}</strong> berdasarkan data key ingredients dan petunjuk pemakaian resmi RANUM, bukan klaim penyembuhan medis.
+          </div>
+        )}
+      </section>
+
+      {/* Main Split: Desktop Sidebar Filter + Catalog Grid */}
+      <div className="grid gap-6 lg:grid-cols-12">
+        <aside className="hidden rounded-2xl border border-[#E5D9CC] bg-white p-5 lg:col-span-3 lg:block lg:self-start">
+          {filterPanelBody}
+        </aside>
+
+        <div className="space-y-5 lg:col-span-9">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div className="flex items-center gap-3">
+              <button
+                type="button"
+                onClick={() => setMobileFilterOpen(true)}
+                className="inline-flex items-center gap-1.5 rounded-xl border border-[#D7C0A8] bg-white px-3.5 py-2 text-xs font-semibold text-[#302A28] lg:hidden"
+              >
+                <SlidersHorizontal className="h-3.5 w-3.5 text-[#743E49]" /> Filter
+              </button>
+              <span className="text-xs font-medium text-[#6E635E]">
+                Menampilkan <strong className="text-[#302A28]">{filtered.length}</strong> produk skincare
+              </span>
+            </div>
+
+            <div className="flex items-center gap-2 text-xs">
+              <label htmlFor="skincare-sort" className="text-[#6E635E]">
+                Urutkan:
+              </label>
+              <select
+                id="skincare-sort"
+                value={sortBy}
+                onChange={(e) => setSortBy(e.target.value as typeof sortBy)}
+                className="rounded-lg border border-[#E5D9CC] bg-white px-3 py-1.5 font-semibold text-[#302A28] outline-none"
+              >
+                <option value="popular">Terlaris</option>
+                <option value="newest">Terbaru</option>
+                <option value="price_asc">Harga Terendah</option>
+                <option value="price_desc">Harga Tertinggi</option>
+                <option value="rating">Rating Tertinggi</option>
+              </select>
+            </div>
+          </div>
+
+          {filtered.length === 0 ? (
+            <div className="rounded-2xl border border-[#E5D9CC] bg-white p-10 text-center">
+              <p className="font-editorial text-2xl font-semibold text-[#302A28]">
+                Tidak ada produk yang cocok dengan kombinasi filter ini.
+              </p>
+              <p className="mt-1 text-xs text-[#6E635E]">Coba longgarkan filter atau reset semua pilihan.</p>
+              <button
+                type="button"
+                onClick={resetFilters}
+                className="mt-4 rounded-xl bg-[#743E49] px-5 py-2.5 text-xs font-semibold text-white"
+              >
+                Reset Semua Filter
+              </button>
+            </div>
+          ) : (
+            <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
+              {filtered.map((prod) => (
+                <ProductCard key={prod.id} product={prod} />
+              ))}
+            </div>
+          )}
+        </div>
+      </div>
+
+      {/* Skincare Sets Section (PRD §7.7) */}
+      <section className="rounded-2xl border border-[#DFD1C2] bg-[#E8DCCE]/55 p-6">
+        <div className="mb-5 flex flex-wrap items-end justify-between gap-2">
+          <div>
+            <div className="text-[11px] font-bold uppercase tracking-[0.14em] text-[#765747]">Bundel Terkurasi</div>
+            <h2 className="font-editorial text-3xl font-semibold text-[#302A28]">Skincare Sets — Paket Hemat</h2>
+          </div>
+          <span className="text-xs text-[#5C514B]">Harga, isi, dan panduan pemakaian dikelola melalui Admin Management</span>
+        </div>
+
+        <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-5">
+          {skincareSets.map((set) => (
+            <div key={set.id} className="flex flex-col justify-between rounded-2xl border border-[#E5D9CC] bg-white p-4">
+              <div>
+                <div className="relative overflow-hidden rounded-xl bg-[#FAF6F0]">
+                  <img src={set.image} alt={set.name} loading="lazy" className="h-32 w-full object-cover" />
+                  <span className="absolute left-2.5 top-2.5 rounded-full bg-[#743E49] px-2.5 py-0.5 text-[10px] font-bold text-white">
+                    Hemat {set.savePercent}%
+                  </span>
+                </div>
+                <h3 className="mt-3 font-sans text-sm font-bold text-[#302A28]">{set.name}</h3>
+                <p className="mt-0.5 text-[11px] font-medium text-[#743E49]">{set.subtitle}</p>
+                <p className="mt-1.5 text-[11.5px] leading-relaxed text-[#6E635E]">{set.description}</p>
+              </div>
+              <div className="mt-4 border-t border-[#F1EAE1] pt-3">
+                <div className="flex items-baseline gap-2">
+                  <span className="tnum text-sm font-bold text-[#302A28]">{formatIDR(set.bundlePrice)}</span>
+                  <span className="tnum text-[11px] text-[#8E827B] line-through">{formatIDR(set.normalPrice)}</span>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => addSetToCart(set.productIds, set.name)}
+                  className="mt-2.5 inline-flex w-full items-center justify-center gap-1.5 rounded-lg bg-[#743E49] px-3 py-2 text-xs font-semibold text-white hover:bg-[#5C2E38]"
+                >
+                  <ShoppingBag className="h-3.5 w-3.5" /> Tambah Paket
+                </button>
+              </div>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      {/* Mobile Filter Dialog */}
+      <ModalDialog
+        open={mobileFilterOpen}
+        onClose={() => setMobileFilterOpen(false)}
+        title="Filter Toko Skincare"
+        subtitle="Kombinasikan jenis kulit, bahan aktif, dan rentang harga"
+      >
+        {filterPanelBody}
+        <button
+          type="button"
+          onClick={() => setMobileFilterOpen(false)}
+          className="mt-5 w-full rounded-xl bg-[#743E49] py-2.5 text-xs font-semibold text-white"
+        >
+          Terapkan ({filtered.length} Produk)
+        </button>
+      </ModalDialog>
+    </div>
+  );
+};
