@@ -1,0 +1,41 @@
+# Dependencies & Build
+node_modules/
+dist/
+dist-ssr/
+*.local
+*.tsbuildinfo
+
+# Environment & Secrets (NEVER commit credentials or API keys)
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.crt
+*.p12
+secrets/
+credentials/
+
+# Documentation, PRD, Workflows & Internal Agent Folders
+*.md
+!README.md
+docs/
+prd/
+workflows/
+.agent/
+.agents/
+.gemini/
+.claude/
+.cursor/
+.github/workflows/
+scratch/
+mockups/
+
+# Platform & IDE
+.vercel/
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+*.log
+npm-debug.log*

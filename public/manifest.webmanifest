@@ -1,0 +1,27 @@
+{
+  "name": "RANUM Beauty Commerce Platform",
+  "short_name": "RANUM",
+  "description": "Rawat kulitmu, pancarkan rona terbaikmu. Beauty commerce skincare & make up, konsultasi beauty consultant, membership, dan manajemen operasional.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#F8F4EE",
+  "theme_color": "#743E49",
+  "lang": "id-ID",
+  "categories": ["shopping", "lifestyle", "beauty"],
+  "icons": [
+    {
+      "src": "/icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
