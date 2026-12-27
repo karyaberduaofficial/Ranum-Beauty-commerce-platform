@@ -11,8 +11,10 @@ import { daysUntil, formatIDR, nowTimestampID } from './format';
 
 export type ReportKind =
   | 'sales'
+  | 'products'
   | 'inventory'
   | 'orders'
+  | 'customers'
   | 'membership'
   | 'consultant';
 
@@ -36,7 +38,7 @@ export type ColumnFormat = 'text' | 'number' | 'idr' | 'percent';
 
 export interface CanonicalColumn {
   header: string;
-  width: number; // Excel width (also used proportionally for PDF widths)
+  width: number;
   format: ColumnFormat;
   align?: 'left' | 'right' | 'center';
 }
@@ -58,6 +60,8 @@ export interface CanonicalReportDocument {
   kind: ReportKind;
   fileBaseName: string;
   brandName: string;
+  companyName: string;
+  companyAddress: string;
   reportTitle: string;
   reportTypeLabel: string;
   periodLabel: string;
@@ -81,9 +85,9 @@ export function formatCellForDisplay(val: string | number, fmt: ColumnFormat): s
 }
 
 /**
- * Single Source of Truth for BOTH Excel (.xlsx) and PDF (.pdf) reports.
- * Guarantees 100% identical column names, column order, row values, dates,
- * Rupiah nominals, totals/subtotals, statuses, filters, and periods.
+ * Single Source of Truth for BOTH Excel (.xlsx) and structured PDF (.pdf) reports.
+ * Guarantees 100% identical column names, column order, row counts, dates,
+ * Rupiah values, statuses, totals/subtotals, filters, and periods.
  */
 export function buildCanonicalReport(input: ReportInput): CanonicalReportDocument {
   const generatedAt = `${nowTimestampID()} WIB`;
@@ -91,19 +95,29 @@ export function buildCanonicalReport(input: ReportInput): CanonicalReportDocumen
 
   const metaMap: Record<ReportKind, { slug: string; title: string; typeLabel: string }> = {
     sales: {
-      slug: 'RANUM_Sales_Report',
-      title: 'Laporan Penjualan & Ringkasan Keuangan',
+      slug: 'RANUM_Sales_Financial_Report',
+      title: 'Laporan Penjualan & Rekap Keuangan',
       typeLabel: 'Sales & Financial Report',
+    },
+    products: {
+      slug: 'RANUM_Product_Variation_Report',
+      title: 'Laporan Katalog Produk, Variasi & Shade',
+      typeLabel: 'Product & Variation Report',
     },
     inventory: {
       slug: 'RANUM_Inventory_FEFO_Report',
-      title: 'Laporan Inventaris, Batch & Kedaluwarsa FEFO',
+      title: 'Laporan Stok, Batch & Kedaluwarsa FEFO',
       typeLabel: 'Inventory & FEFO Report',
     },
     orders: {
       slug: 'RANUM_Order_Fulfillment_Report',
-      title: 'Laporan Pesanan, Pembayaran & Pengiriman',
+      title: 'Laporan Rekap Pesanan & Pengiriman',
       typeLabel: 'Order & Fulfillment Report',
+    },
+    customers: {
+      slug: 'RANUM_Customer_Retention_Report',
+      title: 'Laporan Pelanggan & Aktivitas Belanja',
+      typeLabel: 'Customer & Retention Report',
     },
     membership: {
       slug: 'RANUM_Membership_Loyalty_Report',
@@ -138,12 +152,12 @@ export function buildCanonicalReport(input: ReportInput): CanonicalReportDocumen
       sectionTitle: 'Ringkasan Eksekutif Penjualan per Kategori',
       columns: [
         { header: 'Kategori Bisnis', width: 30, format: 'text', align: 'left' },
-        { header: 'Jumlah Order', width: 14, format: 'number', align: 'right' },
+        { header: 'Order', width: 11, format: 'number', align: 'right' },
         { header: 'Gross Sales (IDR)', width: 20, format: 'idr', align: 'right' },
-        { header: 'Diskon & Refund (IDR)', width: 22, format: 'idr', align: 'right' },
+        { header: 'Diskon & Refund', width: 20, format: 'idr', align: 'right' },
         { header: 'Net Sales (IDR)', width: 20, format: 'idr', align: 'right' },
-        { header: 'Gross Margin', width: 15, format: 'percent', align: 'right' },
-        { header: 'Status Target', width: 15, format: 'text', align: 'center' },
+        { header: 'Margin', width: 12, format: 'percent', align: 'right' },
+        { header: 'Status', width: 15, format: 'text', align: 'center' },
       ],
       rows: [
         ...summaryData.map((r) => ({
@@ -164,18 +178,18 @@ export function buildCanonicalReport(input: ReportInput): CanonicalReportDocumen
 
     tables.push({
       sheetName: 'Sales Transactions',
-      sectionTitle: 'Rincian Transaksi Penjualan',
+      sectionTitle: 'Rekap Rincian Transaksi Penjualan',
       columns: [
         { header: 'No. Pesanan', width: 14, format: 'text', align: 'left' },
-        { header: 'Nomor Invoice', width: 24, format: 'text', align: 'left' },
-        { header: 'Tanggal', width: 18, format: 'text', align: 'left' },
-        { header: 'Customer', width: 20, format: 'text', align: 'left' },
-        { header: 'Metode Bayar', width: 16, format: 'text', align: 'left' },
+        { header: 'Nomor Invoice', width: 23, format: 'text', align: 'left' },
+        { header: 'Tanggal', width: 17, format: 'text', align: 'left' },
+        { header: 'Customer', width: 19, format: 'text', align: 'left' },
+        { header: 'Metode Bayar', width: 15, format: 'text', align: 'left' },
         { header: 'Status', width: 16, format: 'text', align: 'center' },
-        { header: 'Subtotal (IDR)', width: 18, format: 'idr', align: 'right' },
-        { header: 'Diskon (IDR)', width: 16, format: 'idr', align: 'right' },
-        { header: 'Ongkir (IDR)', width: 15, format: 'idr', align: 'right' },
-        { header: 'Total (IDR)', width: 18, format: 'idr', align: 'right' },
+        { header: 'Subtotal (IDR)', width: 17, format: 'idr', align: 'right' },
+        { header: 'Diskon (IDR)', width: 15, format: 'idr', align: 'right' },
+        { header: 'Ongkir (IDR)', width: 14, format: 'idr', align: 'right' },
+        { header: 'Total (IDR)', width: 17, format: 'idr', align: 'right' },
       ],
       rows: [
         ...input.orders.map((o) => ({
@@ -198,49 +212,90 @@ export function buildCanonicalReport(input: ReportInput): CanonicalReportDocumen
         },
       ],
     });
-
+  } else if (input.kind === 'products') {
     const prodRows: CanonicalRow[] = [];
     let totalStock = 0;
+    let totalValuation = 0;
+    const isOwner = input.role.toLowerCase().includes('owner');
+
     input.products.forEach((p) => {
       p.variants.forEach((v) => {
         totalStock += v.stockAvailable;
+        totalValuation += v.price * v.stockAvailable;
         const margin = v.price > 0 ? (v.price - v.cogs) / v.price : 0;
-        prodRows.push({
-          values: [
-            v.sku,
-            p.name,
-            p.storeLine === 'skincare' ? 'Skincare' : 'Make Up',
-            p.category,
-            v.label,
-            v.price,
-            v.cogs,
-            margin,
-            v.stockAvailable,
-          ],
-        });
+        if (isOwner) {
+          prodRows.push({
+            values: [
+              v.sku,
+              p.name,
+              p.storeLine === 'skincare' ? 'Skincare' : `Make Up (${p.makeupGroup})`,
+              p.category,
+              v.label,
+              v.price,
+              v.cogs,
+              margin,
+              v.stockAvailable,
+            ],
+          });
+        } else {
+          prodRows.push({
+            values: [
+              v.sku,
+              p.name,
+              p.storeLine === 'skincare' ? 'Skincare' : `Make Up (${p.makeupGroup})`,
+              p.category,
+              v.label,
+              v.price,
+              v.stockAvailable,
+              v.active && p.published ? 'Aktif' : 'Nonaktif',
+            ],
+          });
+        }
       });
     });
-    prodRows.push({
-      values: ['TOTAL SKU', `${prodRows.length} Varian`, '-', '-', '-', '-', '-', '-', totalStock],
-      isTotal: true,
-    });
 
-    tables.push({
-      sheetName: 'Sales by Product',
-      sectionTitle: 'Katalog Produk, Harga, HPP & Margin',
-      columns: [
-        { header: 'SKU', width: 15, format: 'text', align: 'left' },
-        { header: 'Nama Produk', width: 28, format: 'text', align: 'left' },
-        { header: 'Lini Toko', width: 12, format: 'text', align: 'left' },
-        { header: 'Kategori', width: 18, format: 'text', align: 'left' },
-        { header: 'Varian / Shade', width: 22, format: 'text', align: 'left' },
-        { header: 'Harga Jual (IDR)', width: 17, format: 'idr', align: 'right' },
-        { header: 'HPP (IDR)', width: 16, format: 'idr', align: 'right' },
-        { header: 'Margin', width: 12, format: 'percent', align: 'right' },
-        { header: 'Stok', width: 10, format: 'number', align: 'right' },
-      ],
-      rows: prodRows,
-    });
+    if (isOwner) {
+      prodRows.push({
+        values: ['TOTAL SKU', `${prodRows.length} Variasi`, '-', '-', '-', totalValuation, '-', '-', totalStock],
+        isTotal: true,
+      });
+      tables.push({
+        sheetName: 'Catalog & Margin',
+        sectionTitle: 'Katalog Lengkap Produk, Variasi, Harga, HPP & Stok',
+        columns: [
+          { header: 'SKU', width: 22, format: 'text', align: 'left' },
+          { header: 'Nama Produk', width: 24, format: 'text', align: 'left' },
+          { header: 'Lini Toko', width: 15, format: 'text', align: 'left' },
+          { header: 'Kategori', width: 16, format: 'text', align: 'left' },
+          { header: 'Variasi / Shade', width: 22, format: 'text', align: 'left' },
+          { header: 'Harga Jual (IDR)', width: 17, format: 'idr', align: 'right' },
+          { header: 'HPP (IDR)', width: 15, format: 'idr', align: 'right' },
+          { header: 'Margin', width: 11, format: 'percent', align: 'right' },
+          { header: 'Stok', width: 10, format: 'number', align: 'right' },
+        ],
+        rows: prodRows,
+      });
+    } else {
+      prodRows.push({
+        values: ['TOTAL SKU', `${prodRows.length} Variasi`, '-', '-', '-', totalValuation, totalStock, 'Tervalidasi'],
+        isTotal: true,
+      });
+      tables.push({
+        sheetName: 'Catalog Variations',
+        sectionTitle: 'Katalog Lengkap Produk, Variasi, Harga & Stok Operasional',
+        columns: [
+          { header: 'SKU', width: 22, format: 'text', align: 'left' },
+          { header: 'Nama Produk', width: 25, format: 'text', align: 'left' },
+          { header: 'Lini Toko', width: 16, format: 'text', align: 'left' },
+          { header: 'Kategori', width: 17, format: 'text', align: 'left' },
+          { header: 'Variasi / Shade', width: 23, format: 'text', align: 'left' },
+          { header: 'Harga Jual (IDR)', width: 18, format: 'idr', align: 'right' },
+          { header: 'Stok', width: 10, format: 'number', align: 'right' },
+          { header: 'Status', width: 12, format: 'text', align: 'center' },
+        ],
+        rows: prodRows,
+      });
+    }
   } else if (input.kind === 'inventory') {
     const totalAvail = input.batches.reduce((a, b) => a + b.qtyAvailable, 0);
     const totalRes = input.batches.reduce((a, b) => a + b.qtyReserved, 0);
@@ -252,13 +307,13 @@ export function buildCanonicalReport(input: ReportInput): CanonicalReportDocumen
       sectionTitle: 'Ringkasan Kondisi Inventaris & FEFO',
       columns: [
         { header: 'Indikator Inventaris', width: 34, format: 'text', align: 'left' },
-        { header: 'Jumlah', width: 18, format: 'number', align: 'right' },
-        { header: 'Keterangan', width: 40, format: 'text', align: 'left' },
+        { header: 'Jumlah', width: 16, format: 'number', align: 'right' },
+        { header: 'Keterangan', width: 42, format: 'text', align: 'left' },
       ],
       rows: [
         { values: ['Total Batch Terdaftar', input.batches.length, 'Seluruh batch aktif dan karantina'] },
         { values: ['Stok Tersedia (Unit)', totalAvail, 'Siap diproses berdasarkan urutan FEFO'] },
-        { values: ['Stok Terreservasi (Unit)', totalRes, 'Sedang menunggu penyelesaian pembayaran/kemas'] },
+        { values: ['Stok Terreservasi (Unit)', totalRes, 'Menunggu penyelesaian pembayaran atau kemas'] },
         { values: ['Stok Rusak (Unit)', totalDamaged, 'Tidak dapat dijual, menunggu berita acara'] },
         { values: ['Stok Karantina / Diblokir (Unit)', totalQuar, 'Diblokir otomatis karena mendekati/melewati expiry'] },
         { values: ['TOTAL UNIT TERPANTAU', totalAvail + totalRes + totalDamaged + totalQuar, 'Rekonsiliasi Gudang Utama Jakarta'], isTotal: true },
@@ -271,14 +326,14 @@ export function buildCanonicalReport(input: ReportInput): CanonicalReportDocumen
       columns: [
         { header: 'No. Batch', width: 13, format: 'text', align: 'left' },
         { header: 'SKU', width: 15, format: 'text', align: 'left' },
-        { header: 'Nama Produk', width: 26, format: 'text', align: 'left' },
+        { header: 'Nama Produk', width: 25, format: 'text', align: 'left' },
         { header: 'Varian / Shade', width: 18, format: 'text', align: 'left' },
-        { header: 'Tgl Kedaluwarsa', width: 15, format: 'text', align: 'left' },
+        { header: 'Kedaluwarsa', width: 14, format: 'text', align: 'left' },
         { header: 'Sisa Hari', width: 11, format: 'number', align: 'right' },
         { header: 'Tersedia', width: 11, format: 'number', align: 'right' },
         { header: 'Reservasi', width: 11, format: 'number', align: 'right' },
         { header: 'Karantina', width: 11, format: 'number', align: 'right' },
-        { header: 'Status FEFO', width: 22, format: 'text', align: 'center' },
+        { header: 'Status FEFO', width: 21, format: 'text', align: 'center' },
       ],
       rows: [
         ...input.batches.map((b) => {
@@ -318,9 +373,9 @@ export function buildCanonicalReport(input: ReportInput): CanonicalReportDocumen
         { header: 'Waktu', width: 20, format: 'text', align: 'left' },
         { header: 'Batch', width: 13, format: 'text', align: 'left' },
         { header: 'SKU', width: 15, format: 'text', align: 'left' },
-        { header: 'Tipe Mutasi', width: 15, format: 'text', align: 'center' },
-        { header: 'Delta Qty', width: 12, format: 'number', align: 'right' },
-        { header: 'Pelaku', width: 24, format: 'text', align: 'left' },
+        { header: 'Tipe Mutasi', width: 14, format: 'text', align: 'center' },
+        { header: 'Delta Qty', width: 11, format: 'number', align: 'right' },
+        { header: 'Pelaku', width: 23, format: 'text', align: 'left' },
         { header: 'Alasan', width: 38, format: 'text', align: 'left' },
       ],
       rows: input.movements.map((m) => ({
@@ -340,10 +395,10 @@ export function buildCanonicalReport(input: ReportInput): CanonicalReportDocumen
         { header: 'Tanggal', width: 17, format: 'text', align: 'left' },
         { header: 'Customer', width: 18, format: 'text', align: 'left' },
         { header: 'Kontak', width: 16, format: 'text', align: 'left' },
-        { header: 'Ekspedisi', width: 16, format: 'text', align: 'left' },
+        { header: 'Ekspedisi', width: 15, format: 'text', align: 'left' },
         { header: 'AWB Resmi', width: 16, format: 'text', align: 'left' },
-        { header: 'Overload', width: 11, format: 'text', align: 'center' },
-        { header: 'Status', width: 17, format: 'text', align: 'center' },
+        { header: 'Overload', width: 10, format: 'text', align: 'center' },
+        { header: 'Status', width: 16, format: 'text', align: 'center' },
         { header: 'Ongkir (IDR)', width: 15, format: 'idr', align: 'right' },
         { header: 'Total (IDR)', width: 17, format: 'idr', align: 'right' },
       ],
@@ -365,6 +420,53 @@ export function buildCanonicalReport(input: ReportInput): CanonicalReportDocumen
         })),
         {
           values: ['TOTAL PESANAN', `${input.orders.length} Order`, '-', '-', '-', '-', '-', '-', '-', sumShip, sumTotal],
+          isTotal: true,
+        },
+      ],
+    });
+  } else if (input.kind === 'customers') {
+    const custMap = new Map<
+      string,
+      { name: string; phone: string; city: string; orders: number; totalSpend: number; lastOrder: string }
+    >();
+    input.orders.forEach((o) => {
+      const key = o.customerName;
+      const prev = custMap.get(key);
+      if (prev) {
+        prev.orders += 1;
+        prev.totalSpend += o.totalAmount;
+      } else {
+        custMap.set(key, {
+          name: o.customerName,
+          phone: maskPhoneValue(o.customerPhone, input.maskPii),
+          city: o.cityProvince,
+          orders: 1,
+          totalSpend: o.totalAmount,
+          lastOrder: o.createdAt,
+        });
+      }
+    });
+    const custRows = Array.from(custMap.values());
+    const totOrders = custRows.reduce((a, c) => a + c.orders, 0);
+    const totSpend = custRows.reduce((a, c) => a + c.totalSpend, 0);
+
+    tables.push({
+      sheetName: 'Customer Summary',
+      sectionTitle: 'Rekap Pelanggan Aktif, Frekuensi & Total Belanja',
+      columns: [
+        { header: 'Nama Pelanggan', width: 24, format: 'text', align: 'left' },
+        { header: 'Kontak', width: 18, format: 'text', align: 'left' },
+        { header: 'Wilayah / Kota', width: 22, format: 'text', align: 'left' },
+        { header: 'Jumlah Pesanan', width: 15, format: 'number', align: 'right' },
+        { header: 'Total Belanja (IDR)', width: 20, format: 'idr', align: 'right' },
+        { header: 'Transaksi Terakhir', width: 20, format: 'text', align: 'left' },
+      ],
+      rows: [
+        ...custRows.map((c) => ({
+          values: [c.name, c.phone, c.city, c.orders, c.totalSpend, c.lastOrder],
+        })),
+        {
+          values: ['TOTAL PELANGGAN', `${custRows.length} Akun`, '-', totOrders, totSpend, 'Tervalidasi'],
           isTotal: true,
         },
       ],
@@ -405,16 +507,16 @@ export function buildCanonicalReport(input: ReportInput): CanonicalReportDocumen
 
     tables.push({
       sheetName: 'Consultant SLA',
-      sectionTitle: 'Kinerja, SLA & Rating Beauty Consultant',
+      sectionTitle: 'Kinerja, SLA & Rating 10 Beauty Consultant',
       columns: [
         { header: 'Nama Beauty Consultant', width: 24, format: 'text', align: 'left' },
         { header: 'Spesialisasi', width: 26, format: 'text', align: 'left' },
-        { header: 'Sertifikasi & Lembaga', width: 34, format: 'text', align: 'left' },
-        { header: 'Pengalaman (Thn)', width: 16, format: 'number', align: 'right' },
+        { header: 'Fokus Pelatihan Internal', width: 32, format: 'text', align: 'left' },
+        { header: 'Pengalaman (Thn)', width: 15, format: 'number', align: 'right' },
         { header: 'Total Sesi', width: 12, format: 'number', align: 'right' },
-        { header: 'Avg Respon (dtk)', width: 16, format: 'number', align: 'right' },
-        { header: 'Avg Resolusi (mnt)', width: 17, format: 'number', align: 'right' },
-        { header: 'Rating', width: 11, format: 'text', align: 'right' },
+        { header: 'Respon (dtk)', width: 14, format: 'number', align: 'right' },
+        { header: 'Resolusi (mnt)', width: 15, format: 'number', align: 'right' },
+        { header: 'Rating', width: 12, format: 'text', align: 'right' },
       ],
       rows: [
         ...input.consultants.map((c) => ({
@@ -450,6 +552,8 @@ export function buildCanonicalReport(input: ReportInput): CanonicalReportDocumen
     kind: input.kind,
     fileBaseName: `${meta.slug}_${cleanPeriod}`,
     brandName: 'RANUM BEAUTY COMMERCE PLATFORM',
+    companyName: 'PT Ranum Kosmetika Nusantara',
+    companyAddress: 'Jl. Kemang Raya No. 88, Jakarta Selatan · halo@ranum.id',
     reportTitle: meta.title,
     reportTypeLabel: meta.typeLabel,
     periodLabel: input.periodLabel,

@@ -12,13 +12,13 @@ export type ExportBundleInput = ReportInput;
 const HEADER_FILL: ExcelJS.Fill = {
   type: 'pattern',
   pattern: 'solid',
-  fgColor: { argb: 'FF743E49' },
+  fgColor: { argb: 'FFB86B78' }, // Dusty Rose Primary
 };
 
 const TOTAL_FILL: ExcelJS.Fill = {
   type: 'pattern',
   pattern: 'solid',
-  fgColor: { argb: 'FFE8DCCE' },
+  fgColor: { argb: 'FFF5DCE0' }, // Soft Blush Pink Total Bar
 };
 
 const WARN_FILL: ExcelJS.Fill = {
@@ -37,8 +37,8 @@ const IDR_FMT = '"Rp"#,##0;-"Rp"#,##0;"Rp"0';
 const PCT_FMT = '0.0%';
 
 /**
- * Generates an Excel (.xlsx) workbook directly from the CanonicalReportDocument
- * so that every sheet, column header, column order, row, Rupiah value, date,
+ * Generates an Excel (.xlsx) workbook directly from CanonicalReportDocument
+ * so every sheet, column header, column order, row, Rupiah value, date,
  * status, and total matches the structured PDF 100%.
  */
 export async function buildExcelWorkbookFromCanonical(docData: CanonicalReportDocument): Promise<ExcelJS.Workbook> {
@@ -51,15 +51,15 @@ export async function buildExcelWorkbookFromCanonical(docData: CanonicalReportDo
     const ws = wb.addWorksheet(tbl.sheetName.slice(0, 31));
     const colCount = tbl.columns.length;
 
-    // Consistent Brand Header Banner
+    // Consistent Brand Header Banner matching PDF metadata
     ws.getCell('A1').value = `${docData.brandName} — ${docData.reportTitle.toUpperCase()}`;
-    ws.getCell('A1').font = { name: 'Calibri', size: 13.5, bold: true, color: { argb: 'FF302A28' } };
+    ws.getCell('A1').font = { name: 'Calibri', size: 13.5, bold: true, color: { argb: 'FF3A2623' } };
 
     ws.getCell('A2').value = `Jenis: ${docData.reportTypeLabel}  |  Periode: ${docData.periodLabel}  |  Filter: ${docData.filterSummary}`;
-    ws.getCell('A2').font = { name: 'Calibri', size: 10, color: { argb: 'FF6E635E' } };
+    ws.getCell('A2').font = { name: 'Calibri', size: 10, color: { argb: 'FF7A655E' } };
 
     ws.getCell('A3').value = `Dibuat: ${docData.generatedAt}  |  Oleh: ${docData.exportedBy}  |  Bagian: ${tbl.sectionTitle}`;
-    ws.getCell('A3').font = { name: 'Calibri', size: 9.5, italic: true, color: { argb: 'FF6E635E' } };
+    ws.getCell('A3').font = { name: 'Calibri', size: 9.5, italic: true, color: { argb: 'FF7A655E' } };
 
     // Freeze Panes & AutoFilter on Row 5
     ws.views = [{ state: 'frozen', ySplit: 5 }];
@@ -77,16 +77,17 @@ export async function buildExcelWorkbookFromCanonical(docData: CanonicalReportDo
       cell.font = { name: 'Calibri', size: 10.5, bold: true, color: { argb: 'FFFFFFFF' } };
       cell.alignment = { vertical: 'middle', horizontal: col.align ?? 'left', wrapText: true };
       cell.border = {
-        top: { style: 'thin', color: { argb: 'FFD7C0A8' } },
-        bottom: { style: 'medium', color: { argb: 'FF302A28' } },
+        top: { style: 'thin', color: { argb: 'FFDFC8B2' } },
+        bottom: { style: 'medium', color: { argb: 'FF3A2623' } },
       };
       ws.getColumn(idx + 1).width = col.width;
     });
-    headerRow.height = 24;
+    headerRow.height = 26;
 
     // Data & Total Rows (Row 6+)
     tbl.rows.forEach((rowObj, rIdx) => {
       const excelRow = ws.getRow(6 + rIdx);
+      excelRow.height = 21;
       rowObj.values.forEach((val, cIdx) => {
         const col = tbl.columns[cIdx];
         const cell = excelRow.getCell(cIdx + 1);
@@ -98,13 +99,13 @@ export async function buildExcelWorkbookFromCanonical(docData: CanonicalReportDo
           else if (col.format === 'number') cell.numFmt = '#,##0';
         }
         cell.border = {
-          bottom: { style: 'thin', color: { argb: 'FFE8DCCE' } },
+          bottom: { style: 'thin', color: { argb: 'FFEADCD1' } },
         };
         if (rowObj.isTotal) {
           cell.fill = TOTAL_FILL;
-          cell.font = { name: 'Calibri', size: 10.5, bold: true, color: { argb: 'FF302A28' } };
+          cell.font = { name: 'Calibri', size: 10.5, bold: true, color: { argb: 'FF3A2623' } };
         } else {
-          cell.font = { name: 'Calibri', size: 10, color: { argb: 'FF302A28' } };
+          cell.font = { name: 'Calibri', size: 10, color: { argb: 'FF3A2623' } };
           if (rowObj.highlightTone === 'err' && cIdx === colCount - 1) cell.fill = ERR_FILL;
           if (rowObj.highlightTone === 'warn' && cIdx === colCount - 1) cell.fill = WARN_FILL;
         }

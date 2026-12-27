@@ -215,15 +215,15 @@ export const MakeupStorePage: React.FC = () => {
   // Modern Accessible Checkbox Filter Panel (shared between Desktop Sidebar & Mobile Drawer)
   const checkboxFilterContent = (
     <div className="space-y-5 text-xs">
-      <div className="flex items-center justify-between border-b border-[#EFE6DC] pb-3">
-        <span className="inline-flex items-center gap-1.5 font-bold text-[#302A28]">
-          <CheckSquare className="h-4 w-4 text-[#743E49]" /> Filter Kategori Make Up
+      <div className="flex items-center justify-between border-b border-[#F3E9E1] pb-3">
+        <span className="inline-flex items-center gap-1.5 font-bold text-[#3A2623]">
+          <CheckSquare className="h-4 w-4 text-[#B86B78]" /> Filter Kategori Make Up
         </span>
         {activeFilterCount > 0 && (
           <button
             type="button"
             onClick={resetAllFilters}
-            className="inline-flex items-center gap-1 font-semibold text-[#743E49] hover:underline"
+            className="inline-flex items-center gap-1 font-semibold text-[#B86B78] hover:underline"
           >
             <RotateCcw className="h-3 w-3" /> Reset ({activeFilterCount})
           </button>
@@ -232,7 +232,7 @@ export const MakeupStorePage: React.FC = () => {
 
       {/* PRIMARY CATEGORY CHECKBOXES: Face Makeup, Eye Makeup, Lip Makeup */}
       <fieldset className="space-y-1.5">
-        <legend className="mb-2 text-[11px] font-bold uppercase tracking-wider text-[#765747]">
+        <legend className="mb-2 text-[11px] font-bold uppercase tracking-wider text-[#9E727F]">
           Kategori Utama
         </legend>
         {GROUP_META.map((grp) => {
@@ -242,8 +242,8 @@ export const MakeupStorePage: React.FC = () => {
               key={grp.id}
               className={`flex min-h-[44px] cursor-pointer items-center justify-between gap-2.5 rounded-xl border px-3 py-2 transition-colors ${
                 checked
-                  ? 'border-[#743E49] bg-[#F4EAEC]/70 text-[#5C2E38]'
-                  : 'border-[#EFE6DC] bg-[#FAF8F5] text-[#302A28] hover:border-[#C78A93]'
+                  ? 'border-[#B86B78] bg-[#FCF3F5]/70 text-[#9B515F]'
+                  : 'border-[#F3E9E1] bg-[#FBF7F2] text-[#3A2623] hover:border-[#C78A93]'
               }`}
             >
               <span className="flex items-center gap-2.5">
@@ -257,7 +257,7 @@ export const MakeupStorePage: React.FC = () => {
               </span>
               <span
                 className={`tnum rounded-full px-2 py-0.5 text-[10.5px] font-bold ${
-                  checked ? 'bg-[#743E49] text-white' : 'bg-white text-[#765747]'
+                  checked ? 'bg-[#B86B78] text-white' : 'bg-white text-[#9E727F]'
                 }`}
               >
                 {groupCounts[grp.id]}
@@ -268,14 +268,14 @@ export const MakeupStorePage: React.FC = () => {
       </fieldset>
 
       {/* SUBCATEGORY CHECKBOXES (dynamically scoped to selected Face / Eye / Lip groups) */}
-      <div className="space-y-3 border-t border-[#EFE6DC] pt-4">
-        <div className="text-[11px] font-bold uppercase tracking-wider text-[#765747]">
+      <div className="space-y-3 border-t border-[#F3E9E1] pt-4">
+        <div className="text-[11px] font-bold uppercase tracking-wider text-[#9E727F]">
           Subkategori Produk ({selectedGroups.length > 0 ? selectedGroups.join(' + ') : '26 Kategori'})
         </div>
         <div className="max-h-60 space-y-3 overflow-y-auto pr-1">
           {visibleSubcategoryGroups.map((grp) => (
             <div key={grp}>
-              <div className="mb-1 text-[10.5px] font-bold text-[#743E49]">
+              <div className="mb-1 text-[10.5px] font-bold text-[#B86B78]">
                 {grp === 'Face' ? 'Face Makeup (12)' : grp === 'Eyes' ? 'Eye Makeup (8)' : 'Lip Makeup (6)'}
               </div>
               <div className="space-y-0.5">
@@ -284,7 +284,7 @@ export const MakeupStorePage: React.FC = () => {
                   return (
                     <label
                       key={subCat}
-                      className="flex min-h-[32px] cursor-pointer items-center gap-2.5 text-[#5C514B] hover:text-[#302A28]"
+                      className="flex min-h-[32px] cursor-pointer items-center gap-2.5 text-[#7A655E] hover:text-[#3A2623]"
                     >
                       <input
                         type="checkbox"
@@ -292,7 +292,7 @@ export const MakeupStorePage: React.FC = () => {
                         onChange={() => toggleSubCat(subCat)}
                         className="ranum-checkbox"
                       />
-                      <span className={checked ? 'font-semibold text-[#743E49]' : ''}>{subCat}</span>
+                      <span className={checked ? 'font-semibold text-[#B86B78]' : ''}>{subCat}</span>
                     </label>
                   );
                 })}
@@ -303,13 +303,13 @@ export const MakeupStorePage: React.FC = () => {
       </div>
 
       {/* SHADE COLOR FAMILY FILTER */}
-      <div className="space-y-2 border-t border-[#EFE6DC] pt-4">
-        <div className="text-[11px] font-bold uppercase tracking-wider text-[#765747]">Nuansa Shade</div>
+      <div className="space-y-2 border-t border-[#F3E9E1] pt-4">
+        <div className="text-[11px] font-bold uppercase tracking-wider text-[#9E727F]">Nuansa Shade</div>
         <div className="space-y-0.5">
           {SHADE_FAMILIES.map((fam) => {
             const checked = selectedShadeFamilies.includes(fam.id);
             return (
-              <label key={fam.id} className="flex min-h-[34px] cursor-pointer items-center gap-2.5 text-[#5C514B]">
+              <label key={fam.id} className="flex min-h-[34px] cursor-pointer items-center gap-2.5 text-[#7A655E]">
                 <input
                   type="checkbox"
                   checked={checked}
@@ -317,7 +317,7 @@ export const MakeupStorePage: React.FC = () => {
                   className="ranum-checkbox"
                 />
                 <span className="h-3.5 w-3.5 shrink-0 rounded-full border border-black/20" style={{ backgroundColor: fam.dot }} />
-                <span className={checked ? 'font-semibold text-[#743E49]' : ''}>{fam.label}</span>
+                <span className={checked ? 'font-semibold text-[#B86B78]' : ''}>{fam.label}</span>
               </label>
             );
           })}
@@ -325,8 +325,8 @@ export const MakeupStorePage: React.FC = () => {
       </div>
 
       {/* UNDERTONE CHECKBOXES */}
-      <div className="space-y-2 border-t border-[#EFE6DC] pt-4">
-        <div className="text-[11px] font-bold uppercase tracking-wider text-[#765747]">Undertone</div>
+      <div className="space-y-2 border-t border-[#F3E9E1] pt-4">
+        <div className="text-[11px] font-bold uppercase tracking-wider text-[#9E727F]">Undertone</div>
         <div className="flex flex-wrap gap-2">
           {(['Cool', 'Warm', 'Neutral'] as Undertone[]).map((u) => {
             const checked = selectedUndertones.includes(u);
@@ -334,7 +334,7 @@ export const MakeupStorePage: React.FC = () => {
               <label
                 key={u}
                 className={`inline-flex min-h-[36px] cursor-pointer items-center gap-2 rounded-lg border px-2.5 py-1 ${
-                  checked ? 'border-[#743E49] bg-[#F4EAEC] font-semibold text-[#743E49]' : 'border-[#E5D9CC] bg-white text-[#5C514B]'
+                  checked ? 'border-[#B86B78] bg-[#FCF3F5] font-semibold text-[#B86B78]' : 'border-[#EADCD1] bg-white text-[#7A655E]'
                 }`}
               >
                 <input
@@ -351,10 +351,10 @@ export const MakeupStorePage: React.FC = () => {
       </div>
 
       {/* PRICE SLIDER */}
-      <div className="border-t border-[#EFE6DC] pt-4">
-        <div className="mb-1.5 flex items-center justify-between font-bold text-[#302A28]">
+      <div className="border-t border-[#F3E9E1] pt-4">
+        <div className="mb-1.5 flex items-center justify-between font-bold text-[#3A2623]">
           <span>Harga Maksimal</span>
-          <span className="tnum text-[#743E49]">{formatIDR(maxPrice)}</span>
+          <span className="tnum text-[#B86B78]">{formatIDR(maxPrice)}</span>
         </div>
         <input
           type="range"
@@ -363,14 +363,14 @@ export const MakeupStorePage: React.FC = () => {
           step={10000}
           value={maxPrice}
           onChange={(e) => setMaxPrice(Number(e.target.value))}
-          className="w-full accent-[#743E49]"
+          className="w-full accent-[#B86B78]"
         />
       </div>
 
       {/* RATING & STOCK */}
-      <div className="space-y-3 border-t border-[#EFE6DC] pt-4">
+      <div className="space-y-3 border-t border-[#F3E9E1] pt-4">
         <div>
-          <div className="mb-1.5 font-bold text-[#302A28]">Rating Minimal</div>
+          <div className="mb-1.5 font-bold text-[#3A2623]">Rating Minimal</div>
           <div className="flex gap-2">
             {[0, 4.7, 4.8].map((r) => (
               <button
@@ -378,7 +378,7 @@ export const MakeupStorePage: React.FC = () => {
                 type="button"
                 onClick={() => setMinRating(r)}
                 className={`rounded-lg border px-2.5 py-1.5 font-semibold ${
-                  minRating === r ? 'border-[#743E49] bg-[#F4EAEC] text-[#743E49]' : 'border-[#E5D9CC] bg-white text-[#5C514B]'
+                  minRating === r ? 'border-[#B86B78] bg-[#FCF3F5] text-[#B86B78]' : 'border-[#EADCD1] bg-white text-[#7A655E]'
                 }`}
               >
                 {r === 0 ? 'Semua' : `★ ${r}+`}
@@ -387,8 +387,8 @@ export const MakeupStorePage: React.FC = () => {
           </div>
         </div>
 
-        <label className="flex min-h-[44px] cursor-pointer items-center justify-between rounded-xl border border-[#EFE6DC] bg-[#FAF7F3] px-3 py-2">
-          <span className="font-semibold text-[#302A28]">Hanya Stok Tersedia</span>
+        <label className="flex min-h-[44px] cursor-pointer items-center justify-between rounded-xl border border-[#F3E9E1] bg-[#FBF7F2] px-3 py-2">
+          <span className="font-semibold text-[#3A2623]">Hanya Stok Tersedia</span>
           <input
             type="checkbox"
             checked={onlyAvailable}
@@ -405,33 +405,33 @@ export const MakeupStorePage: React.FC = () => {
       {/* Split-Screen Editorial Header Banner */}
       <section className="ranum-ambient-gradient grid items-center gap-6 overflow-hidden rounded-[28px] border border-[#E5D3D6] bg-gradient-to-br from-[#FBF6F7] via-[#F2E2E4]/70 to-[#EDE0D1] p-6 sm:p-9 lg:grid-cols-12">
         <div className="space-y-4 lg:col-span-8">
-          <div className="text-[11px] font-bold uppercase tracking-[0.16em] text-[#743E49]">
+          <div className="text-[11px] font-bold uppercase tracking-[0.16em] text-[#B86B78]">
             Toko Khusus Make Up &middot; 26 Kategori Lengkap (12 Face &middot; 8 Eye &middot; 6 Lip)
           </div>
-          <h1 className="font-editorial text-4xl font-semibold leading-tight text-[#302A28] sm:text-5xl">
+          <h1 className="font-editorial text-4xl font-semibold leading-tight text-[#3A2623] sm:text-5xl">
             Eksplorasi Warna &amp; Shade Khusus Kulit Indonesia
           </h1>
-          <p className="max-w-2xl text-xs leading-relaxed text-[#5C514B] sm:text-sm">
+          <p className="max-w-2xl text-xs leading-relaxed text-[#7A655E] sm:text-sm">
             Pilih kategori Face Makeup, Eye Makeup, atau Lip Makeup dengan filter checkbox interaktif, bandingkan shade swatches langsung di kartu produk, dan temukan kecocokan undertone via Virtual Shade Finder.
           </p>
           <div className="flex flex-wrap gap-2.5 pt-1">
             <a
               href="#shade-finder"
-              className="inline-flex items-center gap-1.5 rounded-full bg-[#743E49] px-5 py-2.5 text-xs font-semibold text-white hover:bg-[#5C2E38]"
+              className="inline-flex items-center gap-1.5 rounded-full bg-[#B86B78] px-5 py-2.5 text-xs font-semibold text-white hover:bg-[#9B515F]"
             >
               <Palette className="h-3.5 w-3.5" /> Virtual Shade Finder
             </a>
             <button
               type="button"
               onClick={() => navigate('/skincare')}
-              className="rounded-full border border-[#D7C0A8] bg-white px-5 py-2.5 text-xs font-semibold text-[#302A28] hover:border-[#743E49]"
+              className="rounded-full border border-[#DFC8B2] bg-white px-5 py-2.5 text-xs font-semibold text-[#3A2623] hover:border-[#B86B78]"
             >
               &larr; Pindah ke Toko Skincare
             </button>
           </div>
         </div>
         <div className="hidden justify-end lg:col-span-4 lg:flex">
-          <div className="overflow-hidden rounded-t-[130px] rounded-b-2xl border-2 border-white bg-[#FAF6F0] shadow-sm">
+          <div className="overflow-hidden rounded-t-[130px] rounded-b-2xl border-2 border-white bg-[#FBF7F2] shadow-sm">
             <img src="/images/banner-makeup.webp" alt="Koleksi Make Up RANUM" className="h-56 w-72 object-cover" />
           </div>
         </div>
@@ -442,7 +442,7 @@ export const MakeupStorePage: React.FC = () => {
         {/* Desktop Checkbox Filter Sidebar */}
         <aside
           aria-label="Filter katalog make up"
-          className="hidden rounded-[24px] border border-[#E5D9CC] bg-white p-5 lg:sticky lg:top-24 lg:col-span-3 lg:block lg:self-start"
+          className="hidden rounded-[24px] border border-[#EADCD1] bg-white p-5 lg:sticky lg:top-24 lg:col-span-3 lg:block lg:self-start"
         >
           {checkboxFilterContent}
         </aside>
@@ -450,20 +450,20 @@ export const MakeupStorePage: React.FC = () => {
         {/* Right Catalog Grid & Live Filter Header */}
         <div className="space-y-5 lg:col-span-9">
           {/* Quick Top Bar with inline Category Checkbox toggles + Live Count + Sort */}
-          <div className="rounded-[22px] border border-[#E5D9CC] bg-white p-4">
+          <div className="rounded-[22px] border border-[#EADCD1] bg-white p-4">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div className="flex flex-wrap items-center gap-2">
                 <button
                   type="button"
                   onClick={() => setMobileFilterOpen(true)}
-                  className="inline-flex items-center gap-1.5 rounded-xl border border-[#743E49] bg-[#F4EAEC] px-3.5 py-2 text-xs font-semibold text-[#743E49] lg:hidden"
+                  className="inline-flex items-center gap-1.5 rounded-xl border border-[#B86B78] bg-[#FCF3F5] px-3.5 py-2 text-xs font-semibold text-[#B86B78] lg:hidden"
                 >
                   <SlidersHorizontal className="h-3.5 w-3.5" /> Filter ({activeFilterCount})
                 </button>
-                <span className="inline-flex items-center gap-1.5 text-xs font-medium text-[#5C514B]">
-                  <Filter className="hidden h-3.5 w-3.5 text-[#743E49] sm:inline" />
+                <span className="inline-flex items-center gap-1.5 text-xs font-medium text-[#7A655E]">
+                  <Filter className="hidden h-3.5 w-3.5 text-[#B86B78] sm:inline" />
                   <span>
-                    Menampilkan <strong className="tnum text-[#302A28]">{filteredCatalog.length}</strong> dari{' '}
+                    Menampilkan <strong className="tnum text-[#3A2623]">{filteredCatalog.length}</strong> dari{' '}
                     <span className="tnum">{makeupProducts.length}</span> produk make up
                   </span>
                 </span>
@@ -474,19 +474,19 @@ export const MakeupStorePage: React.FC = () => {
                   <button
                     type="button"
                     onClick={resetAllFilters}
-                    className="inline-flex items-center gap-1 rounded-full border border-[#D7C0A8] bg-[#FAF8F5] px-3 py-1.5 text-[11px] font-semibold text-[#743E49] hover:bg-[#F4EAEC]"
+                    className="inline-flex items-center gap-1 rounded-full border border-[#DFC8B2] bg-[#FBF7F2] px-3 py-1.5 text-[11px] font-semibold text-[#B86B78] hover:bg-[#FCF3F5]"
                   >
                     <RotateCcw className="h-3 w-3" /> Reset Filter
                   </button>
                 )}
-                <label htmlFor="makeup-sort" className="text-[#6E635E]">
+                <label htmlFor="makeup-sort" className="text-[#7A655E]">
                   Urutkan:
                 </label>
                 <select
                   id="makeup-sort"
                   value={sortBy}
                   onChange={(e) => setSortBy(e.target.value as typeof sortBy)}
-                  className="rounded-xl border border-[#E5D9CC] bg-[#FAF8F5] px-3 py-1.5 font-semibold text-[#302A28] outline-none"
+                  className="rounded-xl border border-[#EADCD1] bg-[#FBF7F2] px-3 py-1.5 font-semibold text-[#3A2623] outline-none"
                 >
                   <option value="popular">Terlaris</option>
                   <option value="newest">Terbaru</option>
@@ -498,8 +498,8 @@ export const MakeupStorePage: React.FC = () => {
             </div>
 
             {/* Inline Quick Checkboxes (Synced 1:1 with Sidebar for instant visibility on desktop & mobile) */}
-            <div className="mt-3 flex flex-wrap items-center gap-2 border-t border-[#EFE6DC] pt-3">
-              <span className="text-[11px] font-bold uppercase tracking-wider text-[#765747]">Centang Kategori:</span>
+            <div className="mt-3 flex flex-wrap items-center gap-2 border-t border-[#F3E9E1] pt-3">
+              <span className="text-[11px] font-bold uppercase tracking-wider text-[#9E727F]">Centang Kategori:</span>
               {GROUP_META.map((grp) => {
                 const checked = selectedGroups.includes(grp.id);
                 return (
@@ -507,8 +507,8 @@ export const MakeupStorePage: React.FC = () => {
                     key={grp.id}
                     className={`inline-flex min-h-[38px] cursor-pointer items-center gap-2 rounded-full border px-3.5 py-1 text-xs font-semibold transition-colors ${
                       checked
-                        ? 'border-[#743E49] bg-[#F4EAEC] text-[#743E49]'
-                        : 'border-[#E5D9CC] bg-[#FAF8F5] text-[#302A28] hover:border-[#B99A83]'
+                        ? 'border-[#B86B78] bg-[#FCF3F5] text-[#B86B78]'
+                        : 'border-[#EADCD1] bg-[#FBF7F2] text-[#3A2623] hover:border-[#B99A83]'
                     }`}
                   >
                     <input
@@ -527,17 +527,17 @@ export const MakeupStorePage: React.FC = () => {
 
           {/* Product Grid */}
           {filteredCatalog.length === 0 ? (
-            <div className="rounded-2xl border border-[#E5D9CC] bg-white p-10 text-center">
-              <p className="font-editorial text-2xl font-semibold text-[#302A28]">
+            <div className="rounded-2xl border border-[#EADCD1] bg-white p-10 text-center">
+              <p className="font-editorial text-2xl font-semibold text-[#3A2623]">
                 Tidak ada produk Make Up yang cocok dengan filter ini.
               </p>
-              <p className="mt-1 text-xs text-[#6E635E]">
+              <p className="mt-1 text-xs text-[#7A655E]">
                 Klik Reset Filter untuk menampilkan kembali seluruh 26 kategori Make Up RANUM.
               </p>
               <button
                 type="button"
                 onClick={resetAllFilters}
-                className="mt-4 rounded-full bg-[#743E49] px-5 py-2.5 text-xs font-semibold text-white"
+                className="mt-4 rounded-full bg-[#B86B78] px-5 py-2.5 text-xs font-semibold text-white"
               >
                 Reset Semua Filter
               </button>
@@ -558,19 +558,19 @@ export const MakeupStorePage: React.FC = () => {
 
       {/* VIRTUAL SHADE FINDER */}
       <Reveal variant="fade">
-        <section id="shade-finder" className="grid gap-6 rounded-[28px] border border-[#DFD1C2] bg-white p-6 sm:p-8 lg:grid-cols-12">
+        <section id="shade-finder" className="grid gap-6 rounded-[28px] border border-[#EADCD1] bg-white p-6 sm:p-8 lg:grid-cols-12">
           <div className="space-y-5 lg:col-span-6">
             <div>
-              <div className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-widest text-[#743E49]">
+              <div className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-widest text-[#B86B78]">
                 <Palette className="h-3.5 w-3.5" /> Virtual Shade Finder
               </div>
-              <h2 className="font-editorial text-3xl font-semibold text-[#302A28]">
+              <h2 className="font-editorial text-3xl font-semibold text-[#3A2623]">
                 Temukan Shade Terbaik untuk Undertone-mu
               </h2>
             </div>
 
             <div>
-              <div className="mb-2 text-xs font-bold text-[#302A28]">1. Pilih Rona Kulit (Skin Tone)</div>
+              <div className="mb-2 text-xs font-bold text-[#3A2623]">1. Pilih Rona Kulit (Skin Tone)</div>
               <div className="flex flex-wrap gap-3">
                 {SKIN_TONES.map((st) => {
                   const active = finderTone === st.id;
@@ -580,14 +580,14 @@ export const MakeupStorePage: React.FC = () => {
                       type="button"
                       onClick={() => setFinderTone(st.id)}
                       className={`flex flex-col items-center gap-1.5 rounded-xl border px-3 py-2 transition-colors ${
-                        active ? 'border-[#743E49] bg-[#F4EAEC]' : 'border-[#EFE6DC] bg-[#FAF8F5]'
+                        active ? 'border-[#B86B78] bg-[#FCF3F5]' : 'border-[#F3E9E1] bg-[#FBF7F2]'
                       }`}
                     >
                       <span
                         className="h-8 w-8 rounded-full border border-black/15"
                         style={{ backgroundColor: st.hex }}
                       />
-                      <span className="text-[11px] font-semibold text-[#302A28]">{st.id}</span>
+                      <span className="text-[11px] font-semibold text-[#3A2623]">{st.id}</span>
                     </button>
                   );
                 })}
@@ -596,7 +596,7 @@ export const MakeupStorePage: React.FC = () => {
 
             <div className="grid gap-4 sm:grid-cols-2">
               <div>
-                <div className="mb-2 text-xs font-bold text-[#302A28]">2. Undertone</div>
+                <div className="mb-2 text-xs font-bold text-[#3A2623]">2. Undertone</div>
                 <div className="flex gap-2">
                   {(['Cool', 'Warm', 'Neutral'] as Undertone[]).map((u) => (
                     <button
@@ -605,8 +605,8 @@ export const MakeupStorePage: React.FC = () => {
                       onClick={() => setFinderUndertone(u)}
                       className={`flex-1 rounded-lg border py-2 text-xs font-semibold ${
                         finderUndertone === u
-                          ? 'border-[#743E49] bg-[#743E49] text-white'
-                          : 'border-[#E5D9CC] bg-white text-[#302A28]'
+                          ? 'border-[#B86B78] bg-[#B86B78] text-white'
+                          : 'border-[#EADCD1] bg-white text-[#3A2623]'
                       }`}
                     >
                       {u}
@@ -615,7 +615,7 @@ export const MakeupStorePage: React.FC = () => {
                 </div>
               </div>
               <div>
-                <div className="mb-2 text-xs font-bold text-[#302A28]">3. Preferensi Hasil Akhir</div>
+                <div className="mb-2 text-xs font-bold text-[#3A2623]">3. Preferensi Hasil Akhir</div>
                 <div className="flex gap-2">
                   {(['Matte', 'Natural', 'Dewy'] as MakeupFinish[]).map((f) => (
                     <button
@@ -624,8 +624,8 @@ export const MakeupStorePage: React.FC = () => {
                       onClick={() => setFinderFinish(f)}
                       className={`flex-1 rounded-lg border py-2 text-xs font-semibold ${
                         finderFinish === f
-                          ? 'border-[#302A28] bg-[#302A28] text-white'
-                          : 'border-[#E5D9CC] bg-white text-[#302A28]'
+                          ? 'border-[#3A2623] bg-[#3A2623] text-white'
+                          : 'border-[#EADCD1] bg-white text-[#3A2623]'
                       }`}
                     >
                       {f}
@@ -636,7 +636,7 @@ export const MakeupStorePage: React.FC = () => {
             </div>
 
             <div>
-              <label htmlFor="prev-shade" className="mb-1 block text-xs font-semibold text-[#5C514B]">
+              <label htmlFor="prev-shade" className="mb-1 block text-xs font-semibold text-[#7A655E]">
                 Shade produk yang pernah digunakan (Opsional)
               </label>
               <input
@@ -645,15 +645,15 @@ export const MakeupStorePage: React.FC = () => {
                 value={previousShadeNote}
                 onChange={(e) => setPreviousShadeNote(e.target.value)}
                 placeholder="Contoh: Natural Beige / Warm Sand / 220"
-                className="w-full rounded-xl border border-[#E5D9CC] bg-[#FAF8F5] px-3.5 py-2 text-xs outline-none focus:border-[#743E49]"
+                className="w-full rounded-xl border border-[#EADCD1] bg-[#FBF7F2] px-3.5 py-2 text-xs outline-none focus:border-[#B86B78]"
               />
             </div>
           </div>
 
-          <div className="flex flex-col justify-between rounded-2xl border border-[#E5D9CC] bg-[#F8F4EE] p-5 lg:col-span-6">
+          <div className="flex flex-col justify-between rounded-2xl border border-[#EADCD1] bg-[#FBF7F2] p-5 lg:col-span-6">
             <div className="space-y-4">
               <div className="flex items-center justify-between">
-                <span className="font-editorial text-2xl font-semibold text-[#302A28]">
+                <span className="font-editorial text-2xl font-semibold text-[#3A2623]">
                   Rekomendasi Shade Untukmu
                 </span>
                 <span className="rounded-full bg-[#EBF5EF] px-3 py-1 text-[11px] font-semibold text-[#1F6B43]">
@@ -662,41 +662,41 @@ export const MakeupStorePage: React.FC = () => {
               </div>
 
               {shadeMatches.cushion && shadeMatches.matchedCushion && (
-                <div className="flex flex-col gap-4 rounded-xl border border-[#E5D9CC] bg-white p-4 sm:flex-row sm:items-center">
+                <div className="flex flex-col gap-4 rounded-xl border border-[#EADCD1] bg-white p-4 sm:flex-row sm:items-center">
                   <img
                     src={shadeMatches.cushion.images[0]}
                     alt={shadeMatches.cushion.name}
-                    className="h-24 w-24 shrink-0 rounded-xl bg-[#FAF6F0] object-contain p-1.5"
+                    className="h-24 w-24 shrink-0 rounded-xl bg-[#FBF7F2] object-contain p-1.5"
                   />
                   <div className="flex-1 space-y-1">
-                    <div className="text-[11px] font-bold uppercase text-[#765747]">Complexion Utama</div>
-                    <div className="text-sm font-bold text-[#302A28]">{shadeMatches.cushion.name}</div>
+                    <div className="text-[11px] font-bold uppercase text-[#9E727F]">Complexion Utama</div>
+                    <div className="text-sm font-bold text-[#3A2623]">{shadeMatches.cushion.name}</div>
                     <div className="flex items-center gap-2 text-xs">
                       <span
                         className="h-4 w-4 rounded-full border border-black/15"
                         style={{ backgroundColor: shadeMatches.matchedCushion.swatchHex }}
                       />
                       <strong>{shadeMatches.matchedCushion.label}</strong>
-                      <span className="font-mono text-[11px] text-[#6E635E]">
+                      <span className="font-mono text-[11px] text-[#7A655E]">
                         ({shadeMatches.matchedCushion.sku})
                       </span>
                     </div>
                     <div className="flex items-center justify-between pt-1.5">
-                      <span className="tnum text-sm font-bold text-[#743E49]">
+                      <span className="tnum text-sm font-bold text-[#B86B78]">
                         {formatIDR(shadeMatches.matchedCushion.price)}
                       </span>
                       <div className="flex gap-2">
                         <button
                           type="button"
                           onClick={() => navigate(`/product/${shadeMatches.cushion!.slug}`)}
-                          className="rounded-lg border border-[#E5D9CC] px-3 py-1.5 text-xs font-semibold"
+                          className="rounded-lg border border-[#EADCD1] px-3 py-1.5 text-xs font-semibold"
                         >
                           Detail
                         </button>
                         <button
                           type="button"
                           onClick={() => addToCart(shadeMatches.cushion!.id, shadeMatches.matchedCushion!.id, 1)}
-                          className="rounded-lg bg-[#743E49] px-3 py-1.5 text-xs font-semibold text-white"
+                          className="rounded-lg bg-[#B86B78] px-3 py-1.5 text-xs font-semibold text-white"
                         >
                           + Tas
                         </button>
@@ -707,17 +707,17 @@ export const MakeupStorePage: React.FC = () => {
               )}
 
               {shadeMatches.lip && shadeMatches.matchedLip && (
-                <div className="flex items-center gap-4 rounded-xl border border-[#E5D9CC] bg-white p-3.5">
+                <div className="flex items-center gap-4 rounded-xl border border-[#EADCD1] bg-white p-3.5">
                   <img
                     src={shadeMatches.lip.images[0]}
                     alt={shadeMatches.lip.name}
-                    className="h-16 w-16 shrink-0 rounded-lg bg-[#FAF6F0] object-contain p-1"
+                    className="h-16 w-16 shrink-0 rounded-lg bg-[#FBF7F2] object-contain p-1"
                   />
                   <div className="flex-1">
-                    <div className="text-xs font-bold text-[#302A28]">
+                    <div className="text-xs font-bold text-[#3A2623]">
                       Pasangan Bibir: {shadeMatches.lip.name} — {shadeMatches.matchedLip.label}
                     </div>
-                    <div className="mt-0.5 flex items-center gap-2 text-[11px] text-[#6E635E]">
+                    <div className="mt-0.5 flex items-center gap-2 text-[11px] text-[#7A655E]">
                       <span
                         className="h-3.5 w-3.5 rounded-full"
                         style={{ backgroundColor: shadeMatches.matchedLip.swatchHex }}
@@ -728,7 +728,7 @@ export const MakeupStorePage: React.FC = () => {
                   <button
                     type="button"
                     onClick={() => addToCart(shadeMatches.lip!.id, shadeMatches.matchedLip!.id, 1)}
-                    className="rounded-lg border border-[#743E49] px-3 py-1.5 text-xs font-semibold text-[#743E49] hover:bg-[#F4EAEC]"
+                    className="rounded-lg border border-[#B86B78] px-3 py-1.5 text-xs font-semibold text-[#B86B78] hover:bg-[#FCF3F5]"
                   >
                     + Tas
                   </button>
@@ -736,7 +736,7 @@ export const MakeupStorePage: React.FC = () => {
               )}
             </div>
 
-            <p className="mt-4 rounded-lg border border-[#E5D9CC] bg-white/80 px-3 py-2 text-[11px] text-[#6E635E]">
+            <p className="mt-4 rounded-lg border border-[#EADCD1] bg-white/80 px-3 py-2 text-[11px] text-[#7A655E]">
               <strong>Catatan Akurasi Warna:</strong> Tampilan warna dapat berbeda karena pencahayaan ruangan, kalibrasi layar perangkat, dan kondisi kulit masing-masing.
             </p>
           </div>
@@ -747,10 +747,10 @@ export const MakeupStorePage: React.FC = () => {
       <section className="space-y-4">
         <div className="flex flex-wrap items-end justify-between gap-2">
           <div>
-            <div className="text-[11px] font-bold uppercase tracking-[0.14em] text-[#765747]">Swatch Nyata Kulit Indonesia</div>
-            <h2 className="font-editorial text-3xl font-semibold text-[#302A28]">Makeup Swatch Gallery</h2>
+            <div className="text-[11px] font-bold uppercase tracking-[0.14em] text-[#9E727F]">Swatch Nyata Kulit Indonesia</div>
+            <h2 className="font-editorial text-3xl font-semibold text-[#3A2623]">Makeup Swatch Gallery</h2>
           </div>
-          <span className="text-xs text-[#6E635E]">Klik gambar swatch untuk memperbesar detail warna</span>
+          <span className="text-xs text-[#7A655E]">Klik gambar swatch untuk memperbesar detail warna</span>
         </div>
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {SWATCH_GALLERY_ITEMS.map((sw, idx) => (
@@ -758,24 +758,24 @@ export const MakeupStorePage: React.FC = () => {
               <button
                 type="button"
                 onClick={() => setZoomSwatch(sw)}
-                className="ranum-hover-card group w-full overflow-hidden rounded-2xl border border-[#E5D9CC] bg-white p-3 text-left"
+                className="ranum-hover-card group w-full overflow-hidden rounded-2xl border border-[#EADCD1] bg-white p-3 text-left"
               >
-                <div className="relative overflow-hidden rounded-xl bg-[#FAF6F0]">
+                <div className="relative overflow-hidden rounded-xl bg-[#FBF7F2]">
                   <img
                     src={sw.image}
                     alt={`Swatch ${sw.toneLabel}`}
                     loading="lazy"
                     className="h-44 w-full object-cover transition-transform duration-500 group-hover:scale-105"
                   />
-                  <span className="absolute bottom-2.5 right-2.5 inline-flex h-8 w-8 items-center justify-center rounded-full bg-white/90 text-[#302A28] shadow-sm">
+                  <span className="absolute bottom-2.5 right-2.5 inline-flex h-8 w-8 items-center justify-center rounded-full bg-white/90 text-[#3A2623] shadow-sm">
                     <ZoomIn className="h-4 w-4" />
                   </span>
                 </div>
                 <div className="mt-3 flex items-center justify-between">
-                  <strong className="text-sm text-[#302A28]">{sw.toneLabel}</strong>
-                  <span className="text-[11px] font-medium text-[#743E49]">{sw.undertone}</span>
+                  <strong className="text-sm text-[#3A2623]">{sw.toneLabel}</strong>
+                  <span className="text-[11px] font-medium text-[#B86B78]">{sw.undertone}</span>
                 </div>
-                <div className="mt-0.5 text-xs text-[#6E635E]">{sw.shades}</div>
+                <div className="mt-0.5 text-xs text-[#7A655E]">{sw.shades}</div>
               </button>
             </Reveal>
           ))}
@@ -784,13 +784,13 @@ export const MakeupStorePage: React.FC = () => {
 
       {/* MAKEUP LOOK INSPIRATION */}
       <Reveal variant="fade">
-        <section className="space-y-5 rounded-[28px] border border-[#DFD1C2] bg-gradient-to-br from-[#F4ECE3] to-[#F2E2E4]/55 p-6 sm:p-8">
+        <section className="space-y-5 rounded-[28px] border border-[#EADCD1] bg-gradient-to-br from-[#F4ECE3] to-[#F2E2E4]/55 p-6 sm:p-8">
           <div className="flex flex-wrap items-end justify-between gap-3">
             <div>
-              <div className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.14em] text-[#743E49]">
+              <div className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.14em] text-[#B86B78]">
                 <Sparkles className="h-3.5 w-3.5" /> Editorial Lookbook
               </div>
-              <h2 className="font-editorial text-3xl font-semibold text-[#302A28]">Makeup Look Inspiration</h2>
+              <h2 className="font-editorial text-3xl font-semibold text-[#3A2623]">Makeup Look Inspiration</h2>
             </div>
             <div className="flex flex-wrap gap-1.5">
               {['Semua', 'Natural Makeup', 'Korean Makeup', 'Soft Glam', 'Daily Makeup', 'Office Makeup', 'Bold Makeup', 'Party Makeup'].map(
@@ -800,7 +800,7 @@ export const MakeupStorePage: React.FC = () => {
                     type="button"
                     onClick={() => setLookFilter(cat)}
                     className={`rounded-full px-3 py-1 text-[11.5px] font-semibold transition-colors ${
-                      lookFilter === cat ? 'bg-[#302A28] text-white' : 'bg-white text-[#5C514B] hover:text-[#743E49]'
+                      lookFilter === cat ? 'bg-[#3A2623] text-white' : 'bg-white text-[#7A655E] hover:text-[#B86B78]'
                     }`}
                   >
                     {cat}
@@ -816,16 +816,16 @@ export const MakeupStorePage: React.FC = () => {
                 .map((pid) => products.find((p) => p.id === pid))
                 .filter((p): p is NonNullable<typeof p> => Boolean(p));
               return (
-                <article key={look.id} className="ranum-hover-card flex flex-col justify-between overflow-hidden rounded-[22px] border border-[#E5D9CC] bg-white">
+                <article key={look.id} className="ranum-hover-card flex flex-col justify-between overflow-hidden rounded-[22px] border border-[#EADCD1] bg-white">
                   <div>
                     <img src={look.image} alt={look.title} loading="lazy" className="h-52 w-full object-cover object-top" />
                     <div className="p-4">
-                      <span className="rounded-full bg-[#F4EAEC] px-2.5 py-0.5 text-[10.5px] font-bold text-[#743E49]">
+                      <span className="rounded-full bg-[#FCF3F5] px-2.5 py-0.5 text-[10.5px] font-bold text-[#B86B78]">
                         {look.category}
                       </span>
-                      <h3 className="mt-2 font-editorial text-2xl font-semibold text-[#302A28]">{look.title}</h3>
-                      <p className="mt-1 text-xs leading-relaxed text-[#6E635E]">{look.description}</p>
-                      <ul className="mt-3 space-y-1 border-t border-[#F1EAE1] pt-2.5 text-[11.5px] text-[#5C514B]">
+                      <h3 className="mt-2 font-editorial text-2xl font-semibold text-[#3A2623]">{look.title}</h3>
+                      <p className="mt-1 text-xs leading-relaxed text-[#7A655E]">{look.description}</p>
+                      <ul className="mt-3 space-y-1 border-t border-[#F3E9E1] pt-2.5 text-[11.5px] text-[#7A655E]">
                         {lookProducts.map((lp) => (
                           <li key={lp.id} className="flex justify-between gap-2">
                             <span className="truncate">&bull; {lp.name}</span>
@@ -839,7 +839,7 @@ export const MakeupStorePage: React.FC = () => {
                     <button
                       type="button"
                       onClick={() => shopFullLook(look.productIds, look.title)}
-                      className="inline-flex w-full items-center justify-center gap-1.5 rounded-xl bg-[#743E49] py-2.5 text-xs font-semibold text-white hover:bg-[#5C2E38]"
+                      className="inline-flex w-full items-center justify-center gap-1.5 rounded-xl bg-[#B86B78] py-2.5 text-xs font-semibold text-white hover:bg-[#9B515F]"
                     >
                       <ShoppingBag className="h-3.5 w-3.5" /> Belanja Look Ini ({lookProducts.length} Produk)
                     </button>
@@ -862,7 +862,7 @@ export const MakeupStorePage: React.FC = () => {
         <button
           type="button"
           onClick={() => setMobileFilterOpen(false)}
-          className="mt-5 w-full rounded-xl bg-[#743E49] py-2.5 text-xs font-semibold text-white"
+          className="mt-5 w-full rounded-xl bg-[#B86B78] py-2.5 text-xs font-semibold text-white"
         >
           Tampilkan {filteredCatalog.length} Produk Make Up
         </button>
@@ -880,9 +880,9 @@ export const MakeupStorePage: React.FC = () => {
             <img
               src={zoomSwatch.image}
               alt={zoomSwatch.toneLabel}
-              className="w-full rounded-xl border border-[#E5D9CC] object-cover"
+              className="w-full rounded-xl border border-[#EADCD1] object-cover"
             />
-            <p className="text-xs text-[#6E635E]">
+            <p className="text-xs text-[#7A655E]">
               Foto swatch resmi RANUM. Tampilan warna aktual dapat sedikit berbeda bergantung pada pencahayaan dan kalibrasi layar.
             </p>
           </div>

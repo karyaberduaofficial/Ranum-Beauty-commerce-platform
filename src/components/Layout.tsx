@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   Bell,
   Download,
@@ -20,6 +20,8 @@ import type { UserRole } from '../types';
 import { formatIDR } from '../utils/format';
 import { ModalDialog } from './ModalDialog';
 import { BrandLogo } from './BrandLogo';
+import { ScrollProgressBar } from './MotionPrimitives';
+import { ConsultantAvatar } from './ConsultantAvatar';
 
 interface StorefrontLayoutProps {
   children: React.ReactNode;
@@ -35,6 +37,7 @@ export const StorefrontLayout: React.FC<StorefrontLayoutProps> = ({ children }) 
     cart,
     wishlist,
     products,
+    consultants,
     recentSearches,
     addRecentSearch,
     isOnline,
@@ -50,9 +53,28 @@ export const StorefrontLayout: React.FC<StorefrontLayoutProps> = ({ children }) 
   const [searchQuery, setSearchQuery] = useState('');
   const [roleDialogOpen, setRoleDialogOpen] = useState(false);
   const [notifOpen, setNotifOpen] = useState(false);
+  const [chatPopOpen, setChatPopOpen] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
 
   const cartCount = useMemo(() => cart.reduce((acc, i) => acc + i.quantity, 0), [cart]);
+  const prevCartRef = useRef(cartCount);
+  const [cartPopKey, setCartPopKey] = useState(0);
+
+  useEffect(() => {
+    if (cartCount !== prevCartRef.current) {
+      prevCartRef.current = cartCount;
+      setCartPopKey((k) => k + 1);
+    }
+  }, [cartCount]);
+
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 18);
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
+
   const unreadNotif = useMemo(() => notifications.filter((n) => !n.read).length, [notifications]);
+  const onlineConsultants = useMemo(() => consultants.filter((c) => c.status === 'online'), [consultants]);
 
   const searchResults = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
@@ -93,25 +115,28 @@ export const StorefrontLayout: React.FC<StorefrontLayoutProps> = ({ children }) 
     {
       id: 'consultant',
       title: 'Beauty Consultant — Alya Maharani',
-      subtitle: 'Portal khusus staf konsultan (antrean chat, kirim kartu produk, catatan internal — non-Admin).',
+      subtitle: 'Portal khusus staf konsultan (antrean chat, kirim kartu produk, catatan internal).',
       badge: 'Staf Konsultan',
     },
     {
       id: 'admin',
       title: 'Admin Operasional — Rina Kusuma',
-      subtitle: 'Operasional harian: produk/shade, FEFO batch & expiry, fulfillment, overload, promo, laporan PDF & Excel.',
+      subtitle: 'Kelola produk/variasi, kategori, FEFO stok, pesanan, pelanggan, 10 konsultan, laporan PDF & Excel.',
       badge: 'Admin RBAC',
     },
     {
       id: 'owner',
       title: 'Owner Management — Dina Pratama',
-      subtitle: 'Analitik finansial & HPP, manajemen Admin RBAC, immutable audit log, & laporan resmi PDF & Excel.',
+      subtitle: 'Analitik finansial & HPP, RBAC staf, audit log, & seluruh laporan resmi PDF & Excel.',
       badge: 'Owner Penuh',
     },
   ];
 
   return (
-    <div className="min-h-dvh flex flex-col bg-[#F8F4EE] text-[#302A28]">
+    <div className="min-h-dvh flex flex-col bg-[#FBF7F2] text-[#3A2623]">
+      {/* Scroll Progress Bar (Section 3.5) */}
+      <ScrollProgressBar />
+
       {/* Real Network Offline Banner */}
       {!isOnline && (
         <div className="no-print border-b border-[#EBC687] bg-[#FEF5E6] px-4 py-2 text-center text-xs font-semibold text-[#74420A]">
@@ -124,8 +149,12 @@ export const StorefrontLayout: React.FC<StorefrontLayoutProps> = ({ children }) 
         </div>
       )}
 
-      {/* Top Sticky Editorial Storefront Header — Full Width */}
-      <header className="no-print sticky top-0 z-40 border-b border-[#E5D9CC] bg-[#FBF8F3]/95 backdrop-blur-md">
+      {/* Top Sticky Editorial Storefront Header */}
+      <header
+        className={`no-print sticky top-0 z-40 border-b border-[#EADCD1] transition-all duration-300 ${
+          scrolled ? 'bg-[#FFFDFB]/96 shadow-sm backdrop-blur-md' : 'bg-[#FBF7F2]/92 backdrop-blur-sm'
+        }`}
+      >
         <div className="ranum-container flex h-[68px] items-center justify-between gap-3">
           <div className="flex items-center gap-5 xl:gap-7">
             <button
@@ -146,7 +175,7 @@ export const StorefrontLayout: React.FC<StorefrontLayoutProps> = ({ children }) 
                     data-active={isActive ? 'true' : 'false'}
                     onClick={() => navigate(item.path)}
                     className={`ranum-nav-link relative whitespace-nowrap py-1 text-[13px] font-medium transition-colors ${
-                      isActive ? 'font-semibold text-[#743E49]' : 'text-[#5C514B] hover:text-[#302A28]'
+                      isActive ? 'font-semibold text-[#B86B78]' : 'text-[#7A655E] hover:text-[#3A2623]'
                     }`}
                   >
                     {item.label}
@@ -162,7 +191,7 @@ export const StorefrontLayout: React.FC<StorefrontLayoutProps> = ({ children }) 
               type="button"
               onClick={() => setSearchOpen(true)}
               aria-label="Cari produk skincare atau shade make up"
-              className="inline-flex h-8 w-8 items-center justify-center gap-2 whitespace-nowrap rounded-full border border-[#E5D9CC] bg-white text-xs text-[#6E635E] transition-colors hover:border-[#B99A83] hover:text-[#302A28] sm:h-9 sm:w-auto sm:px-3"
+              className="ranum-btn inline-flex h-8 w-8 items-center justify-center gap-2 whitespace-nowrap rounded-full border border-[#EADCD1] bg-[#FFFDFB] text-xs text-[#7A655E] hover:border-[#B86B78] hover:text-[#3A2623] sm:h-9 sm:w-auto sm:px-3"
             >
               <Search className="h-3.5 w-3.5 shrink-0" />
               <span className="hidden 2xl:inline">Cari skincare, shade...</span>
@@ -173,7 +202,7 @@ export const StorefrontLayout: React.FC<StorefrontLayoutProps> = ({ children }) 
               title={isOnline ? 'Terhubung ke server RANUM' : 'Offline'}
               className={`hidden items-center gap-1.5 whitespace-nowrap rounded-full border px-2.5 py-1.5 text-[11px] font-semibold 2xl:inline-flex ${
                 isOnline
-                  ? 'border-[#E5D9CC] bg-white text-[#1F6B43]'
+                  ? 'border-[#EADCD1] bg-[#FFFDFB] text-[#1F6B43]'
                   : 'border-[#EBC687] bg-[#FEF5E6] text-[#9A5B13]'
               }`}
             >
@@ -185,9 +214,9 @@ export const StorefrontLayout: React.FC<StorefrontLayoutProps> = ({ children }) 
             <button
               type="button"
               onClick={() => navigate('/auth')}
-              className="hidden h-9 items-center gap-1.5 whitespace-nowrap rounded-full border border-[#E5D9CC] bg-white px-3 text-xs font-semibold text-[#302A28] transition-colors hover:border-[#743E49] hover:text-[#743E49] md:inline-flex"
+              className="ranum-btn hidden h-9 items-center gap-1.5 whitespace-nowrap rounded-full border border-[#EADCD1] bg-[#FFFDFB] px-3 text-xs font-semibold text-[#3A2623] hover:border-[#B86B78] hover:text-[#B86B78] md:inline-flex"
             >
-              <LogIn className="h-3.5 w-3.5 shrink-0 text-[#743E49]" />
+              <LogIn className="h-3.5 w-3.5 shrink-0 text-[#B86B78]" />
               <span>{role === 'visitor' ? 'Masuk' : 'Akun'}</span>
             </button>
 
@@ -195,11 +224,11 @@ export const StorefrontLayout: React.FC<StorefrontLayoutProps> = ({ children }) 
             <button
               type="button"
               onClick={() => setRoleDialogOpen(true)}
-              className="inline-flex items-center gap-1 whitespace-nowrap rounded-full border border-[#D7C0A8] bg-[#F2E2E4]/70 px-2.5 py-1 text-[11px] font-semibold text-[#302A28] transition-colors hover:bg-[#E8DCCE] sm:gap-1.5 sm:px-3 sm:py-1.5 sm:text-xs"
+              className="ranum-btn inline-flex items-center gap-1 whitespace-nowrap rounded-full border border-[#E5C5CC] bg-[#FCF3F5] px-2.5 py-1 text-[11px] font-semibold text-[#3A2623] hover:bg-[#F5DCE0] sm:gap-1.5 sm:px-3 sm:py-1.5 sm:text-xs"
             >
-              <ShieldCheck className="h-3.5 w-3.5 shrink-0 text-[#743E49]" />
+              <ShieldCheck className="h-3.5 w-3.5 shrink-0 text-[#B86B78]" />
               <span className="hidden sm:inline">Portal:</span>
-              <span className="text-[#743E49] capitalize">{role}</span>
+              <span className="text-[#9B515F] capitalize">{role}</span>
             </button>
 
             {/* Notifications */}
@@ -210,11 +239,11 @@ export const StorefrontLayout: React.FC<StorefrontLayoutProps> = ({ children }) 
                 markAllNotificationsRead();
               }}
               aria-label="Notifikasi"
-              className="relative inline-flex h-8 w-8 items-center justify-center rounded-full border border-[#E5D9CC] bg-white text-[#302A28] transition-colors hover:border-[#B99A83] sm:h-9 sm:w-9"
+              className="ranum-btn relative inline-flex h-8 w-8 items-center justify-center rounded-full border border-[#EADCD1] bg-[#FFFDFB] text-[#3A2623] hover:border-[#B86B78] sm:h-9 sm:w-9"
             >
               <Bell className="h-4 w-4" />
               {unreadNotif > 0 && (
-                <span className="absolute -right-0.5 -top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-[#743E49] px-1 text-[10px] font-bold text-white">
+                <span className="absolute -right-0.5 -top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-[#B86B78] px-1 text-[10px] font-bold text-white">
                   {unreadNotif}
                 </span>
               )}
@@ -225,25 +254,32 @@ export const StorefrontLayout: React.FC<StorefrontLayoutProps> = ({ children }) 
               type="button"
               onClick={() => navigate('/account')}
               aria-label="Wishlist"
-              className="relative hidden h-9 w-9 items-center justify-center rounded-full border border-[#E5D9CC] bg-white text-[#302A28] transition-colors hover:border-[#B99A83] sm:inline-flex"
+              className="ranum-btn relative hidden h-9 w-9 items-center justify-center rounded-full border border-[#EADCD1] bg-[#FFFDFB] text-[#3A2623] hover:border-[#B86B78] sm:inline-flex"
             >
               <Heart className="h-4 w-4" />
               {wishlist.length > 0 && (
-                <span className="absolute -right-0.5 -top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-[#765747] px-1 text-[10px] font-bold text-white">
+                <span className="absolute -right-0.5 -top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-[#9E727F] px-1 text-[10px] font-bold text-white">
                   {wishlist.length}
                 </span>
               )}
             </button>
 
-            {/* Shopping Bag */}
+            {/* Shopping Bag with Animated Counter Pop */}
             <button
               type="button"
               onClick={() => navigate('/checkout')}
-              className="inline-flex items-center gap-1.5 rounded-full bg-[#743E49] px-3.5 py-2 text-xs font-semibold text-white transition-colors hover:bg-[#5C2E38]"
+              className="ranum-btn inline-flex items-center gap-1.5 rounded-full bg-[#B86B78] px-3.5 py-2 text-xs font-semibold text-white hover:bg-[#9B515F]"
             >
               <ShoppingBag className="h-3.5 w-3.5" />
               <span className="hidden sm:inline">Tas</span>
-              <span className="tnum rounded-full bg-white/20 px-1.5 py-0.5 text-[10.5px]">{cartCount}</span>
+              <span
+                key={cartPopKey}
+                className={`tnum rounded-full bg-white/25 px-1.5 py-0.5 text-[10.5px] ${
+                  cartPopKey > 0 ? 'ranum-cart-pop' : ''
+                }`}
+              >
+                {cartCount}
+              </span>
             </button>
           </div>
         </div>
@@ -254,17 +290,72 @@ export const StorefrontLayout: React.FC<StorefrontLayoutProps> = ({ children }) 
         {children}
       </main>
 
+      {/* Floating Beauty Consultant Quick-Chat Pop-In/Out Widget (Section 3.1 & 3.7) */}
+      {route !== '/consultant' && (
+        <div className="no-print fixed bottom-20 right-4 z-40 flex flex-col items-end gap-2 lg:bottom-6 lg:right-6">
+          {chatPopOpen && (
+            <div className="ranum-dropdown-open w-72 rounded-[22px] border border-[#EADCD1] bg-[#FFFDFB] p-4 shadow-xl">
+              <div className="flex items-center justify-between border-b border-[#F3E9E1] pb-2.5">
+                <div className="flex items-center gap-2">
+                  <span className="h-2 w-2 rounded-full bg-[#1F6B43]" />
+                  <span className="text-xs font-bold text-[#3A2623]">
+                    {onlineConsultants.length} Beauty Consultant Online
+                  </span>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setChatPopOpen(false)}
+                  aria-label="Tutup panel konsultasi cepat"
+                  className="rounded-full p-1 text-[#7A655E] hover:bg-[#FCF3F5]"
+                >
+                  <X className="h-3.5 w-3.5" />
+                </button>
+              </div>
+              <p className="mt-2.5 text-[11px] leading-relaxed text-[#7A655E]">
+                Butuh rekomendasi shade cushion atau urutan skincare? Mulai obrolan langsung bersama 10 konsultan RANUM.
+              </p>
+              <div className="mt-3 flex -space-x-2">
+                {onlineConsultants.slice(0, 5).map((c) => (
+                  <div key={c.id} className="overflow-hidden rounded-full border-2 border-white shadow-xs">
+                    <ConsultantAvatar avatarKey={c.avatarKey} size={34} />
+                  </div>
+                ))}
+              </div>
+              <button
+                type="button"
+                onClick={() => {
+                  setChatPopOpen(false);
+                  navigate('/consultant');
+                }}
+                className="ranum-btn mt-3.5 w-full rounded-full bg-[#B86B78] py-2 text-xs font-semibold text-white hover:bg-[#9B515F]"
+              >
+                Buka Live Chat Konsultasi &rarr;
+              </button>
+            </div>
+          )}
+          <button
+            type="button"
+            onClick={() => setChatPopOpen((v) => !v)}
+            aria-label="Tanya Beauty Consultant RANUM"
+            className="ranum-btn inline-flex items-center gap-2 rounded-full border border-[#E5C5CC] bg-[#B86B78] px-4 py-2.5 text-xs font-semibold text-white shadow-lg hover:bg-[#9B515F]"
+          >
+            <MessageCircle className="h-4 w-4" />
+            <span className="hidden sm:inline">Tanya Konsultan</span>
+          </button>
+        </div>
+      )}
+
       {/* PWA Installable Banner with official Brand Symbol */}
       {!dismissedInstallBanner && (
-        <div className="no-print border-t border-[#E5D9CC] bg-[#302A28] text-[#F8F4EE]">
+        <div className="no-print border-t border-[#EADCD1] bg-[#3A2623] text-[#FBF7F2]">
           <div className="ranum-container flex flex-wrap items-center justify-between gap-3 py-3">
             <div className="flex items-center gap-3">
-              <div className="flex h-10 w-10 items-center justify-center overflow-hidden rounded-xl bg-[#FBF8F3] p-1">
+              <div className="flex h-10 w-10 items-center justify-center overflow-hidden rounded-xl bg-[#FBF7F2] p-1">
                 <BrandLogo variant="symbol" className="h-8 w-8 object-contain" alt="Ikon Aplikasi RANUM" />
               </div>
               <div>
                 <div className="text-xs font-bold">Pasang Aplikasi RANUM Beauty (PWA Standalone)</div>
-                <div className="text-[11px] text-[#D7C0A8]">
+                <div className="text-[11px] text-[#DFC8B2]">
                   Akses cepat dari layar utama, katalog tersimpan saat offline, dan notifikasi pesanan real-time.
                 </div>
               </div>
@@ -273,7 +364,7 @@ export const StorefrontLayout: React.FC<StorefrontLayoutProps> = ({ children }) 
               <button
                 type="button"
                 onClick={triggerInstallPrompt}
-                className="inline-flex items-center gap-1.5 rounded-lg bg-[#743E49] px-3.5 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-[#5C2E38]"
+                className="ranum-btn inline-flex items-center gap-1.5 rounded-full bg-[#B86B78] px-4 py-1.5 text-xs font-semibold text-white hover:bg-[#9B515F]"
               >
                 <Download className="h-3.5 w-3.5" />
                 Install Aplikasi
@@ -282,7 +373,7 @@ export const StorefrontLayout: React.FC<StorefrontLayoutProps> = ({ children }) 
                 type="button"
                 onClick={() => setDismissedInstallBanner(true)}
                 aria-label="Tutup banner install PWA"
-                className="rounded-lg border border-white/20 p-1.5 text-[#D7C0A8] hover:text-white"
+                className="rounded-full border border-white/20 p-1.5 text-[#DFC8B2] hover:text-white"
               >
                 <X className="h-3.5 w-3.5" />
               </button>
@@ -292,46 +383,46 @@ export const StorefrontLayout: React.FC<StorefrontLayoutProps> = ({ children }) 
       )}
 
       {/* Editorial Footer with Official Primary Logo */}
-      <footer className="no-print border-t border-[#E5D9CC] bg-gradient-to-b from-[#F5EDE4] to-[#EFE5D8] text-[#302A28]">
+      <footer className="no-print border-t border-[#EADCD1] bg-gradient-to-b from-[#FAF2EC] via-[#F7ECE6] to-[#F3E5DE] text-[#3A2623]">
         <div className="ranum-container grid gap-8 py-12 md:grid-cols-2 lg:grid-cols-5">
           <div className="lg:col-span-2">
             <button type="button" onClick={() => navigate('/')} className="inline-block text-left">
               <BrandLogo variant="primary" className="h-20 w-auto object-contain" />
             </button>
-            <p className="mt-3 max-w-md text-xs leading-relaxed text-[#5C514B]">
-              <em>Rawat kulitmu, pancarkan rona terbaikmu.</em> Platform beauty commerce PWA terintegrasi yang menghadirkan Toko Skincare (10 kategori) &amp; Toko Make Up (26 kategori) terpisah, panduan perawatan non-medis, dan konsultasi Beauty Consultant perempuan Indonesia.
+            <p className="mt-3 max-w-md text-xs leading-relaxed text-[#7A655E]">
+              <em>Rawat kulitmu, pancarkan rona terbaikmu.</em> Platform beauty commerce PWA dengan Toko Skincare (10 kategori), Toko Make Up (26 kategori), variasi formula &amp; shade lengkap, serta 10 Beauty Consultant perempuan Indonesia.
             </p>
-            <div className="mt-4 flex flex-wrap gap-2 text-[11px] font-medium text-[#765747]">
-              <span className="rounded-full bg-white/80 px-3 py-1">Bahasa Indonesia · IDR</span>
-              <span className="rounded-full bg-white/80 px-3 py-1">BPOM &amp; PAO Transparan</span>
-              <span className="rounded-full bg-white/80 px-3 py-1">Packaging Resmi RANUM</span>
+            <div className="mt-4 flex flex-wrap gap-2 text-[11px] font-medium text-[#9E727F]">
+              <span className="rounded-full border border-[#EADCD1] bg-[#FFFDFB] px-3 py-1">Bahasa Indonesia &middot; IDR</span>
+              <span className="rounded-full border border-[#EADCD1] bg-[#FFFDFB] px-3 py-1">BPOM &amp; PAO Transparan</span>
+              <span className="rounded-full border border-[#EADCD1] bg-[#FFFDFB] px-3 py-1">Packaging Resmi RANUM</span>
             </div>
           </div>
 
           <div>
-            <h4 className="text-xs font-bold uppercase tracking-wider text-[#765747]">Belanja</h4>
-            <ul className="mt-3 space-y-2 text-xs text-[#5C514B]">
-              <li><button type="button" onClick={() => navigate('/skincare')} className="hover:text-[#743E49]">Toko Skincare (10 Kategori)</button></li>
-              <li><button type="button" onClick={() => navigate('/makeup')} className="hover:text-[#743E49]">Toko Make Up (26 Kategori)</button></li>
-              <li><button type="button" onClick={() => navigate('/promo')} className="hover:text-[#743E49]">Promo &amp; Skincare Sets</button></li>
-              <li><button type="button" onClick={() => navigate('/checkout')} className="hover:text-[#743E49]">Keranjang &amp; Lacak Pesanan</button></li>
+            <h4 className="text-xs font-bold uppercase tracking-wider text-[#9E727F]">Belanja</h4>
+            <ul className="mt-3 space-y-2 text-xs text-[#7A655E]">
+              <li><button type="button" onClick={() => navigate('/skincare')} className="hover:text-[#B86B78]">Toko Skincare (10 Kategori)</button></li>
+              <li><button type="button" onClick={() => navigate('/makeup')} className="hover:text-[#B86B78]">Toko Make Up (26 Kategori)</button></li>
+              <li><button type="button" onClick={() => navigate('/promo')} className="hover:text-[#B86B78]">Promo &amp; Skincare Sets</button></li>
+              <li><button type="button" onClick={() => navigate('/checkout')} className="hover:text-[#B86B78]">Keranjang &amp; Lacak Pesanan</button></li>
             </ul>
           </div>
 
           <div>
-            <h4 className="text-xs font-bold uppercase tracking-wider text-[#765747]">Edukasi &amp; Akun</h4>
-            <ul className="mt-3 space-y-2 text-xs text-[#5C514B]">
-              <li><button type="button" onClick={() => navigate('/beauty-guide')} className="hover:text-[#743E49]">Skin Type Quiz &amp; Routine Builder</button></li>
-              <li><button type="button" onClick={() => navigate('/consultant')} className="hover:text-[#743E49]">Konsultasi Beauty Consultant</button></li>
-              <li><button type="button" onClick={() => navigate('/account')} className="hover:text-[#743E49]">Membership &amp; Points Ledger</button></li>
-              <li><button type="button" onClick={() => navigate('/auth')} className="hover:text-[#743E49]">Masuk / Daftar Akun</button></li>
-              <li><button type="button" onClick={() => setRoleDialogOpen(true)} className="hover:text-[#743E49]">Portal Staf / Admin / Owner</button></li>
+            <h4 className="text-xs font-bold uppercase tracking-wider text-[#9E727F]">Edukasi &amp; Akun</h4>
+            <ul className="mt-3 space-y-2 text-xs text-[#7A655E]">
+              <li><button type="button" onClick={() => navigate('/beauty-guide')} className="hover:text-[#B86B78]">Skin Type Quiz &amp; Routine Builder</button></li>
+              <li><button type="button" onClick={() => navigate('/consultant')} className="hover:text-[#B86B78]">10 Beauty Consultant &amp; Chat</button></li>
+              <li><button type="button" onClick={() => navigate('/account')} className="hover:text-[#B86B78]">Membership &amp; Points Ledger</button></li>
+              <li><button type="button" onClick={() => navigate('/auth')} className="hover:text-[#B86B78]">Masuk / Daftar Akun</button></li>
+              <li><button type="button" onClick={() => setRoleDialogOpen(true)} className="hover:text-[#B86B78]">Portal Staf / Admin / Owner</button></li>
             </ul>
           </div>
 
           <div>
-            <h4 className="text-xs font-bold uppercase tracking-wider text-[#765747]">Kebijakan &amp; Kontak</h4>
-            <ul className="mt-3 space-y-2 text-xs text-[#5C514B]">
+            <h4 className="text-xs font-bold uppercase tracking-wider text-[#9E727F]">Kebijakan &amp; Kontak</h4>
+            <ul className="mt-3 space-y-2 text-xs text-[#7A655E]">
               <li>Layanan Pelanggan: halo@ranum.id</li>
               <li>Operasional: Senin–Sabtu 09:00–18:00 WIB</li>
               <li>Kebijakan Privasi &amp; Retur/Refund</li>
@@ -339,8 +430,8 @@ export const StorefrontLayout: React.FC<StorefrontLayoutProps> = ({ children }) 
             </ul>
           </div>
         </div>
-        <div className="border-t border-[#E5D9CC] py-4">
-          <div className="ranum-container flex flex-wrap items-center justify-between gap-2 text-[11px] text-[#6E635E]">
+        <div className="border-t border-[#EADCD1] py-4">
+          <div className="ranum-container flex flex-wrap items-center justify-between gap-2 text-[11px] text-[#7A655E]">
             <span>&copy; 2026 RANUM Beauty Commerce Platform. Seluruh hak cipta dilindungi.</span>
             <span>Edukasi produk kosmetik — tidak menggantikan diagnosis atau perawatan medis dokter kulit.</span>
           </div>
@@ -350,7 +441,7 @@ export const StorefrontLayout: React.FC<StorefrontLayoutProps> = ({ children }) 
       {/* Mobile Bottom Navigation */}
       <nav
         aria-label="Navigasi mobile"
-        className="no-print fixed bottom-0 left-0 right-0 z-40 grid grid-cols-5 border-t border-[#E5D9CC] bg-white/95 py-2 backdrop-blur-md lg:hidden"
+        className="no-print fixed bottom-0 left-0 right-0 z-40 grid grid-cols-5 border-t border-[#EADCD1] bg-[#FFFDFB]/96 py-2 backdrop-blur-md lg:hidden"
       >
         {[
           { path: '/', label: 'Beranda', icon: Home },
@@ -367,7 +458,7 @@ export const StorefrontLayout: React.FC<StorefrontLayoutProps> = ({ children }) 
               type="button"
               onClick={() => navigate(item.path)}
               className={`flex flex-col items-center gap-0.5 text-[10.5px] font-semibold transition-colors ${
-                active ? 'text-[#743E49]' : 'text-[#6E635E]'
+                active ? 'text-[#B86B78]' : 'text-[#7A655E]'
               }`}
             >
               <Icon className="h-4 w-4" />
@@ -377,37 +468,37 @@ export const StorefrontLayout: React.FC<StorefrontLayoutProps> = ({ children }) 
         })}
       </nav>
 
-      {/* Search Modal */}
+      {/* Expanding Search Modal */}
       <ModalDialog
         open={searchOpen}
         onClose={() => setSearchOpen(false)}
         title="Cari di RANUM Beauty"
-        subtitle="Cari nama produk, kategori skincare/makeup, key ingredients, atau kode shade"
+        subtitle="Cari nama produk, variasi skincare/makeup, key ingredients, atau kode shade"
       >
         <div className="space-y-4">
-          <div className="flex items-center gap-2 rounded-xl border border-[#D7C0A8] bg-[#F8F4EE] px-3.5 py-2.5">
-            <Search className="h-4 w-4 text-[#765747]" />
+          <div className="flex items-center gap-2 rounded-2xl border border-[#DFC8B2] bg-[#FBF7F2] px-4 py-3">
+            <Search className="h-4 w-4 text-[#B86B78]" />
             <input
               type="search"
               autoFocus
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Contoh: Ceramide, Cushion, Lip Tint, Mascara, Blush On, Sunscreen..."
-              className="w-full bg-transparent text-sm text-[#302A28] outline-none placeholder:text-[#8E827B]"
+              placeholder="Contoh: Niacinamide, Vitamin C, Cushion, Lip Tint, Blush On, Micellar..."
+              className="w-full bg-transparent text-sm text-[#3A2623] outline-none placeholder:text-[#9A857E]"
             />
           </div>
 
           {!searchQuery.trim() ? (
             <div className="space-y-4">
               <div>
-                <div className="text-[11px] font-bold uppercase tracking-wider text-[#765747]">Pencarian Terakhir</div>
+                <div className="text-[11px] font-bold uppercase tracking-wider text-[#9E727F]">Pencarian Terakhir</div>
                 <div className="mt-2 flex flex-wrap gap-2">
                   {recentSearches.map((term) => (
                     <button
                       key={term}
                       type="button"
                       onClick={() => setSearchQuery(term)}
-                      className="rounded-full border border-[#E5D9CC] bg-[#FAF7F3] px-3 py-1 text-xs text-[#302A28] hover:border-[#743E49]"
+                      className="ranum-btn rounded-full border border-[#EADCD1] bg-[#FFFDFB] px-3 py-1 text-xs text-[#3A2623] hover:border-[#B86B78]"
                     >
                       {term}
                     </button>
@@ -415,14 +506,14 @@ export const StorefrontLayout: React.FC<StorefrontLayoutProps> = ({ children }) 
                 </div>
               </div>
               <div>
-                <div className="text-[11px] font-bold uppercase tracking-wider text-[#765747]">Populer di RANUM</div>
+                <div className="text-[11px] font-bold uppercase tracking-wider text-[#9E727F]">Populer di RANUM</div>
                 <div className="mt-2 flex flex-wrap gap-2">
-                  {['Cushion', 'Foundation', 'Lip Tint', 'Eyeshadow', 'Niacinamide', 'Ceramide'].map((term) => (
+                  {['Cushion', 'Foundation', 'Vitamin C', 'Lip Tint', 'Eyeshadow', 'SPF 50'].map((term) => (
                     <button
                       key={term}
                       type="button"
                       onClick={() => setSearchQuery(term)}
-                      className="rounded-full bg-[#F4EAEC] px-3 py-1 text-xs font-semibold text-[#743E49]"
+                      className="ranum-btn rounded-full bg-[#FCF3F5] px-3 py-1 text-xs font-semibold text-[#B86B78] hover:bg-[#F5DCE0]"
                     >
                       {term}
                     </button>
@@ -431,11 +522,11 @@ export const StorefrontLayout: React.FC<StorefrontLayoutProps> = ({ children }) 
               </div>
             </div>
           ) : searchResults.length === 0 ? (
-            <div className="rounded-xl border border-[#E5D9CC] bg-[#FAF7F3] p-6 text-center">
-              <p className="text-sm font-semibold text-[#302A28]">
+            <div className="rounded-2xl border border-[#EADCD1] bg-[#FBF7F2] p-6 text-center">
+              <p className="text-sm font-semibold text-[#3A2623]">
                 Produk untuk &ldquo;{searchQuery}&rdquo; belum ditemukan.
               </p>
-              <p className="mt-1 text-xs text-[#6E635E]">
+              <p className="mt-1 text-xs text-[#7A655E]">
                 Coba gunakan kata kunci kategori atau tanyakan langsung ke Beauty Consultant kami.
               </p>
               <button
@@ -444,13 +535,13 @@ export const StorefrontLayout: React.FC<StorefrontLayoutProps> = ({ children }) 
                   setSearchOpen(false);
                   navigate('/consultant');
                 }}
-                className="mt-3 rounded-lg bg-[#743E49] px-4 py-2 text-xs font-semibold text-white"
+                className="ranum-btn mt-3 rounded-full bg-[#B86B78] px-5 py-2 text-xs font-semibold text-white"
               >
                 Tanya Beauty Consultant
               </button>
             </div>
           ) : (
-            <div className="divide-y divide-[#EFE6DC]">
+            <div className="divide-y divide-[#F3E9E1]">
               {searchResults.slice(0, 12).map((p) => (
                 <button
                   key={p.id}
@@ -460,20 +551,20 @@ export const StorefrontLayout: React.FC<StorefrontLayoutProps> = ({ children }) 
                     setSearchOpen(false);
                     navigate(`/product/${p.slug}`);
                   }}
-                  className="flex w-full items-center gap-3 py-3 text-left transition-colors hover:bg-[#FAF7F3]"
+                  className="flex w-full items-center gap-3 py-3 text-left transition-colors hover:bg-[#FCF3F5]/60"
                 >
                   <img
                     src={p.images[0]}
                     alt={p.name}
-                    className="h-12 w-12 rounded-lg bg-[#FAF6F0] object-contain p-1"
+                    className="h-12 w-12 rounded-xl bg-[#FBF7F2] object-contain p-1"
                   />
                   <div className="flex-1">
-                    <div className="text-sm font-semibold text-[#302A28]">{p.name}</div>
-                    <div className="text-xs text-[#6E635E]">
-                      {p.storeLine === 'skincare' ? 'Toko Skincare' : `Toko Make Up · ${p.makeupGroup}`} · {p.category}
+                    <div className="text-sm font-semibold text-[#3A2623]">{p.name}</div>
+                    <div className="text-xs text-[#7A655E]">
+                      {p.storeLine === 'skincare' ? 'Toko Skincare' : `Toko Make Up · ${p.makeupGroup}`} &middot; {p.category} ({p.variants.length} variasi)
                     </div>
                   </div>
-                  <div className="tnum text-sm font-bold text-[#743E49]">{formatIDR(p.variants[0].price)}</div>
+                  <div className="tnum text-sm font-bold text-[#B86B78]">{formatIDR(p.variants[0].price)}</div>
                 </button>
               ))}
             </div>
@@ -499,19 +590,19 @@ export const StorefrontLayout: React.FC<StorefrontLayoutProps> = ({ children }) 
                   setRole(r.id);
                   setRoleDialogOpen(false);
                 }}
-                className={`flex w-full items-start justify-between gap-3 rounded-xl border p-4 text-left transition-colors ${
+                className={`ranum-btn flex w-full items-start justify-between gap-3 rounded-2xl border p-4 text-left transition-colors ${
                   active
-                    ? 'border-[#743E49] bg-[#F4EAEC]'
-                    : 'border-[#E5D9CC] bg-white hover:border-[#B99A83]'
+                    ? 'border-[#B86B78] bg-[#FCF3F5]'
+                    : 'border-[#EADCD1] bg-white hover:border-[#DFC8B2]'
                 }`}
               >
                 <div>
-                  <div className="text-sm font-bold text-[#302A28]">{r.title}</div>
-                  <div className="mt-0.5 text-xs text-[#6E635E]">{r.subtitle}</div>
+                  <div className="text-sm font-bold text-[#3A2623]">{r.title}</div>
+                  <div className="mt-0.5 text-xs text-[#7A655E]">{r.subtitle}</div>
                 </div>
                 <span
                   className={`shrink-0 rounded-full px-2.5 py-1 text-[11px] font-semibold ${
-                    active ? 'bg-[#743E49] text-white' : 'bg-[#E8DCCE] text-[#765747]'
+                    active ? 'bg-[#B86B78] text-white' : 'bg-[#FBF7F2] text-[#9E727F]'
                   }`}
                 >
                   {r.badge}
@@ -526,7 +617,7 @@ export const StorefrontLayout: React.FC<StorefrontLayoutProps> = ({ children }) 
                 setRoleDialogOpen(false);
                 navigate('/auth');
               }}
-              className="text-xs font-semibold text-[#743E49] hover:underline"
+              className="text-xs font-semibold text-[#B86B78] hover:underline"
             >
               Buka Halaman Login &amp; Register Lengkap &rarr;
             </button>
@@ -543,12 +634,12 @@ export const StorefrontLayout: React.FC<StorefrontLayoutProps> = ({ children }) 
       >
         <div className="space-y-3">
           {notifications.map((n) => (
-            <div key={n.id} className="rounded-xl border border-[#E5D9CC] bg-[#FAF8F5] p-3.5">
+            <div key={n.id} className="rounded-2xl border border-[#EADCD1] bg-[#FBF7F2] p-3.5">
               <div className="flex items-center justify-between gap-2">
-                <strong className="text-xs text-[#302A28]">{n.title}</strong>
-                <span className="text-[11px] text-[#6E635E]">{n.timeAgo}</span>
+                <strong className="text-xs text-[#3A2623]">{n.title}</strong>
+                <span className="text-[11px] text-[#7A655E]">{n.timeAgo}</span>
               </div>
-              <p className="mt-1 text-xs leading-relaxed text-[#6E635E]">{n.body}</p>
+              <p className="mt-1 text-xs leading-relaxed text-[#7A655E]">{n.body}</p>
             </div>
           ))}
           <div className="pt-2 text-right">
@@ -558,7 +649,7 @@ export const StorefrontLayout: React.FC<StorefrontLayoutProps> = ({ children }) 
                 setNotifOpen(false);
                 navigate('/account');
               }}
-              className="text-xs font-semibold text-[#743E49] hover:underline"
+              className="text-xs font-semibold text-[#B86B78] hover:underline"
             >
               Atur Kategori Notifikasi &amp; Web Push &rarr;
             </button>
@@ -569,19 +660,19 @@ export const StorefrontLayout: React.FC<StorefrontLayoutProps> = ({ children }) 
       {/* Global Toast Notifications */}
       <div
         aria-live="polite"
-        className="no-print pointer-events-none fixed bottom-20 right-4 z-50 flex flex-col gap-2 lg:bottom-5"
+        className="no-print pointer-events-none fixed bottom-20 left-4 z-50 flex flex-col gap-2 lg:bottom-6 lg:left-6"
       >
         {toasts.map((t) => (
           <div
             key={t.id}
-            className={`ranum-toast-enter pointer-events-auto max-w-sm rounded-xl border px-4 py-3 text-xs font-medium shadow-lg ${
+            className={`ranum-toast-enter pointer-events-auto max-w-sm rounded-2xl border px-4 py-3 text-xs font-medium shadow-lg ${
               t.type === 'error'
                 ? 'border-[#E7B5BC] bg-[#FCECED] text-[#A32A38]'
                 : t.type === 'warn'
                   ? 'border-[#EBC687] bg-[#FEF5E6] text-[#74420A]'
                   : t.type === 'success'
                     ? 'border-[#B6DFC7] bg-[#EBF5EF] text-[#1F6B43]'
-                    : 'border-[#E5D9CC] bg-white text-[#302A28]'
+                    : 'border-[#EADCD1] bg-[#FFFDFB] text-[#3A2623]'
             }`}
           >
             {t.text}

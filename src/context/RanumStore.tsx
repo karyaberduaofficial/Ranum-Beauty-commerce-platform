@@ -183,7 +183,14 @@ interface RanumContextValue {
   redeemReward: (rewardId: string) => boolean;
 
   // Admin Product & FEFO Inventory
-  updateProductVariantStock: (productId: string, variantId: string, newPrice: number, active: boolean) => void;
+  updateProductVariantStock: (
+    productId: string,
+    variantId: string,
+    newPrice: number,
+    active: boolean,
+    newStock?: number,
+    newImage?: string
+  ) => void;
   toggleProductPublish: (productId: string) => void;
   batches: InventoryBatch[];
   stockMovements: StockMovement[];
@@ -277,7 +284,7 @@ export const RanumProvider: React.FC<{ children: React.ReactNode }> = ({ childre
   const [deferredPrompt, setDeferredPrompt] = useState<any>(null);
   const [dismissedInstallBanner, setDismissedInstallBanner] = useState<boolean>(false);
 
-  const [products, setProducts] = useState<Product[]>(() => loadLS('ranum_products_v2', SEED_PRODUCTS));
+  const [products, setProducts] = useState<Product[]>(() => loadLS('ranum_products_v3', SEED_PRODUCTS));
   const [skincareSets] = useState<SkincareSet[]>(SEED_SKINCARE_SETS);
   const [makeupLooks] = useState<MakeupLook[]>(SEED_MAKEUP_LOOKS);
   const [wishlist, setWishlist] = useState<string[]>(() =>
@@ -356,7 +363,7 @@ export const RanumProvider: React.FC<{ children: React.ReactNode }> = ({ childre
   // Persist key slices to localStorage safely
   useEffect(() => {
     try {
-      localStorage.setItem('ranum_products_v2', JSON.stringify(products));
+      localStorage.setItem('ranum_products_v3', JSON.stringify(products));
       localStorage.setItem('ranum_role', JSON.stringify(role));
       localStorage.setItem('ranum_cart_v1', JSON.stringify(cart));
       localStorage.setItem('ranum_wishlist_v1', JSON.stringify(wishlist));
@@ -1129,19 +1136,40 @@ export const RanumProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     return true;
   };
 
-  const updateProductVariantStock = (productId: string, variantId: string, newPrice: number, active: boolean) => {
+  const updateProductVariantStock = (
+    productId: string,
+    variantId: string,
+    newPrice: number,
+    active: boolean,
+    newStock?: number,
+    newImage?: string
+  ) => {
     setProducts((prev) =>
       prev.map((p) =>
         p.id === productId
           ? {
               ...p,
-              variants: p.variants.map((v) => (v.id === variantId ? { ...v, price: newPrice, active } : v)),
+              variants: p.variants.map((v) =>
+                v.id === variantId
+                  ? {
+                      ...v,
+                      price: newPrice,
+                      active,
+                      stockAvailable: typeof newStock === 'number' ? Math.max(0, newStock) : v.stockAvailable,
+                      image: newImage !== undefined ? newImage : v.image,
+                    }
+                  : v
+              ),
             }
           : p
       )
     );
-    appendAuditLog('Product', 'UPDATE_VARIANT', `Varian ${variantId} diperbarui (Harga Rp${newPrice.toLocaleString('id-ID')}, Aktif=${active})`);
-    pushToast('success', 'Data varian produk berhasil disimpan.');
+    appendAuditLog(
+      'Product',
+      'UPDATE_VARIANT',
+      `Varian ${variantId} diperbarui (Harga Rp${newPrice.toLocaleString('id-ID')}, Aktif=${active}${typeof newStock === 'number' ? `, Stok=${newStock}` : ''})`
+    );
+    pushToast('success', 'Data variasi produk berhasil disimpan.');
   };
 
   const toggleProductPublish = (productId: string) => {

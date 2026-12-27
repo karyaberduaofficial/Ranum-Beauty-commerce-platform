@@ -151,9 +151,21 @@ export interface BeautyJournalEntry {
   photoConsent: boolean;
 }
 
+export type ConsultantAvatarKey =
+  | 'nadia'
+  | 'alya'
+  | 'salsabila'
+  | 'intan'
+  | 'claire'
+  | 'zahra'
+  | 'rahma'
+  | 'farah'
+  | 'meilani'
+  | 'tari';
+
 export interface BeautyConsultant {
   id: string;
-  avatarKey: 'nadia' | 'alya' | 'salsabila' | 'intan';
+  avatarKey: ConsultantAvatarKey;
   name: string;
   roleTitle: string;
   specialization: string;

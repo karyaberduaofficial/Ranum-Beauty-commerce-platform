@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
+import { ChevronDown } from 'lucide-react';
 
 interface RevealProps {
   children: React.ReactNode;
@@ -9,7 +10,6 @@ interface RevealProps {
 
 /**
  * Lazy scroll-triggered reveal animation (IntersectionObserver) respecting prefers-reduced-motion.
- * Uses compositor-only opacity & transform/clip-path with zero layout shift.
  */
 export const Reveal: React.FC<RevealProps> = ({
   children,
@@ -34,7 +34,7 @@ export const Reveal: React.FC<RevealProps> = ({
           observer.disconnect();
         }
       },
-      { rootMargin: '0px 0px -30px 0px', threshold: 0.06 }
+      { rootMargin: '0px 0px -24px 0px', threshold: 0.05 }
     );
     observer.observe(el);
     return () => observer.disconnect();
@@ -54,7 +54,7 @@ export const Reveal: React.FC<RevealProps> = ({
       ref={ref}
       data-visible={visible ? 'true' : 'false'}
       style={delayMs > 0 ? { transitionDelay: `${delayMs}ms` } : undefined}
-      className={`${cls} ${className}`}
+      className={`min-w-0 ${cls} ${className}`}
     >
       {children}
     </div>
@@ -68,12 +68,12 @@ interface ParallaxFrameProps {
 }
 
 /**
- * Gentle soft parallax scrolling wrapper strictly guarded by prefers-reduced-motion.
+ * Gentle desktop-only soft parallax scrolling wrapper guarded by prefers-reduced-motion & viewport width.
  */
 export const SoftParallax: React.FC<ParallaxFrameProps> = ({
   children,
   className = '',
-  strength = 14,
+  strength = 12,
 }) => {
   const ref = useRef<HTMLDivElement>(null);
 
@@ -81,7 +81,7 @@ export const SoftParallax: React.FC<ParallaxFrameProps> = ({
     const el = ref.current;
     if (!el) return;
     const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
-    if (mq.matches) return;
+    if (mq.matches || window.innerWidth < 1024) return;
 
     let raf = 0;
     const onScroll = () => {
@@ -111,13 +111,202 @@ export const SoftParallax: React.FC<ParallaxFrameProps> = ({
 };
 
 /**
+ * Scroll Progress Indicator Bar (Modern Web Guidance: native CSS scroll-timeline with JS fallback).
+ */
+export const ScrollProgressBar: React.FC = () => {
+  const barRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const bar = barRef.current;
+    if (!bar) return;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    if (window.CSS?.supports?.('animation-timeline', 'scroll()')) return;
+
+    let raf = 0;
+    const update = () => {
+      raf = 0;
+      const scrollable = document.documentElement.scrollHeight - window.innerHeight;
+      const pct = scrollable > 0 ? Math.min(1, Math.max(0, window.scrollY / scrollable)) : 0;
+      bar.style.transform = `scaleX(${pct.toFixed(4)})`;
+    };
+    const onScroll = () => {
+      if (!raf) raf = window.requestAnimationFrame(update);
+    };
+    window.addEventListener('scroll', onScroll, { passive: true });
+    update();
+    return () => {
+      window.removeEventListener('scroll', onScroll);
+      if (raf) window.cancelAnimationFrame(raf);
+    };
+  }, []);
+
+  return <div id="ranum-scroll-progress" ref={barRef} aria-hidden="true" className="no-print" />;
+};
+
+/**
+ * Staggered Word-by-Word Mask Reveal Heading (Section 3.2 Text Animation).
+ */
+export const AnimatedHeading: React.FC<{
+  text: string;
+  className?: string;
+  as?: 'h1' | 'h2' | 'h3';
+  baseDelayMs?: number;
+}> = ({ text, className = '', as = 'h1', baseDelayMs = 0 }) => {
+  const words = text.split(/\s+/);
+  const Tag = as;
+  return (
+    <Tag className={className}>
+      {words.map((word, idx) => (
+        <span key={`${word}-${idx}`} className="inline-block overflow-hidden align-bottom">
+          <span
+            className="ranum-word-rise"
+            style={{ animationDelay: `${baseDelayMs + idx * 55}ms` }}
+          >
+            {word}
+            {idx < words.length - 1 ? '\u00A0' : ''}
+          </span>
+        </span>
+      ))}
+    </Tag>
+  );
+};
+
+/**
+ * Smooth Vertical Rotating Headline Accent (Section 3.2 Text Animation).
+ */
+export const RotatingAccent: React.FC<{ words: string[]; intervalMs?: number; className?: string }> = ({
+  words,
+  intervalMs = 3200,
+  className = '',
+}) => {
+  const [idx, setIdx] = useState(0);
+
+  useEffect(() => {
+    if (words.length <= 1) return;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const timer = window.setInterval(() => {
+      setIdx((prev) => (prev + 1) % words.length);
+    }, intervalMs);
+    return () => window.clearInterval(timer);
+  }, [words.length, intervalMs]);
+
+  return (
+    <span key={words[idx]} className={`ranum-word-swap ${className}`}>
+      {words[idx]}
+    </span>
+  );
+};
+
+/**
+ * Smooth Number Counting Animation for KPIs, Stats, & Loyalty Points (Section 3.2 & 3.8).
+ */
+export const CountUpNumber: React.FC<{
+  value: number;
+  prefix?: string;
+  suffix?: string;
+  decimals?: number;
+  durationMs?: number;
+  className?: string;
+}> = ({ value, prefix = '', suffix = '', decimals = 0, durationMs = 680, className = '' }) => {
+  const [display, setDisplay] = useState<number>(value);
+  const startedRef = useRef(false);
+  const spanRef = useRef<HTMLSpanElement>(null);
+
+  useEffect(() => {
+    const el = spanRef.current;
+    if (!el || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      setDisplay(value);
+      return;
+    }
+
+    const animate = () => {
+      const startTime = performance.now();
+      const fromVal = startedRef.current ? display : 0;
+      startedRef.current = true;
+      let rafId = 0;
+
+      const tick = (now: number) => {
+        const t = Math.min(1, (now - startTime) / durationMs);
+        const eased = 1 - Math.pow(1 - t, 3);
+        setDisplay(fromVal + (value - fromVal) * eased);
+        if (t < 1) rafId = window.requestAnimationFrame(tick);
+      };
+      rafId = window.requestAnimationFrame(tick);
+      return () => window.cancelAnimationFrame(rafId);
+    };
+
+    if (typeof IntersectionObserver === 'undefined') {
+      return animate();
+    }
+
+    let cleanupAnim: (() => void) | undefined;
+    const obs = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((e) => e.isIntersecting)) {
+          cleanupAnim = animate();
+          obs.disconnect();
+        }
+      },
+      { threshold: 0.1 }
+    );
+    obs.observe(el);
+    return () => {
+      obs.disconnect();
+      cleanupAnim?.();
+    };
+  }, [value, durationMs]);
+
+  const formatted =
+    decimals > 0
+      ? display.toFixed(decimals).replace('.', ',')
+      : new Intl.NumberFormat('id-ID').format(Math.round(display));
+
+  return (
+    <span ref={spanRef} className={`tnum ${className}`}>
+      {prefix}
+      {formatted}
+      {suffix}
+    </span>
+  );
+};
+
+/**
+ * Native Smooth Expand/Collapse Accordion using HTML <details> + ::details-content (Section 3.1).
+ */
+export const SmoothAccordion: React.FC<{
+  items: { id: string; title: string; badge?: string; content: React.ReactNode; defaultOpen?: boolean }[];
+  className?: string;
+}> = ({ items, className = '' }) => (
+  <div className={`ranum-accordion space-y-2.5 ${className}`}>
+    {items.map((item) => (
+      <details key={item.id} open={item.defaultOpen}>
+        <summary className="text-xs sm:text-sm">
+          <span className="flex items-center gap-2">
+            <span>{item.title}</span>
+            {item.badge && (
+              <span className="rounded-full bg-[#FCF3F5] px-2.5 py-0.5 text-[10px] font-bold text-[#B86B78]">
+                {item.badge}
+              </span>
+            )}
+          </span>
+          <ChevronDown className="ranum-chevron h-4 w-4 shrink-0 text-[#B86B78]" />
+        </summary>
+        <div className="border-t border-[#F3E9E1] px-4 py-3.5 text-xs leading-relaxed text-[#7A655E]">
+          {item.content}
+        </div>
+      </details>
+    ))}
+  </div>
+);
+
+/**
  * Subtle decorative animated botanical divider tailored to RANUM soft-luxury identity.
  */
 export const BotanicalDivider: React.FC<{ label?: string }> = ({ label }) => (
-  <div className="flex items-center gap-4 py-1" aria-hidden={!label}>
-    <span className="h-px flex-1 bg-gradient-to-r from-transparent via-[#D7C0A8] to-[#D7C0A8]" />
-    <span className="inline-flex items-center gap-2 text-[10.5px] font-semibold uppercase tracking-[0.2em] text-[#765747]">
-      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" className="ranum-petal-glow text-[#743E49]">
+  <div className="flex items-center gap-3 py-1 sm:gap-4" aria-hidden={!label}>
+    <span className="h-px flex-1 bg-gradient-to-r from-transparent via-[#DFC8B2] to-[#DFC8B2]" />
+    <span className="inline-flex max-w-[78%] flex-wrap items-center justify-center gap-1.5 text-center text-[10px] font-semibold uppercase tracking-[0.13em] text-[#9E727F] sm:max-w-none sm:gap-2 sm:text-[10.5px] sm:tracking-[0.2em]">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" className="ranum-petal-glow shrink-0 text-[#B86B78]">
         <path
           d="M12 3C9.2 6.8 9.2 11.4 12 15C14.8 11.4 14.8 6.8 12 3Z"
           stroke="currentColor"
@@ -130,10 +319,17 @@ export const BotanicalDivider: React.FC<{ label?: string }> = ({ label }) => (
           strokeWidth="1.3"
           strokeLinecap="round"
         />
-        <path d="M5 18.5C8.5 20.5 15.5 20.5 19 18.5" stroke="#B99A83" strokeWidth="1.3" strokeLinecap="round" />
+        <path d="M5 18.5C8.5 20.5 15.5 20.5 19 18.5" stroke="#DFC8B2" strokeWidth="1.3" strokeLinecap="round" />
       </svg>
       {label}
     </span>
-    <span className="h-px flex-1 bg-gradient-to-l from-transparent via-[#D7C0A8] to-[#D7C0A8]" />
+    <span className="h-px flex-1 bg-gradient-to-l from-transparent via-[#DFC8B2] to-[#DFC8B2]" />
   </div>
+);
+
+/**
+ * Shimmer Loading Skeleton Block (Section 3.9).
+ */
+export const SkeletonCard: React.FC<{ className?: string }> = ({ className = 'h-32 w-full' }) => (
+  <div aria-hidden="true" className={`ranum-skeleton ${className}`} />
 );

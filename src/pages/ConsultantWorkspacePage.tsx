@@ -64,9 +64,9 @@ export const ConsultantWorkspacePage: React.FC = () => {
   ];
 
   return (
-    <div className="ranum-page-enter min-h-dvh bg-[#FAF8F5] text-[#302A28]">
+    <div className="ranum-page-enter min-h-dvh bg-[#FBF7F2] text-[#3A2623]">
       {/* Mode A Clean Operational Topbar */}
-      <header className="sticky top-0 z-30 border-b border-[#E6DDD3] bg-white">
+      <header className="sticky top-0 z-30 border-b border-[#EADCD1] bg-white">
         <div className="ranum-container flex flex-wrap items-center justify-between gap-3 py-3">
           <div className="flex items-center gap-3">
             <button
@@ -75,7 +75,7 @@ export const ConsultantWorkspacePage: React.FC = () => {
                 setRole('customer');
                 navigate('/');
               }}
-              className="inline-flex items-center gap-1 rounded-lg border border-[#E6DDD3] px-2.5 py-1.5 text-xs font-semibold text-[#554C47] hover:bg-[#FAF8F5]"
+              className="inline-flex items-center gap-1 rounded-lg border border-[#EADCD1] px-2.5 py-1.5 text-xs font-semibold text-[#554C47] hover:bg-[#FBF7F2]"
             >
               <ArrowLeft className="h-3.5 w-3.5" /> Storefront
             </button>
@@ -86,20 +86,20 @@ export const ConsultantWorkspacePage: React.FC = () => {
                   Beauty Consultant Workspace
                 </span>
               </div>
-              <div className="text-[11px] text-[#6E635E]">
+              <div className="text-[11px] text-[#7A655E]">
                 Role khusus staf (non-Admin · data keuangan &amp; transaksi tersembunyi sesuai RBAC PRD &sect;5.5)
               </div>
             </div>
           </div>
 
           <div className="flex flex-wrap items-center gap-2.5">
-            <div className="flex items-center gap-2 rounded-xl border border-[#E6DDD3] bg-[#FAF8F5] px-3 py-1.5 text-xs">
-              <div className="overflow-hidden rounded-lg border border-[#E5D9CC]">
+            <div className="flex items-center gap-2 rounded-xl border border-[#EADCD1] bg-[#FBF7F2] px-3 py-1.5 text-xs">
+              <div className="overflow-hidden rounded-lg border border-[#EADCD1]">
                 <ConsultantAvatar avatarKey={currentConsultant.avatarKey} size={28} />
               </div>
               <div>
                 <div className="font-bold leading-none">{currentConsultant.name}</div>
-                <div className="text-[10px] text-[#6E635E]">★ {currentConsultant.rating} · Avg Respon {currentConsultant.avgResponseSec} dtk</div>
+                <div className="text-[10px] text-[#7A655E]">★ {currentConsultant.rating} · Avg Respon {currentConsultant.avgResponseSec} dtk</div>
               </div>
             </div>
             <select
@@ -110,7 +110,7 @@ export const ConsultantWorkspacePage: React.FC = () => {
                   e.target.value as 'online' | 'busy' | 'offline'
                 )
               }
-              className="rounded-lg border border-[#E6DDD3] bg-white px-3 py-2 text-xs font-semibold text-[#1F6B43]"
+              className="rounded-lg border border-[#EADCD1] bg-white px-3 py-2 text-xs font-semibold text-[#1F6B43]"
             >
               <option value="online">● Online (Menerima Chat)</option>
               <option value="busy">● Sedang Melayani</option>
@@ -123,10 +123,10 @@ export const ConsultantWorkspacePage: React.FC = () => {
       {/* 3-Pane Full-Width Operational Workspace */}
       <div className="ranum-container grid gap-4 py-5 xl:grid-cols-12">
         {/* PANE 1: QUEUE & STATUS FILTER */}
-        <section className="flex h-[calc(100dvh-110px)] flex-col rounded-xl border border-[#E6DDD3] bg-white p-3.5 xl:col-span-3">
+        <section className="flex h-[calc(100dvh-110px)] flex-col rounded-xl border border-[#EADCD1] bg-white p-3.5 xl:col-span-3">
           <div className="flex items-center justify-between pb-2">
             <strong className="text-xs">Antrean &amp; Percakapan ({consultations.length})</strong>
-            <span className="rounded-full bg-[#F4EAEC] px-2 py-0.5 text-[10px] font-bold text-[#743E49]">
+            <span className="rounded-full bg-[#FCF3F5] px-2 py-0.5 text-[10px] font-bold text-[#B86B78]">
               Auto-Assign
             </span>
           </div>
@@ -144,7 +144,7 @@ export const ConsultantWorkspacePage: React.FC = () => {
                 type="button"
                 onClick={() => setFilterStatus(f.id)}
                 className={`rounded-full px-2.5 py-1 text-[10.5px] font-semibold ${
-                  filterStatus === f.id ? 'bg-[#743E49] text-white' : 'bg-[#FAF8F5] text-[#554C47]'
+                  filterStatus === f.id ? 'bg-[#B86B78] text-white' : 'bg-[#FBF7F2] text-[#554C47]'
                 }`}
               >
                 {f.label}
@@ -164,12 +164,12 @@ export const ConsultantWorkspacePage: React.FC = () => {
                     setNoteDraft(sess.internalNotes);
                   }}
                   className={`cursor-pointer rounded-xl border p-3 text-xs transition-colors ${
-                    selected ? 'border-[#743E49] bg-[#F4EAEC]/60' : 'border-[#EFE6DC] bg-white hover:bg-[#FAF8F5]'
+                    selected ? 'border-[#B86B78] bg-[#FCF3F5]/60' : 'border-[#F3E9E1] bg-white hover:bg-[#FBF7F2]'
                   }`}
                 >
                   <div className="flex items-center justify-between">
-                    <strong className="text-[#302A28]">{sess.customerName}</strong>
-                    <span className="rounded-full bg-[#E8DCCE] px-2 py-0.5 text-[10px] font-semibold text-[#765747]">
+                    <strong className="text-[#3A2623]">{sess.customerName}</strong>
+                    <span className="rounded-full bg-[#E8DCCE] px-2 py-0.5 text-[10px] font-semibold text-[#9E727F]">
                       {sess.customerTier}
                     </span>
                   </div>
@@ -180,14 +180,14 @@ export const ConsultantWorkspacePage: React.FC = () => {
                           ? 'bg-[#EBF5EF] text-[#1F6B43]'
                           : sess.status === 'queued'
                             ? 'bg-[#FEF5E6] text-[#9A5B13]'
-                            : 'bg-[#EFE6DC] text-[#6E635E]'
+                            : 'bg-[#F3E9E1] text-[#7A655E]'
                       }`}
                     >
                       {sess.status === 'queued' ? `Antre ${sess.waitMinutes}m` : sess.status}
                     </span>
-                    <span className="text-[10.5px] text-[#743E49]">{sess.topic}</span>
+                    <span className="text-[10.5px] text-[#B86B78]">{sess.topic}</span>
                   </div>
-                  <p className="mt-1.5 truncate text-[11px] text-[#6E635E]">{lastMsg?.text}</p>
+                  <p className="mt-1.5 truncate text-[11px] text-[#7A655E]">{lastMsg?.text}</p>
                   {sess.status === 'queued' && (
                     <button
                       type="button"
@@ -196,7 +196,7 @@ export const ConsultantWorkspacePage: React.FC = () => {
                         acceptQueuedChat(sess.id, currentConsultant.id);
                         setSelectedSessionId(sess.id);
                       }}
-                      className="mt-2 w-full rounded-lg bg-[#743E49] py-1.5 text-[11px] font-semibold text-white"
+                      className="mt-2 w-full rounded-lg bg-[#B86B78] py-1.5 text-[11px] font-semibold text-white"
                     >
                       Terima Percakapan
                     </button>
@@ -208,31 +208,31 @@ export const ConsultantWorkspacePage: React.FC = () => {
         </section>
 
         {/* PANE 2: LIVE CHAT + HANDOVER + HIDDEN INTERNAL NOTES */}
-        <section className="flex h-[calc(100dvh-110px)] flex-col overflow-hidden rounded-xl border border-[#E6DDD3] bg-white xl:col-span-5">
+        <section className="flex h-[calc(100dvh-110px)] flex-col overflow-hidden rounded-xl border border-[#EADCD1] bg-white xl:col-span-5">
           {activeSession && (
             <>
-              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#E6DDD3] px-4 py-3">
+              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#EADCD1] px-4 py-3">
                 <div>
                   <div className="flex items-center gap-2 text-sm font-bold">
                     {activeSession.customerName}
-                    <span className="rounded-full bg-[#E8DCCE] px-2 py-0.5 text-[10px] text-[#765747]">
+                    <span className="rounded-full bg-[#E8DCCE] px-2 py-0.5 text-[10px] text-[#9E727F]">
                       {activeSession.topic}
                     </span>
                   </div>
-                  <div className="text-[11px] text-[#6E635E]">{activeSession.previousSummary}</div>
+                  <div className="text-[11px] text-[#7A655E]">{activeSession.previousSummary}</div>
                 </div>
                 <div className="flex gap-1.5">
                   <button
                     type="button"
                     onClick={() => handoverChat(activeSession.id, 'cons-nadia')}
-                    className="rounded-lg border border-[#E6DDD3] px-2.5 py-1.5 text-[11px] font-semibold hover:bg-[#FAF8F5]"
+                    className="rounded-lg border border-[#EADCD1] px-2.5 py-1.5 text-[11px] font-semibold hover:bg-[#FBF7F2]"
                   >
                     Handover ke Nadia
                   </button>
                   <button
                     type="button"
                     onClick={() => endConsultation(activeSession.id, 'Edukasi & Rekomendasi Produk')}
-                    className="rounded-lg bg-[#743E49] px-3 py-1.5 text-[11px] font-semibold text-white"
+                    className="rounded-lg bg-[#B86B78] px-3 py-1.5 text-[11px] font-semibold text-white"
                   >
                     Akhiri Sesi
                   </button>
@@ -252,15 +252,15 @@ export const ConsultantWorkspacePage: React.FC = () => {
                     }`}
                   >
                     {m.sender === 'system' ? (
-                      <span className="rounded-full bg-[#E8DCCE] px-3 py-1 text-[10.5px] font-semibold text-[#765747]">
+                      <span className="rounded-full bg-[#E8DCCE] px-3 py-1 text-[10.5px] font-semibold text-[#9E727F]">
                         {m.text}
                       </span>
                     ) : (
                       <div
                         className={`max-w-[85%] rounded-2xl px-3.5 py-2.5 text-xs leading-relaxed ${
                           m.sender === 'consultant'
-                            ? 'rounded-br-sm bg-[#743E49] text-white'
-                            : 'rounded-bl-sm border border-[#E6DDD3] bg-white text-[#302A28]'
+                            ? 'rounded-br-sm bg-[#B86B78] text-white'
+                            : 'rounded-bl-sm border border-[#EADCD1] bg-white text-[#3A2623]'
                         }`}
                       >
                         {m.text}
@@ -294,19 +294,19 @@ export const ConsultantWorkspacePage: React.FC = () => {
                   value={noteDraft || activeSession.internalNotes}
                   onChange={(e) => setNoteDraft(e.target.value)}
                   placeholder="Tulis catatan internal untuk tindak lanjut / handover..."
-                  className="mt-1.5 w-full rounded-lg border border-[#EBC687] bg-white/90 p-2 text-[11.5px] text-[#302A28] outline-none"
+                  className="mt-1.5 w-full rounded-lg border border-[#EBC687] bg-white/90 p-2 text-[11.5px] text-[#3A2623] outline-none"
                 />
               </div>
 
               {/* Quick Replies & Send */}
-              <div className="border-t border-[#E6DDD3] bg-white p-3">
+              <div className="border-t border-[#EADCD1] bg-white p-3">
                 <div className="mb-2 flex flex-wrap gap-1.5">
                   {quickReplies.map((qr, i) => (
                     <button
                       key={i}
                       type="button"
                       onClick={() => setReplyText(qr)}
-                      className="rounded-full border border-[#E6DDD3] bg-[#FAF8F5] px-2.5 py-0.5 text-[10px] font-medium text-[#554C47] hover:border-[#743E49]"
+                      className="rounded-full border border-[#EADCD1] bg-[#FBF7F2] px-2.5 py-0.5 text-[10px] font-medium text-[#554C47] hover:border-[#B86B78]"
                     >
                       Quick Reply #{i + 1}
                     </button>
@@ -326,11 +326,11 @@ export const ConsultantWorkspacePage: React.FC = () => {
                     value={replyText}
                     onChange={(e) => setReplyText(e.target.value)}
                     placeholder="Balas sesuai konteks pertanyaan & data produk terverifikasi..."
-                    className="flex-1 rounded-lg border border-[#E6DDD3] bg-[#FAF8F5] px-3 py-2 text-xs outline-none focus:border-[#743E49]"
+                    className="flex-1 rounded-lg border border-[#EADCD1] bg-[#FBF7F2] px-3 py-2 text-xs outline-none focus:border-[#B86B78]"
                   />
                   <button
                     type="submit"
-                    className="inline-flex items-center gap-1 rounded-lg bg-[#743E49] px-4 py-2 text-xs font-semibold text-white"
+                    className="inline-flex items-center gap-1 rounded-lg bg-[#B86B78] px-4 py-2 text-xs font-semibold text-white"
                   >
                     <Send className="h-3.5 w-3.5" /> Kirim
                   </button>
@@ -343,10 +343,10 @@ export const ConsultantWorkspacePage: React.FC = () => {
         {/* PANE 3: CONSENT-GATED CUSTOMER SUMMARY + LIVE PRODUCT CATALOG PANEL */}
         <section className="flex h-[calc(100dvh-110px)] flex-col gap-3 xl:col-span-4">
           {/* Consent-Gated Beauty Profile */}
-          <div className="rounded-xl border border-[#E6DDD3] bg-white p-4 text-xs">
+          <div className="rounded-xl border border-[#EADCD1] bg-white p-4 text-xs">
             <div className="flex items-center justify-between">
               <strong className="inline-flex items-center gap-1.5">
-                <UserCheck className="h-4 w-4 text-[#743E49]" /> Beauty Profile Customer
+                <UserCheck className="h-4 w-4 text-[#B86B78]" /> Beauty Profile Customer
               </strong>
               <span
                 className={`rounded-full px-2.5 py-0.5 text-[10px] font-bold ${
@@ -360,36 +360,36 @@ export const ConsultantWorkspacePage: React.FC = () => {
             </div>
             {activeSession?.beautyProfileShared ? (
               <div className="mt-3 grid grid-cols-2 gap-2">
-                <div className="rounded-lg bg-[#FAF8F5] p-2">
-                  <div className="text-[10px] text-[#6E635E]">Skin Type</div>
+                <div className="rounded-lg bg-[#FBF7F2] p-2">
+                  <div className="text-[10px] text-[#7A655E]">Skin Type</div>
                   <strong>{beautyProfile.skinType}</strong>
                 </div>
-                <div className="rounded-lg bg-[#FAF8F5] p-2">
-                  <div className="text-[10px] text-[#6E635E]">Tone &amp; Undertone</div>
+                <div className="rounded-lg bg-[#FBF7F2] p-2">
+                  <div className="text-[10px] text-[#7A655E]">Tone &amp; Undertone</div>
                   <strong>{beautyProfile.skinTone} · {beautyProfile.undertone}</strong>
                 </div>
-                <div className="col-span-2 rounded-lg bg-[#FAF8F5] p-2">
-                  <div className="text-[10px] text-[#6E635E]">Skin Concern &amp; Catatan</div>
+                <div className="col-span-2 rounded-lg bg-[#FBF7F2] p-2">
+                  <div className="text-[10px] text-[#7A655E]">Skin Concern &amp; Catatan</div>
                   <strong>{beautyProfile.skinConcerns.join(', ')}</strong> — {beautyProfile.notes}
                 </div>
               </div>
             ) : (
-              <p className="mt-2 text-[11px] text-[#6E635E]">
+              <p className="mt-2 text-[11px] text-[#7A655E]">
                 Customer belum menyetujui pembagian Beauty Profile. Minta konfirmasi atau tanyakan kebutuhan kulit secara sopan di chat.
               </p>
             )}
           </div>
 
           {/* Product Catalog Side Panel */}
-          <div className="flex flex-1 flex-col overflow-hidden rounded-xl border border-[#E6DDD3] bg-white p-4">
+          <div className="flex flex-1 flex-col overflow-hidden rounded-xl border border-[#EADCD1] bg-white p-4">
             <div className="mb-2 flex items-center justify-between">
               <strong className="inline-flex items-center gap-1.5 text-xs">
-                <ShieldCheck className="h-4 w-4 text-[#743E49]" /> Katalog Produk &amp; Kirim Kartu
+                <ShieldCheck className="h-4 w-4 text-[#B86B78]" /> Katalog Produk &amp; Kirim Kartu
               </strong>
               <span className="text-[10.5px] font-semibold text-[#1F6B43]">Stok Live</span>
             </div>
-            <div className="mb-3 flex items-center gap-2 rounded-lg border border-[#E6DDD3] bg-[#FAF8F5] px-2.5 py-1.5">
-              <Search className="h-3.5 w-3.5 text-[#6E635E]" />
+            <div className="mb-3 flex items-center gap-2 rounded-lg border border-[#EADCD1] bg-[#FBF7F2] px-2.5 py-1.5">
+              <Search className="h-3.5 w-3.5 text-[#7A655E]" />
               <input
                 type="search"
                 value={catalogSearch}
@@ -403,19 +403,19 @@ export const ConsultantWorkspacePage: React.FC = () => {
               {catalogFiltered.map((p) => {
                 const v = p.variants[0];
                 return (
-                  <div key={p.id} className="flex items-center gap-3 rounded-xl border border-[#EFE6DC] p-2.5 text-xs">
+                  <div key={p.id} className="flex items-center gap-3 rounded-xl border border-[#F3E9E1] p-2.5 text-xs">
                     <img
                       src={p.images[0]}
                       alt={p.name}
-                      className="h-12 w-12 shrink-0 rounded-lg bg-[#FAF6F0] object-contain p-1"
+                      className="h-12 w-12 shrink-0 rounded-lg bg-[#FBF7F2] object-contain p-1"
                     />
                     <div className="min-w-0 flex-1">
-                      <div className="truncate font-bold text-[#302A28]">{p.name}</div>
-                      <div className="truncate text-[10.5px] text-[#6E635E]">
+                      <div className="truncate font-bold text-[#3A2623]">{p.name}</div>
+                      <div className="truncate text-[10.5px] text-[#7A655E]">
                         {v.label} · {p.keyIngredients.slice(0, 2).join(', ')} · Stok {v.stockAvailable}
                       </div>
                       <div className="mt-1 flex items-center justify-between">
-                        <strong className="tnum text-[#743E49]">{formatIDR(v.price)}</strong>
+                        <strong className="tnum text-[#B86B78]">{formatIDR(v.price)}</strong>
                         <button
                           type="button"
                           onClick={() =>
@@ -427,7 +427,7 @@ export const ConsultantWorkspacePage: React.FC = () => {
                               { productId: p.id, variantId: v.id }
                             )
                           }
-                          className="inline-flex items-center gap-1 rounded-md border border-[#743E49] px-2.5 py-1 text-[10.5px] font-semibold text-[#743E49] hover:bg-[#F4EAEC]"
+                          className="inline-flex items-center gap-1 rounded-md border border-[#B86B78] px-2.5 py-1 text-[10.5px] font-semibold text-[#B86B78] hover:bg-[#FCF3F5]"
                         >
                           <MessageCircle className="h-3 w-3" /> Kirim Kartu
                         </button>
@@ -437,7 +437,7 @@ export const ConsultantWorkspacePage: React.FC = () => {
                 );
               })}
             </div>
-            <div className="mt-2 flex items-center gap-1.5 border-t border-[#EFE6DC] pt-2 text-[10px] text-[#6E635E]">
+            <div className="mt-2 flex items-center gap-1.5 border-t border-[#F3E9E1] pt-2 text-[10px] text-[#7A655E]">
               <CheckCircle2 className="h-3.5 w-3.5 text-[#1F6B43]" />
               Sertifikasi Anda: {currentConsultant.certification} ({currentConsultant.issuer})
             </div>

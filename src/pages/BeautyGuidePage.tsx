@@ -140,15 +140,15 @@ export const BeautyGuidePage: React.FC = () => {
   return (
     <div className="ranum-container space-y-10 py-8">
       {/* Header */}
-      <div className="flex flex-wrap items-end justify-between gap-4 border-b border-[#E5D9CC] pb-5">
+      <div className="flex flex-wrap items-end justify-between gap-4 border-b border-[#EADCD1] pb-5">
         <div>
-          <div className="text-[11px] font-bold uppercase tracking-[0.14em] text-[#765747]">
+          <div className="text-[11px] font-bold uppercase tracking-[0.14em] text-[#9E727F]">
             Beauty Discovery · Edukasi Non-Medis
           </div>
-          <h1 className="font-editorial text-4xl font-semibold text-[#302A28] sm:text-5xl">
+          <h1 className="font-editorial text-4xl font-semibold text-[#3A2623] sm:text-5xl">
             Beauty Guide: Skin Type Quiz, Routine Builder &amp; Journal
           </h1>
-          <p className="mt-1 text-xs text-[#6E635E] sm:text-sm">
+          <p className="mt-1 text-xs text-[#7A655E] sm:text-sm">
             Kenali indikasi karakteristik kulit, susun rutinitas pagi &amp; malam yang aman, dan catat pengalaman perawatanmu secara privat.
           </p>
         </div>
@@ -158,22 +158,22 @@ export const BeautyGuidePage: React.FC = () => {
       <div className="grid gap-6 xl:grid-cols-12">
         {/* 1. SKIN TYPE QUIZ */}
         <Reveal className="flex xl:col-span-4">
-        <section className="flex w-full flex-col justify-between rounded-[24px] border border-[#E5D9CC] bg-white p-6">
+        <section className="flex w-full flex-col justify-between rounded-[24px] border border-[#EADCD1] bg-white p-6">
           <div className="space-y-4">
             <div className="flex items-center justify-between text-xs">
-              <span className="font-bold uppercase tracking-wider text-[#743E49]">1. Skin Type Quiz</span>
-              <span className="font-mono text-[#6E635E]">
+              <span className="font-bold uppercase tracking-wider text-[#B86B78]">1. Skin Type Quiz</span>
+              <span className="font-mono text-[#7A655E]">
                 Langkah {stepIdx + 1} / {QUIZ_QUESTIONS.length}
               </span>
             </div>
             <div className="h-1.5 overflow-hidden rounded-full bg-[#E8DCCE]">
               <div
-                className="h-full rounded-full bg-[#743E49] transition-all"
+                className="h-full rounded-full bg-[#B86B78] transition-all"
                 style={{ width: `${((stepIdx + 1) / QUIZ_QUESTIONS.length) * 100}%` }}
               />
             </div>
 
-            <h2 className="font-editorial text-2xl font-semibold leading-snug text-[#302A28]">
+            <h2 className="font-editorial text-2xl font-semibold leading-snug text-[#3A2623]">
               {currentQuestion.question}
             </h2>
 
@@ -188,15 +188,15 @@ export const BeautyGuidePage: React.FC = () => {
                     onClick={() => setAnswers((prev) => ({ ...prev, [currentQuestion.id]: idx }))}
                     className={`flex w-full items-center gap-3 rounded-xl border px-3.5 py-2.5 text-left text-xs transition-colors ${
                       selected
-                        ? 'border-[#743E49] bg-[#F4EAEC] font-semibold text-[#5C2E38]'
+                        ? 'border-[#B86B78] bg-[#FCF3F5] font-semibold text-[#9B515F]'
                         : isUnsure
-                          ? 'border-dashed border-[#B99A83] bg-[#FAF8F5] text-[#765747]'
-                          : 'border-[#E5D9CC] bg-white text-[#302A28] hover:border-[#B99A83]'
+                          ? 'border-dashed border-[#B99A83] bg-[#FBF7F2] text-[#9E727F]'
+                          : 'border-[#EADCD1] bg-white text-[#3A2623] hover:border-[#B99A83]'
                     }`}
                   >
                     <span
                       className={`h-4 w-4 shrink-0 rounded-full border ${
-                        selected ? 'border-4 border-[#743E49] bg-white' : 'border-[#B99A83]'
+                        selected ? 'border-4 border-[#B86B78] bg-white' : 'border-[#B99A83]'
                       }`}
                     />
                     {opt.label}
@@ -210,7 +210,7 @@ export const BeautyGuidePage: React.FC = () => {
                 type="button"
                 disabled={stepIdx === 0}
                 onClick={() => setStepIdx((s) => Math.max(0, s - 1))}
-                className="rounded-lg border border-[#E5D9CC] px-3 py-1.5 text-xs font-semibold disabled:opacity-40"
+                className="rounded-lg border border-[#EADCD1] px-3 py-1.5 text-xs font-semibold disabled:opacity-40"
               >
                 &larr; Sebelumnya
               </button>
@@ -218,7 +218,7 @@ export const BeautyGuidePage: React.FC = () => {
                 type="button"
                 disabled={stepIdx === QUIZ_QUESTIONS.length - 1}
                 onClick={() => setStepIdx((s) => Math.min(QUIZ_QUESTIONS.length - 1, s + 1))}
-                className="rounded-lg bg-[#302A28] px-3.5 py-1.5 text-xs font-semibold text-white disabled:opacity-40"
+                className="rounded-lg bg-[#3A2623] px-3.5 py-1.5 text-xs font-semibold text-white disabled:opacity-40"
               >
                 Lanjut &rarr;
               </button>
@@ -226,20 +226,20 @@ export const BeautyGuidePage: React.FC = () => {
           </div>
 
           {/* Non-diagnostic indication & Consent */}
-          <div className="mt-6 space-y-3 rounded-xl border border-[#E5D9CC] bg-[#FAF7F3] p-4">
+          <div className="mt-6 space-y-3 rounded-xl border border-[#EADCD1] bg-[#FBF7F2] p-4">
             <div className="flex items-center justify-between">
-              <span className="text-[11px] font-bold uppercase text-[#765747]">Indikasi Karakteristik</span>
-              <span className="rounded-full bg-[#E8DCCE] px-2.5 py-0.5 text-[10px] font-semibold text-[#765747]">
+              <span className="text-[11px] font-bold uppercase text-[#9E727F]">Indikasi Karakteristik</span>
+              <span className="rounded-full bg-[#E8DCCE] px-2.5 py-0.5 text-[10px] font-semibold text-[#9E727F]">
                 Bukan Diagnosis Medis
               </span>
             </div>
-            <div className="text-sm font-bold text-[#302A28]">
+            <div className="text-sm font-bold text-[#3A2623]">
               {quizResult.skinType} · {quizResult.concerns.join(', ')}
             </div>
-            <p className="text-[11px] leading-relaxed text-[#6E635E]">
+            <p className="text-[11px] leading-relaxed text-[#7A655E]">
               Hasil berbasis aturan karakteristik kulit untuk membantu rekomendasi kategori produk, tidak menggantikan pemeriksaan dokter kulit.
             </p>
-            <label className="flex cursor-pointer items-center gap-2 text-[11.5px] text-[#302A28]">
+            <label className="flex cursor-pointer items-center gap-2 text-[11.5px] text-[#3A2623]">
               <input
                 type="checkbox"
                 checked={saveConsent}
@@ -265,7 +265,7 @@ export const BeautyGuidePage: React.FC = () => {
                   skinConcerns: quizResult.concerns,
                 });
               }}
-              className="w-full rounded-xl bg-[#743E49] py-2.5 text-xs font-semibold text-white hover:bg-[#5C2E38]"
+              className="w-full rounded-xl bg-[#B86B78] py-2.5 text-xs font-semibold text-white hover:bg-[#9B515F]"
             >
               Simpan ke Beauty Profile
             </button>
@@ -275,21 +275,21 @@ export const BeautyGuidePage: React.FC = () => {
 
         {/* 2. SKINCARE ROUTINE BUILDER (AM & PM) */}
         <Reveal delayMs={80} className="flex xl:col-span-5">
-        <section className="flex w-full flex-col justify-between rounded-[24px] border border-[#E5D9CC] bg-white p-6">
+        <section className="flex w-full flex-col justify-between rounded-[24px] border border-[#EADCD1] bg-white p-6">
           <div className="space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div>
-                <div className="text-[11px] font-bold uppercase tracking-wider text-[#743E49]">
+                <div className="text-[11px] font-bold uppercase tracking-wider text-[#B86B78]">
                   2. Skincare Routine Builder
                 </div>
-                <h2 className="font-editorial text-2xl font-semibold text-[#302A28]">
+                <h2 className="font-editorial text-2xl font-semibold text-[#3A2623]">
                   Rutinitas Pagi &amp; Malam Personal
                 </h2>
               </div>
               <button
                 type="button"
                 onClick={addRoutineToCart}
-                className="inline-flex items-center gap-1.5 rounded-lg bg-[#743E49] px-3.5 py-2 text-xs font-semibold text-white hover:bg-[#5C2E38]"
+                className="inline-flex items-center gap-1.5 rounded-lg bg-[#B86B78] px-3.5 py-2 text-xs font-semibold text-white hover:bg-[#9B515F]"
               >
                 <ShoppingBag className="h-3.5 w-3.5" /> + Keranjang Rutinitas
               </button>
@@ -297,12 +297,12 @@ export const BeautyGuidePage: React.FC = () => {
 
             <div className="grid gap-4 md:grid-cols-2">
               {/* AM Column */}
-              <div className="rounded-xl border border-[#E5D9CC] bg-[#FAF8F5] p-3.5">
-                <div className="mb-3 flex items-center justify-between border-b border-[#E5D9CC] pb-2 text-xs font-bold text-[#302A28]">
+              <div className="rounded-xl border border-[#EADCD1] bg-[#FBF7F2] p-3.5">
+                <div className="mb-3 flex items-center justify-between border-b border-[#EADCD1] pb-2 text-xs font-bold text-[#3A2623]">
                   <span className="inline-flex items-center gap-1.5">
                     <Sun className="h-4 w-4 text-[#D99B43]" /> Rutinitas Pagi (AM)
                   </span>
-                  <span className="text-[#765747]">{amSteps.length} Langkah</span>
+                  <span className="text-[#9E727F]">{amSteps.length} Langkah</span>
                 </div>
                 <div className="space-y-2">
                   {amSteps.map((step, idx) => {
@@ -312,12 +312,12 @@ export const BeautyGuidePage: React.FC = () => {
                       <div
                         key={step.id}
                         className={`flex items-center gap-2.5 rounded-xl border bg-white p-2.5 ${
-                          isSunscreen ? 'border-[#743E49]' : 'border-[#EFE6DC]'
+                          isSunscreen ? 'border-[#B86B78]' : 'border-[#F3E9E1]'
                         }`}
                       >
                         <span
                           className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full font-mono text-[10.5px] font-bold ${
-                            isSunscreen ? 'bg-[#743E49] text-white' : 'bg-[#E8DCCE] text-[#765747]'
+                            isSunscreen ? 'bg-[#B86B78] text-white' : 'bg-[#E8DCCE] text-[#9E727F]'
                           }`}
                         >
                           {idx + 1}
@@ -326,23 +326,23 @@ export const BeautyGuidePage: React.FC = () => {
                           <img
                             src={p.images[0]}
                             alt={p.name}
-                            className="h-9 w-9 shrink-0 rounded-md bg-[#FAF6F0] object-contain p-0.5"
+                            className="h-9 w-9 shrink-0 rounded-md bg-[#FBF7F2] object-contain p-0.5"
                           />
                         )}
                         <div className="min-w-0 flex-1">
-                          <div className="text-[10px] font-bold uppercase text-[#6E635E]">
+                          <div className="text-[10px] font-bold uppercase text-[#7A655E]">
                             {step.stepType} {step.optional ? '(Opsional)' : ''}
                           </div>
-                          <div className="truncate text-xs font-semibold text-[#302A28]">{p?.name}</div>
+                          <div className="truncate text-xs font-semibold text-[#3A2623]">{p?.name}</div>
                           {step.note && (
-                            <div className="text-[10px] font-bold text-[#743E49]">★ {step.note}</div>
+                            <div className="text-[10px] font-bold text-[#B86B78]">★ {step.note}</div>
                           )}
                         </div>
                         <div className="flex flex-col gap-0.5">
-                          <button type="button" onClick={() => moveStep(step.id, -1)} aria-label="Naikkan urutan" className="text-[#6E635E] hover:text-[#302A28]">
+                          <button type="button" onClick={() => moveStep(step.id, -1)} aria-label="Naikkan urutan" className="text-[#7A655E] hover:text-[#3A2623]">
                             <ArrowUp className="h-3 w-3" />
                           </button>
-                          <button type="button" onClick={() => moveStep(step.id, 1)} aria-label="Turunkan urutan" className="text-[#6E635E] hover:text-[#302A28]">
+                          <button type="button" onClick={() => moveStep(step.id, 1)} aria-label="Turunkan urutan" className="text-[#7A655E] hover:text-[#3A2623]">
                             <ArrowDown className="h-3 w-3" />
                           </button>
                           <button type="button" onClick={() => removeStep(step.id)} aria-label="Hapus langkah" className="text-[#A32A38]">
@@ -356,12 +356,12 @@ export const BeautyGuidePage: React.FC = () => {
               </div>
 
               {/* PM Column */}
-              <div className="rounded-xl border border-[#E5D9CC] bg-[#FAF8F5] p-3.5">
-                <div className="mb-3 flex items-center justify-between border-b border-[#E5D9CC] pb-2 text-xs font-bold text-[#302A28]">
+              <div className="rounded-xl border border-[#EADCD1] bg-[#FBF7F2] p-3.5">
+                <div className="mb-3 flex items-center justify-between border-b border-[#EADCD1] pb-2 text-xs font-bold text-[#3A2623]">
                   <span className="inline-flex items-center gap-1.5">
-                    <Moon className="h-4 w-4 text-[#743E49]" /> Rutinitas Malam (PM)
+                    <Moon className="h-4 w-4 text-[#B86B78]" /> Rutinitas Malam (PM)
                   </span>
-                  <span className="text-[#765747]">{pmSteps.length} Langkah</span>
+                  <span className="text-[#9E727F]">{pmSteps.length} Langkah</span>
                 </div>
                 <div className="space-y-2">
                   {pmSteps.map((step, idx) => {
@@ -371,12 +371,12 @@ export const BeautyGuidePage: React.FC = () => {
                       <div
                         key={step.id}
                         className={`flex items-center gap-2.5 rounded-xl border bg-white p-2.5 ${
-                          isExf ? 'border-[#D99B43]' : 'border-[#EFE6DC]'
+                          isExf ? 'border-[#D99B43]' : 'border-[#F3E9E1]'
                         }`}
                       >
                         <span
                           className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full font-mono text-[10.5px] font-bold ${
-                            isExf ? 'bg-[#FEF5E6] text-[#9A5B13]' : 'bg-[#E8DCCE] text-[#765747]'
+                            isExf ? 'bg-[#FEF5E6] text-[#9A5B13]' : 'bg-[#E8DCCE] text-[#9E727F]'
                           }`}
                         >
                           {idx + 1}
@@ -385,26 +385,26 @@ export const BeautyGuidePage: React.FC = () => {
                           <img
                             src={p.images[0]}
                             alt={p.name}
-                            className="h-9 w-9 shrink-0 rounded-md bg-[#FAF6F0] object-contain p-0.5"
+                            className="h-9 w-9 shrink-0 rounded-md bg-[#FBF7F2] object-contain p-0.5"
                           />
                         )}
                         <div className="min-w-0 flex-1">
-                          <div className="text-[10px] font-bold uppercase text-[#6E635E]">
+                          <div className="text-[10px] font-bold uppercase text-[#7A655E]">
                             {step.stepType} {step.optional ? '(Opsional)' : ''}
                           </div>
-                          <div className="truncate text-xs font-semibold text-[#302A28]">{p?.name}</div>
+                          <div className="truncate text-xs font-semibold text-[#3A2623]">{p?.name}</div>
                           {step.scheduleTag && (
                             <div className="text-[10px] font-bold text-[#9A5B13]">{step.scheduleTag}</div>
                           )}
                           {step.note && !step.scheduleTag && (
-                            <div className="text-[10px] text-[#6E635E]">{step.note}</div>
+                            <div className="text-[10px] text-[#7A655E]">{step.note}</div>
                           )}
                         </div>
                         <div className="flex flex-col gap-0.5">
-                          <button type="button" onClick={() => moveStep(step.id, -1)} aria-label="Naikkan urutan" className="text-[#6E635E] hover:text-[#302A28]">
+                          <button type="button" onClick={() => moveStep(step.id, -1)} aria-label="Naikkan urutan" className="text-[#7A655E] hover:text-[#3A2623]">
                             <ArrowUp className="h-3 w-3" />
                           </button>
-                          <button type="button" onClick={() => moveStep(step.id, 1)} aria-label="Turunkan urutan" className="text-[#6E635E] hover:text-[#302A28]">
+                          <button type="button" onClick={() => moveStep(step.id, 1)} aria-label="Turunkan urutan" className="text-[#7A655E] hover:text-[#3A2623]">
                             <ArrowDown className="h-3 w-3" />
                           </button>
                           <button type="button" onClick={() => removeStep(step.id)} aria-label="Hapus langkah" className="text-[#A32A38]">
@@ -419,8 +419,8 @@ export const BeautyGuidePage: React.FC = () => {
             </div>
           </div>
 
-          <div className="mt-4 flex items-start gap-2.5 rounded-xl bg-[#E8DCCE]/80 p-3.5 text-xs text-[#302A28]">
-            <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-[#743E49]" />
+          <div className="mt-4 flex items-start gap-2.5 rounded-xl bg-[#E8DCCE]/80 p-3.5 text-xs text-[#3A2623]">
+            <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-[#B86B78]" />
             <div>
               <strong>Panduan Kombinasi Bahan Aktif:</strong> Jangan memakai semua produk sekaligus. Hindari menggabungkan exfoliator (AHA/BHA/PHA) dengan retinoid di malam yang sama. Sunscreen wajib digunakan pada pagi hari.
             </div>
@@ -430,18 +430,18 @@ export const BeautyGuidePage: React.FC = () => {
 
         {/* 3. BEAUTY JOURNAL */}
         <Reveal delayMs={150} className="flex xl:col-span-3">
-        <section className="flex w-full flex-col justify-between rounded-[24px] border border-[#E5D9CC] bg-white p-6">
+        <section className="flex w-full flex-col justify-between rounded-[24px] border border-[#EADCD1] bg-white p-6">
           <div className="space-y-4">
             <div className="flex items-center justify-between">
               <div>
-                <div className="text-[11px] font-bold uppercase tracking-wider text-[#743E49]">3. Beauty Journal</div>
-                <h2 className="font-editorial text-2xl font-semibold text-[#302A28]">Catatan Pribadi</h2>
+                <div className="text-[11px] font-bold uppercase tracking-wider text-[#B86B78]">3. Beauty Journal</div>
+                <h2 className="font-editorial text-2xl font-semibold text-[#3A2623]">Catatan Pribadi</h2>
               </div>
               <button
                 type="button"
                 onClick={() => setReminderEnabled((r) => !r)}
                 className={`rounded-full px-2.5 py-1 text-[10.5px] font-bold ${
-                  reminderEnabled ? 'bg-[#EBF5EF] text-[#1F6B43]' : 'bg-[#E8DCCE] text-[#765747]'
+                  reminderEnabled ? 'bg-[#EBF5EF] text-[#1F6B43]' : 'bg-[#E8DCCE] text-[#9E727F]'
                 }`}
               >
                 Pengingat: {reminderEnabled ? '07:00 & 21:00' : 'Off'}
@@ -449,7 +449,7 @@ export const BeautyGuidePage: React.FC = () => {
             </div>
 
             <form
-              className="space-y-2.5 rounded-xl border border-[#EFE6DC] bg-[#FAF8F5] p-3"
+              className="space-y-2.5 rounded-xl border border-[#F3E9E1] bg-[#FBF7F2] p-3"
               onSubmit={(e) => {
                 e.preventDefault();
                 if (!journalNote.trim()) return;
@@ -471,23 +471,23 @@ export const BeautyGuidePage: React.FC = () => {
                 value={journalNote}
                 onChange={(e) => setJournalNote(e.target.value)}
                 placeholder="Catat perubahan kulit yang kamu amati hari ini..."
-                className="w-full rounded-lg border border-[#E5D9CC] bg-white p-2.5 text-xs outline-none focus:border-[#743E49]"
+                className="w-full rounded-lg border border-[#EADCD1] bg-white p-2.5 text-xs outline-none focus:border-[#B86B78]"
               />
-              <label className="flex cursor-pointer items-start gap-2 text-[11px] text-[#5C514B]">
+              <label className="flex cursor-pointer items-start gap-2 text-[11px] text-[#7A655E]">
                 <input
                   type="checkbox"
                   checked={journalPhotoConsent}
                   onChange={(e) => setJournalPhotoConsent(e.target.checked)}
-                  className="mt-0.5 h-3.5 w-3.5 accent-[#743E49]"
+                  className="mt-0.5 h-3.5 w-3.5 accent-[#B86B78]"
                 />
                 <span>
-                  <Lock className="mr-1 inline h-3 w-3 text-[#743E49]" />
+                  <Lock className="mr-1 inline h-3 w-3 text-[#B86B78]" />
                   Izin simpan foto kulit pribadi (opsional &amp; sensitif, privat hanya untuk saya)
                 </span>
               </label>
               <button
                 type="submit"
-                className="inline-flex w-full items-center justify-center gap-1.5 rounded-lg bg-[#302A28] py-2 text-xs font-semibold text-white"
+                className="inline-flex w-full items-center justify-center gap-1.5 rounded-lg bg-[#3A2623] py-2 text-xs font-semibold text-white"
               >
                 <Plus className="h-3.5 w-3.5" /> Simpan Catatan Jurnal
               </button>
@@ -495,10 +495,10 @@ export const BeautyGuidePage: React.FC = () => {
 
             <div className="max-h-72 space-y-2.5 overflow-y-auto pr-1">
               {journalEntries.length === 0 ? (
-                <p className="text-center text-xs text-[#6E635E]">Belum ada catatan jurnal tersimpan.</p>
+                <p className="text-center text-xs text-[#7A655E]">Belum ada catatan jurnal tersimpan.</p>
               ) : (
                 journalEntries.map((jr) => (
-                  <div key={jr.id} className="rounded-xl border border-[#EFE6DC] p-3 text-xs">
+                  <div key={jr.id} className="rounded-xl border border-[#F3E9E1] p-3 text-xs">
                     <div className="flex items-center justify-between">
                       <strong>
                         {jr.date} · {jr.dayLabel}
@@ -507,15 +507,15 @@ export const BeautyGuidePage: React.FC = () => {
                         AM ✓ · PM ✓
                       </span>
                     </div>
-                    <p className="mt-1.5 leading-relaxed text-[#5C514B]">&ldquo;{jr.note}&rdquo;</p>
+                    <p className="mt-1.5 leading-relaxed text-[#7A655E]">&ldquo;{jr.note}&rdquo;</p>
                   </div>
                 ))
               )}
             </div>
           </div>
 
-          <div className="mt-4 flex items-center justify-between border-t border-[#EFE6DC] pt-3 text-[11px]">
-            <span className="text-[#6E635E]">Profil aktif: {beautyProfile.skinType ?? 'Belum diatur'}</span>
+          <div className="mt-4 flex items-center justify-between border-t border-[#F3E9E1] pt-3 text-[11px]">
+            <span className="text-[#7A655E]">Profil aktif: {beautyProfile.skinType ?? 'Belum diatur'}</span>
             {journalEntries.length > 0 && (
               <button
                 type="button"
@@ -535,8 +535,8 @@ export const BeautyGuidePage: React.FC = () => {
       {/* Beauty Articles */}
       <section className="space-y-4">
         <div className="flex items-center gap-2">
-          <BookOpen className="h-5 w-5 text-[#743E49]" />
-          <h2 className="font-editorial text-3xl font-semibold text-[#302A28]">Artikel Edukasi Kecantikan</h2>
+          <BookOpen className="h-5 w-5 text-[#B86B78]" />
+          <h2 className="font-editorial text-3xl font-semibold text-[#3A2623]">Artikel Edukasi Kecantikan</h2>
         </div>
         <div className="grid gap-5 md:grid-cols-3">
           {articles
@@ -544,23 +544,23 @@ export const BeautyGuidePage: React.FC = () => {
             .map((art) => {
               const expanded = selectedArticleId === art.id;
               return (
-                <article key={art.id} className="flex flex-col justify-between rounded-2xl border border-[#E5D9CC] bg-white p-5">
+                <article key={art.id} className="flex flex-col justify-between rounded-2xl border border-[#EADCD1] bg-white p-5">
                   <div>
-                    <div className="flex justify-between text-[11px] font-semibold text-[#765747]">
+                    <div className="flex justify-between text-[11px] font-semibold text-[#9E727F]">
                       <span>{art.category}</span>
                       <span>{art.readMinutes} mnt baca · {art.publishedAt}</span>
                     </div>
-                    <h3 className="mt-2 font-editorial text-2xl font-semibold leading-snug text-[#302A28]">
+                    <h3 className="mt-2 font-editorial text-2xl font-semibold leading-snug text-[#3A2623]">
                       {art.title}
                     </h3>
-                    <p className="mt-2 text-xs leading-relaxed text-[#5C514B]">
+                    <p className="mt-2 text-xs leading-relaxed text-[#7A655E]">
                       {expanded ? art.content : art.excerpt}
                     </p>
                   </div>
                   <button
                     type="button"
                     onClick={() => setSelectedArticleId(expanded ? null : art.id)}
-                    className="mt-4 self-start text-xs font-bold text-[#743E49] hover:underline"
+                    className="mt-4 self-start text-xs font-bold text-[#B86B78] hover:underline"
                   >
                     {expanded ? 'Tutup Artikel' : 'Baca Selengkapnya →'}
                   </button>

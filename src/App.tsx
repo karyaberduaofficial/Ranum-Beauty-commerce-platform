@@ -24,25 +24,25 @@ const AccessDeniedView: React.FC<{ requiredLabel: string; targetRole: 'consultan
   const { setRole, navigate } = useRanum();
   return (
     <div className="ranum-container py-16">
-      <div className="mx-auto max-w-lg rounded-2xl border border-[#E5D9CC] bg-white p-8 text-center">
+      <div className="mx-auto max-w-lg rounded-2xl border border-[#EADCD1] bg-white p-8 text-center">
         <BrandLogo variant="secondary" className="mx-auto mb-4 h-8 w-auto" />
-        <ShieldAlert className="mx-auto h-10 w-10 text-[#743E49]" />
-        <h1 className="mt-3 font-editorial text-3xl font-semibold text-[#302A28]">Akses Terbatas (RBAC)</h1>
-        <p className="mt-2 text-xs leading-relaxed text-[#6E635E]">
+        <ShieldAlert className="mx-auto h-10 w-10 text-[#B86B78]" />
+        <h1 className="mt-3 font-editorial text-3xl font-semibold text-[#3A2623]">Akses Terbatas (RBAC)</h1>
+        <p className="mt-2 text-xs leading-relaxed text-[#7A655E]">
           Halaman ini khusus untuk role <strong>{requiredLabel}</strong> sesuai matriks hak akses RANUM.
         </p>
         <div className="mt-5 flex justify-center gap-3">
           <button
             type="button"
             onClick={() => navigate('/')}
-            className="rounded-xl border border-[#E5D9CC] px-4 py-2.5 text-xs font-semibold"
+            className="rounded-xl border border-[#EADCD1] px-4 py-2.5 text-xs font-semibold"
           >
             Kembali ke Beranda
           </button>
           <button
             type="button"
             onClick={() => setRole(targetRole)}
-            className="rounded-xl bg-[#743E49] px-4 py-2.5 text-xs font-semibold text-white"
+            className="rounded-xl bg-[#B86B78] px-4 py-2.5 text-xs font-semibold text-white"
           >
             Masuk sebagai {requiredLabel}
           </button>

@@ -154,21 +154,21 @@ export const CartCheckoutPage: React.FC = () => {
   return (
     <div className="ranum-container space-y-6 py-8">
       {/* Header */}
-      <div className="flex flex-wrap items-end justify-between gap-3 border-b border-[#E5D9CC] pb-4">
+      <div className="flex flex-wrap items-end justify-between gap-3 border-b border-[#EADCD1] pb-4">
         <div>
-          <div className="text-[11px] font-bold uppercase tracking-[0.14em] text-[#765747]">
+          <div className="text-[11px] font-bold uppercase tracking-[0.14em] text-[#9E727F]">
             Commerce, Shipping Overload, Payment Webhook &amp; Dokumen Resmi
           </div>
-          <h1 className="font-editorial text-4xl font-semibold text-[#302A28]">
+          <h1 className="font-editorial text-4xl font-semibold text-[#3A2623]">
             Keranjang, Checkout, Lacak Pesanan &amp; Invoice
           </h1>
         </div>
         <div className="flex items-center gap-2 text-xs font-semibold">
           <span className="rounded-full bg-[#EBF5EF] px-3 py-1 text-[#1F6B43]">1. Keranjang ✓</span>
           <span className="text-[#B99A83]">&rarr;</span>
-          <span className="rounded-full bg-[#F4EAEC] px-3 py-1 text-[#743E49]">2. Pengiriman &amp; Bayar</span>
+          <span className="rounded-full bg-[#FCF3F5] px-3 py-1 text-[#B86B78]">2. Pengiriman &amp; Bayar</span>
           <span className="text-[#B99A83]">&rarr;</span>
-          <span className="rounded-full bg-[#E8DCCE] px-3 py-1 text-[#765747]">3. Lacak &amp; Invoice</span>
+          <span className="rounded-full bg-[#E8DCCE] px-3 py-1 text-[#9E727F]">3. Lacak &amp; Invoice</span>
         </div>
       </div>
 
@@ -201,9 +201,9 @@ export const CartCheckoutPage: React.FC = () => {
       {/* 3-Column Wide Commerce Grid */}
       <div className="grid gap-6 xl:grid-cols-12">
         {/* COL 1: CART + ADDRESS + COURIERS */}
-        <section className="space-y-5 rounded-2xl border border-[#E5D9CC] bg-white p-5 xl:col-span-5">
+        <section className="space-y-5 rounded-2xl border border-[#EADCD1] bg-white p-5 xl:col-span-5">
           <div className="flex items-center justify-between">
-            <h2 className="text-xs font-bold uppercase tracking-wider text-[#743E49]">
+            <h2 className="text-xs font-bold uppercase tracking-wider text-[#B86B78]">
               1. Keranjang Belanja ({enrichedCart.length} Varian)
             </h2>
             <span className="rounded-full bg-[#EBF5EF] px-2.5 py-0.5 text-[10.5px] font-semibold text-[#1F6B43]">
@@ -212,13 +212,13 @@ export const CartCheckoutPage: React.FC = () => {
           </div>
 
           {enrichedCart.length === 0 ? (
-            <div className="rounded-xl border border-dashed border-[#D7C0A8] bg-[#FAF8F5] p-6 text-center text-xs">
-              <p className="font-semibold text-[#302A28]">Keranjang belanja masih kosong.</p>
+            <div className="rounded-xl border border-dashed border-[#DFC8B2] bg-[#FBF7F2] p-6 text-center text-xs">
+              <p className="font-semibold text-[#3A2623]">Keranjang belanja masih kosong.</p>
               <div className="mt-3 flex justify-center gap-2">
-                <button type="button" onClick={() => navigate('/skincare')} className="rounded-lg bg-[#743E49] px-3.5 py-2 text-white">
+                <button type="button" onClick={() => navigate('/skincare')} className="rounded-lg bg-[#B86B78] px-3.5 py-2 text-white">
                   Belanja Skincare
                 </button>
-                <button type="button" onClick={() => navigate('/makeup')} className="rounded-lg border border-[#D7C0A8] bg-white px-3.5 py-2 text-[#302A28]">
+                <button type="button" onClick={() => navigate('/makeup')} className="rounded-lg border border-[#DFC8B2] bg-white px-3.5 py-2 text-[#3A2623]">
                   Belanja Make Up
                 </button>
               </div>
@@ -228,7 +228,7 @@ export const CartCheckoutPage: React.FC = () => {
               {enrichedCart.map(({ product, variant, quantity }) => (
                 <div
                   key={`${product.id}-${variant.id}`}
-                  className="flex items-center gap-3 rounded-xl border border-[#EFE6DC] bg-[#FAF8F5] p-3"
+                  className="flex items-center gap-3 rounded-xl border border-[#F3E9E1] bg-[#FBF7F2] p-3"
                 >
                   <img
                     src={product.images[0]}
@@ -236,11 +236,11 @@ export const CartCheckoutPage: React.FC = () => {
                     className="h-14 w-14 shrink-0 rounded-lg bg-white object-contain p-1.5"
                   />
                   <div className="min-w-0 flex-1">
-                    <div className="truncate text-xs font-bold text-[#302A28]">{product.name}</div>
-                    <div className="text-[11px] text-[#6E635E]">
+                    <div className="truncate text-xs font-bold text-[#3A2623]">{product.name}</div>
+                    <div className="text-[11px] text-[#7A655E]">
                       {variant.label} · SKU {variant.sku} · Stok {variant.stockAvailable}
                     </div>
-                    <div className="tnum mt-1 text-xs font-bold text-[#743E49]">
+                    <div className="tnum mt-1 text-xs font-bold text-[#B86B78]">
                       {formatIDR(variant.price * quantity)}
                     </div>
                   </div>
@@ -248,7 +248,7 @@ export const CartCheckoutPage: React.FC = () => {
                     <button
                       type="button"
                       onClick={() => updateCartQty(product.id, variant.id, quantity - 1)}
-                      className="h-7 w-7 rounded-md border border-[#E5D9CC] bg-white text-xs font-bold"
+                      className="h-7 w-7 rounded-md border border-[#EADCD1] bg-white text-xs font-bold"
                     >
                       -
                     </button>
@@ -256,7 +256,7 @@ export const CartCheckoutPage: React.FC = () => {
                     <button
                       type="button"
                       onClick={() => updateCartQty(product.id, variant.id, quantity + 1)}
-                      className="h-7 w-7 rounded-md border border-[#E5D9CC] bg-white text-xs font-bold"
+                      className="h-7 w-7 rounded-md border border-[#EADCD1] bg-white text-xs font-bold"
                     >
                       +
                     </button>
@@ -275,9 +275,9 @@ export const CartCheckoutPage: React.FC = () => {
           )}
 
           {/* Address Selector */}
-          <div className="space-y-2 border-t border-[#EFE6DC] pt-4">
-            <div className="flex items-center gap-1.5 text-xs font-bold text-[#302A28]">
-              <MapPin className="h-3.5 w-3.5 text-[#743E49]" /> Alamat Pengiriman
+          <div className="space-y-2 border-t border-[#F3E9E1] pt-4">
+            <div className="flex items-center gap-1.5 text-xs font-bold text-[#3A2623]">
+              <MapPin className="h-3.5 w-3.5 text-[#B86B78]" /> Alamat Pengiriman
             </div>
             <div className="space-y-2">
               {addresses.map((addr) => (
@@ -285,8 +285,8 @@ export const CartCheckoutPage: React.FC = () => {
                   key={addr.id}
                   className={`flex cursor-pointer items-start gap-2.5 rounded-xl border p-3 text-xs ${
                     selectedAddressId === addr.id
-                      ? 'border-[#743E49] bg-[#F4EAEC]/45'
-                      : 'border-[#E5D9CC] bg-white'
+                      ? 'border-[#B86B78] bg-[#FCF3F5]/45'
+                      : 'border-[#EADCD1] bg-white'
                   }`}
                 >
                   <input
@@ -294,13 +294,13 @@ export const CartCheckoutPage: React.FC = () => {
                     name="address"
                     checked={selectedAddressId === addr.id}
                     onChange={() => setSelectedAddressId(addr.id)}
-                    className="mt-0.5 accent-[#743E49]"
+                    className="mt-0.5 accent-[#B86B78]"
                   />
                   <div>
-                    <div className="font-bold text-[#302A28]">
+                    <div className="font-bold text-[#3A2623]">
                       {addr.recipient} ({addr.label}) · {addr.phone}
                     </div>
-                    <div className="text-[11px] text-[#6E635E]">
+                    <div className="text-[11px] text-[#7A655E]">
                       {addr.address}, {addr.cityProvince} {addr.postalCode}
                     </div>
                   </div>
@@ -310,9 +310,9 @@ export const CartCheckoutPage: React.FC = () => {
           </div>
 
           {/* Couriers & Services (PRD §13.1–§13.3) */}
-          <div className="space-y-2 border-t border-[#EFE6DC] pt-4">
-            <div className="flex items-center gap-1.5 text-xs font-bold text-[#302A28]">
-              <Truck className="h-3.5 w-3.5 text-[#743E49]" /> Pilihan Ekspedisi &amp; Estimasi
+          <div className="space-y-2 border-t border-[#F3E9E1] pt-4">
+            <div className="flex items-center gap-1.5 text-xs font-bold text-[#3A2623]">
+              <Truck className="h-3.5 w-3.5 text-[#B86B78]" /> Pilihan Ekspedisi &amp; Estimasi
             </div>
             <div className="space-y-2">
               {courierOptions.map((opt, idx) => {
@@ -325,15 +325,15 @@ export const CartCheckoutPage: React.FC = () => {
                     onClick={() => setSelectedCourierIdx(idx)}
                     className={`flex w-full items-center justify-between gap-2 rounded-xl border px-3.5 py-2.5 text-left text-xs ${
                       opt.disabled
-                        ? 'cursor-not-allowed border-dashed border-[#E5D9CC] bg-[#FAF8F5] text-[#9A8F8A]'
+                        ? 'cursor-not-allowed border-dashed border-[#EADCD1] bg-[#FBF7F2] text-[#9A8F8A]'
                         : selected
-                          ? 'border-[#743E49] bg-[#F4EAEC]'
-                          : 'border-[#E5D9CC] bg-white hover:border-[#B99A83]'
+                          ? 'border-[#B86B78] bg-[#FCF3F5]'
+                          : 'border-[#EADCD1] bg-white hover:border-[#B99A83]'
                     }`}
                   >
                     <div>
                       <div className="font-bold">{opt.serviceName}</div>
-                      <div className={`text-[11px] ${opt.disabled ? 'text-[#A32A38]' : 'text-[#6E635E]'}`}>
+                      <div className={`text-[11px] ${opt.disabled ? 'text-[#A32A38]' : 'text-[#7A655E]'}`}>
                         {opt.etaText}
                       </div>
                     </div>
@@ -348,10 +348,10 @@ export const CartCheckoutPage: React.FC = () => {
         </section>
 
         {/* COL 2: VOUCHER, PAYMENT GATEWAY & ORDER SUMMARY */}
-        <section className="space-y-5 rounded-2xl border border-[#E5D9CC] bg-white p-5 xl:col-span-4">
+        <section className="space-y-5 rounded-2xl border border-[#EADCD1] bg-white p-5 xl:col-span-4">
           {/* Voucher & Loyalty Reward */}
           <div className="space-y-2.5">
-            <div className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[#743E49]">
+            <div className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[#B86B78]">
               <Tag className="h-3.5 w-3.5" /> 2. Voucher &amp; Reward Poin
             </div>
             <div className="flex gap-2">
@@ -360,12 +360,12 @@ export const CartCheckoutPage: React.FC = () => {
                 value={voucherInput}
                 onChange={(e) => setVoucherInput(e.target.value)}
                 placeholder="Masukkan kode (RANUMGLOW / SILVER10)"
-                className="flex-1 rounded-xl border border-[#E5D9CC] bg-[#FAF8F5] px-3 py-2 font-mono text-xs uppercase outline-none focus:border-[#743E49]"
+                className="flex-1 rounded-xl border border-[#EADCD1] bg-[#FBF7F2] px-3 py-2 font-mono text-xs uppercase outline-none focus:border-[#B86B78]"
               />
               <button
                 type="button"
                 onClick={applyVoucher}
-                className="rounded-xl bg-[#302A28] px-4 py-2 text-xs font-semibold text-white"
+                className="rounded-xl bg-[#3A2623] px-4 py-2 text-xs font-semibold text-white"
               >
                 Terapkan
               </button>
@@ -383,14 +383,14 @@ export const CartCheckoutPage: React.FC = () => {
             {/* Redeemed loyalty reward selector */}
             {redeemedVouchers.some((r) => !r.used) && (
               <div>
-                <label htmlFor="reward-select" className="mb-1 block text-[11px] font-semibold text-[#5C514B]">
+                <label htmlFor="reward-select" className="mb-1 block text-[11px] font-semibold text-[#7A655E]">
                   Gunakan Voucher Tukar Poin Anda:
                 </label>
                 <select
                   id="reward-select"
                   value={selectedRewardId}
                   onChange={(e) => setSelectedRewardId(e.target.value)}
-                  className="w-full rounded-xl border border-[#E5D9CC] bg-[#FAF8F5] px-3 py-2 text-xs font-medium text-[#302A28]"
+                  className="w-full rounded-xl border border-[#EADCD1] bg-[#FBF7F2] px-3 py-2 text-xs font-medium text-[#3A2623]"
                 >
                   <option value="">— Tidak menggunakan reward poin —</option>
                   {redeemedVouchers
@@ -406,8 +406,8 @@ export const CartCheckoutPage: React.FC = () => {
           </div>
 
           {/* Payment Methods (PRD §12.3) */}
-          <div className="space-y-2.5 border-t border-[#EFE6DC] pt-4">
-            <div className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[#743E49]">
+          <div className="space-y-2.5 border-t border-[#F3E9E1] pt-4">
+            <div className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[#B86B78]">
               <CreditCard className="h-3.5 w-3.5" /> 3. Metode Pembayaran
             </div>
             <div className="grid grid-cols-2 gap-2">
@@ -425,21 +425,21 @@ export const CartCheckoutPage: React.FC = () => {
                   onClick={() => setPaymentMethod(pm.id)}
                   className={`rounded-xl border p-3 text-left text-xs transition-colors ${
                     paymentMethod === pm.id
-                      ? 'border-[#743E49] bg-[#F4EAEC]'
-                      : 'border-[#E5D9CC] bg-white hover:border-[#B99A83]'
+                      ? 'border-[#B86B78] bg-[#FCF3F5]'
+                      : 'border-[#EADCD1] bg-white hover:border-[#B99A83]'
                   }`}
                 >
-                  <div className="font-bold text-[#302A28]">{pm.id}</div>
-                  <div className="mt-0.5 text-[10.5px] text-[#6E635E]">{pm.sub}</div>
+                  <div className="font-bold text-[#3A2623]">{pm.id}</div>
+                  <div className="mt-0.5 text-[10.5px] text-[#7A655E]">{pm.sub}</div>
                 </button>
               ))}
             </div>
           </div>
 
           {/* Summary Totals */}
-          <div className="space-y-2 rounded-xl border border-[#E5D9CC] bg-[#FAF7F3] p-4 text-xs">
+          <div className="space-y-2 rounded-xl border border-[#EADCD1] bg-[#FBF7F2] p-4 text-xs">
             <div className="flex justify-between">
-              <span className="text-[#6E635E]">Subtotal Produk</span>
+              <span className="text-[#7A655E]">Subtotal Produk</span>
               <span className="tnum font-semibold">{formatIDR(subtotal)}</span>
             </div>
             {voucherDiscount > 0 && (
@@ -455,16 +455,16 @@ export const CartCheckoutPage: React.FC = () => {
               </div>
             )}
             <div className="flex justify-between">
-              <span className="text-[#6E635E]">Ongkos Kirim ({activeCourier.serviceName})</span>
+              <span className="text-[#7A655E]">Ongkos Kirim ({activeCourier.serviceName})</span>
               <span className="tnum font-semibold">{formatIDR(shippingCost)}</span>
             </div>
-            <div className="flex items-center justify-between border-t border-[#E5D9CC] pt-2.5">
-              <strong className="text-sm text-[#302A28]">Total Pembayaran</strong>
-              <strong className="tnum text-lg text-[#743E49]">{formatIDR(grandTotal)}</strong>
+            <div className="flex items-center justify-between border-t border-[#EADCD1] pt-2.5">
+              <strong className="text-sm text-[#3A2623]">Total Pembayaran</strong>
+              <strong className="tnum text-lg text-[#B86B78]">{formatIDR(grandTotal)}</strong>
             </div>
           </div>
 
-          <label className="flex cursor-pointer items-start gap-2 text-[11px] text-[#5C514B]">
+          <label className="flex cursor-pointer items-start gap-2 text-[11px] text-[#7A655E]">
             <input
               type="checkbox"
               checked={agreeTerms}
@@ -478,7 +478,7 @@ export const CartCheckoutPage: React.FC = () => {
             type="button"
             disabled={!isOnline || enrichedCart.length === 0 || role === 'visitor'}
             onClick={handleCheckout}
-            className="w-full rounded-xl bg-[#743E49] py-3 text-sm font-semibold text-white transition-colors hover:bg-[#5C2E38] disabled:cursor-not-allowed disabled:opacity-45"
+            className="w-full rounded-xl bg-[#B86B78] py-3 text-sm font-semibold text-white transition-colors hover:bg-[#9B515F] disabled:cursor-not-allowed disabled:opacity-45"
           >
             {!isOnline
               ? 'Checkout Nonaktif Saat Offline'
@@ -487,22 +487,22 @@ export const CartCheckoutPage: React.FC = () => {
                 : `Bayar & Buat Pesanan (${formatIDR(grandTotal)})`}
           </button>
 
-          <div className="flex items-center gap-1.5 text-[10.5px] text-[#6E635E]">
+          <div className="flex items-center gap-1.5 text-[10.5px] text-[#7A655E]">
             <ShieldCheck className="h-4 w-4 shrink-0 text-[#1F6B43]" />
             Pesanan tidak diproses sebagai Paid berdasarkan screenshot transfer — status diverifikasi callback server resmi.
           </div>
         </section>
 
         {/* COL 3: LIVE ORDER TRACKING & PRINT-READY INVOICE / PACKING SLIP */}
-        <section className="space-y-5 rounded-2xl border border-[#E5D9CC] bg-white p-5 xl:col-span-3">
+        <section className="space-y-5 rounded-2xl border border-[#EADCD1] bg-white p-5 xl:col-span-3">
           <div className="flex items-center justify-between">
-            <h2 className="text-xs font-bold uppercase tracking-wider text-[#765747]">
+            <h2 className="text-xs font-bold uppercase tracking-wider text-[#9E727F]">
               4. Lacak Pesanan &amp; Dokumen
             </h2>
             <select
               value={trackedOrder?.id ?? ''}
               onChange={(e) => setTrackingOrderId(e.target.value)}
-              className="rounded-lg border border-[#E5D9CC] bg-[#FAF8F5] px-2 py-1 font-mono text-[11px] font-bold"
+              className="rounded-lg border border-[#EADCD1] bg-[#FBF7F2] px-2 py-1 font-mono text-[11px] font-bold"
             >
               {orders.map((o) => (
                 <option key={o.id} value={o.id}>
@@ -514,17 +514,17 @@ export const CartCheckoutPage: React.FC = () => {
 
           {trackedOrder && (
             <div className="space-y-4">
-              <div className="rounded-xl border border-[#EFE6DC] bg-[#FAF8F5] p-3.5 text-xs">
+              <div className="rounded-xl border border-[#F3E9E1] bg-[#FBF7F2] p-3.5 text-xs">
                 <div className="flex items-center justify-between">
-                  <strong className="font-mono text-[#302A28]">#{trackedOrder.id}</strong>
-                  <span className="rounded-full bg-[#F4EAEC] px-2.5 py-0.5 text-[10.5px] font-bold text-[#743E49]">
+                  <strong className="font-mono text-[#3A2623]">#{trackedOrder.id}</strong>
+                  <span className="rounded-full bg-[#FCF3F5] px-2.5 py-0.5 text-[10.5px] font-bold text-[#B86B78]">
                     {trackedOrder.status}
                   </span>
                 </div>
-                <div className="mt-1.5 text-[11px] text-[#6E635E]">
+                <div className="mt-1.5 text-[11px] text-[#7A655E]">
                   Kurir: <strong>{trackedOrder.serviceName}</strong>
                 </div>
-                <div className="mt-0.5 font-mono text-[11px] text-[#302A28]">
+                <div className="mt-0.5 font-mono text-[11px] text-[#3A2623]">
                   Resi/AWB:{' '}
                   {trackedOrder.awb ? (
                     <span className="font-bold text-[#1F6B43]">{trackedOrder.awb}</span>
@@ -543,16 +543,16 @@ export const CartCheckoutPage: React.FC = () => {
                       <div className="flex flex-col items-center">
                         <span
                           className={`mt-1 h-3 w-3 rounded-full ${
-                            isLatest ? 'bg-[#743E49] ring-4 ring-[#F4EAEC]' : 'bg-[#1F6B43]'
+                            isLatest ? 'bg-[#B86B78] ring-4 ring-[#FCF3F5]' : 'bg-[#1F6B43]'
                           }`}
                         />
-                        {!isLatest && <span className="mt-1 h-full w-px bg-[#E5D9CC]" />}
+                        {!isLatest && <span className="mt-1 h-full w-px bg-[#EADCD1]" />}
                       </div>
                       <div className="pb-2">
-                        <div className={`font-bold ${isLatest ? 'text-[#743E49]' : 'text-[#302A28]'}`}>
+                        <div className={`font-bold ${isLatest ? 'text-[#B86B78]' : 'text-[#3A2623]'}`}>
                           {ev.status}
                         </div>
-                        <div className="text-[11px] text-[#6E635E]">{ev.note}</div>
+                        <div className="text-[11px] text-[#7A655E]">{ev.note}</div>
                         <div className="font-mono text-[10px] text-[#8E827B]">
                           {ev.timestamp} · {ev.actor}
                         </div>
@@ -563,11 +563,11 @@ export const CartCheckoutPage: React.FC = () => {
               </div>
 
               {/* Open Printable Invoice & Packing Slip */}
-              <div className="flex gap-2 border-t border-[#EFE6DC] pt-3">
+              <div className="flex gap-2 border-t border-[#F3E9E1] pt-3">
                 <button
                   type="button"
                   onClick={() => setInvoiceOrder(trackedOrder)}
-                  className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl bg-[#302A28] py-2.5 text-xs font-semibold text-white"
+                  className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl bg-[#3A2623] py-2.5 text-xs font-semibold text-white"
                 >
                   <FileText className="h-3.5 w-3.5" /> Invoice &amp; Packing Slip
                 </button>
@@ -589,14 +589,14 @@ export const CartCheckoutPage: React.FC = () => {
           <div className="print-only-sheet space-y-6">
             {/* Invoice Sheet with Official RANUM Logo */}
             <Reveal variant="fade">
-            <div className="rounded-xl border border-[#302A28]/20 bg-white p-6">
-              <div className="flex flex-wrap items-start justify-between gap-4 border-b-2 border-[#743E49] pb-4">
+            <div className="rounded-xl border border-[#3A2623]/20 bg-white p-6">
+              <div className="flex flex-wrap items-start justify-between gap-4 border-b-2 border-[#B86B78] pb-4">
                 <div>
                   <BrandLogo variant="secondary" className="h-9 w-auto object-contain" />
-                  <div className="mt-1 text-xs text-[#6E635E]">PT Ranum Kosmetika Nusantara &middot; Jakarta Selatan, Indonesia</div>
+                  <div className="mt-1 text-xs text-[#7A655E]">PT Ranum Kosmetika Nusantara &middot; Jakarta Selatan, Indonesia</div>
                 </div>
                 <div className="text-right">
-                  <div className="text-sm font-extrabold tracking-wider text-[#743E49]">INVOICE RESMI</div>
+                  <div className="text-sm font-extrabold tracking-wider text-[#B86B78]">INVOICE RESMI</div>
                   <div className="font-mono text-xs font-semibold">{invoiceOrder.invoiceNumber}</div>
                   <span className="mt-1 inline-flex items-center gap-1 rounded-full bg-[#EBF5EF] px-2.5 py-0.5 text-[10.5px] font-bold text-[#1F6B43]">
                     <CheckCircle2 className="h-3 w-3" /> {invoiceOrder.paymentStatus.toUpperCase()} · {invoiceOrder.paymentMethod}
@@ -606,8 +606,8 @@ export const CartCheckoutPage: React.FC = () => {
 
               <div className="mt-4 grid gap-4 text-xs sm:grid-cols-2">
                 <div>
-                  <div className="font-bold text-[#302A28]">Penerima &amp; Alamat Pengiriman:</div>
-                  <div className="mt-1 text-[#5C514B]">
+                  <div className="font-bold text-[#3A2623]">Penerima &amp; Alamat Pengiriman:</div>
+                  <div className="mt-1 text-[#7A655E]">
                     {invoiceOrder.customerName} ({invoiceOrder.customerPhone})<br />
                     {invoiceOrder.customerAddress}<br />
                     {invoiceOrder.cityProvince}
@@ -624,7 +624,7 @@ export const CartCheckoutPage: React.FC = () => {
               <div tabIndex={0} role="region" aria-label="Rincian item invoice" className="mt-5 overflow-x-auto">
                 <table className="w-full border-collapse text-xs">
                   <thead>
-                    <tr className="border-b border-[#E5D9CC] bg-[#FAF7F3] text-left text-[11px] uppercase text-[#765747]">
+                    <tr className="border-b border-[#EADCD1] bg-[#FBF7F2] text-left text-[11px] uppercase text-[#9E727F]">
                       <th className="p-2.5">SKU</th>
                       <th className="p-2.5">Produk &amp; Varian</th>
                       <th className="p-2.5 text-right">Qty</th>
@@ -632,13 +632,13 @@ export const CartCheckoutPage: React.FC = () => {
                       <th className="p-2.5 text-right">Subtotal</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-[#F1EAE1]">
+                  <tbody className="divide-y divide-[#F3E9E1]">
                     {invoiceOrder.items.map((it) => (
                       <tr key={it.sku}>
                         <td className="p-2.5 font-mono text-[11px]">{it.sku}</td>
                         <td className="p-2.5">
                           <strong>{it.productName}</strong>
-                          <div className="text-[11px] text-[#6E635E]">{it.variantLabel}</div>
+                          <div className="text-[11px] text-[#7A655E]">{it.variantLabel}</div>
                         </td>
                         <td className="tnum p-2.5 text-right">{it.qty}</td>
                         <td className="tnum p-2.5 text-right">{formatIDR(it.unitPrice)}</td>
@@ -649,7 +649,7 @@ export const CartCheckoutPage: React.FC = () => {
                 </table>
               </div>
 
-              <div className="mt-4 ml-auto max-w-xs space-y-1.5 border-t border-[#E5D9CC] pt-3 text-xs">
+              <div className="mt-4 ml-auto max-w-xs space-y-1.5 border-t border-[#EADCD1] pt-3 text-xs">
                 <div className="flex justify-between"><span>Subtotal</span><span className="tnum">{formatIDR(invoiceOrder.subtotal)}</span></div>
                 {invoiceOrder.discountAmount > 0 && (
                   <div className="flex justify-between text-[#1F6B43]"><span>Voucher ({invoiceOrder.voucherCode})</span><span className="tnum">-{formatIDR(invoiceOrder.discountAmount)}</span></div>
@@ -658,37 +658,37 @@ export const CartCheckoutPage: React.FC = () => {
                   <div className="flex justify-between text-[#1F6B43]"><span>Reward Poin</span><span className="tnum">-{formatIDR(invoiceOrder.rewardDiscount)}</span></div>
                 )}
                 <div className="flex justify-between"><span>Ongkos Kirim</span><span className="tnum">{formatIDR(invoiceOrder.shippingCost)}</span></div>
-                <div className="flex justify-between border-t border-[#302A28] pt-2 text-sm font-bold">
+                <div className="flex justify-between border-t border-[#3A2623] pt-2 text-sm font-bold">
                   <span>TOTAL DIBAYAR</span>
-                  <span className="tnum text-[#743E49]">{formatIDR(invoiceOrder.totalAmount)}</span>
+                  <span className="tnum text-[#B86B78]">{formatIDR(invoiceOrder.totalAmount)}</span>
                 </div>
               </div>
             </div>
             </Reveal>
 
             {/* Packing Slip with QR */}
-            <div className="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-dashed border-[#B99A83] bg-[#FAF8F5] p-4 text-xs">
+            <div className="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-dashed border-[#B99A83] bg-[#FBF7F2] p-4 text-xs">
               <div className="flex items-center gap-4">
-                <svg width="68" height="68" viewBox="0 0 64 64" className="shrink-0 rounded-lg border border-[#E5D9CC] bg-white p-1">
-                  <rect x="4" y="4" width="16" height="16" fill="none" stroke="#302A28" strokeWidth="3" />
-                  <rect x="9" y="9" width="6" height="6" fill="#302A28" />
-                  <rect x="44" y="4" width="16" height="16" fill="none" stroke="#302A28" strokeWidth="3" />
-                  <rect x="49" y="9" width="6" height="6" fill="#302A28" />
-                  <rect x="4" y="44" width="16" height="16" fill="none" stroke="#302A28" strokeWidth="3" />
-                  <rect x="9" y="49" width="6" height="6" fill="#302A28" />
-                  <rect x="26" y="10" width="10" height="8" fill="#302A28" />
-                  <rect x="26" y="26" width="16" height="8" fill="#302A28" />
-                  <rect x="30" y="42" width="12" height="12" fill="#302A28" />
-                  <rect x="48" y="34" width="10" height="18" fill="#302A28" />
+                <svg width="68" height="68" viewBox="0 0 64 64" className="shrink-0 rounded-lg border border-[#EADCD1] bg-white p-1">
+                  <rect x="4" y="4" width="16" height="16" fill="none" stroke="#3A2623" strokeWidth="3" />
+                  <rect x="9" y="9" width="6" height="6" fill="#3A2623" />
+                  <rect x="44" y="4" width="16" height="16" fill="none" stroke="#3A2623" strokeWidth="3" />
+                  <rect x="49" y="9" width="6" height="6" fill="#3A2623" />
+                  <rect x="4" y="44" width="16" height="16" fill="none" stroke="#3A2623" strokeWidth="3" />
+                  <rect x="9" y="49" width="6" height="6" fill="#3A2623" />
+                  <rect x="26" y="10" width="10" height="8" fill="#3A2623" />
+                  <rect x="26" y="26" width="16" height="8" fill="#3A2623" />
+                  <rect x="30" y="42" width="12" height="12" fill="#3A2623" />
+                  <rect x="48" y="34" width="10" height="18" fill="#3A2623" />
                 </svg>
                 <div>
-                  <div className="inline-flex items-center gap-1.5 font-bold text-[#302A28]">
-                    <Package className="h-3.5 w-3.5 text-[#743E49]" /> Bukti Pesanan / Packing Slip #{invoiceOrder.id}
+                  <div className="inline-flex items-center gap-1.5 font-bold text-[#3A2623]">
+                    <Package className="h-3.5 w-3.5 text-[#B86B78]" /> Bukti Pesanan / Packing Slip #{invoiceOrder.id}
                   </div>
-                  <div className="mt-1 text-[#5C514B]">
+                  <div className="mt-1 text-[#7A655E]">
                     Penerima: {invoiceOrder.customerName} · {invoiceOrder.items.length} SKU · Batch: {invoiceOrder.batchUsed ?? 'FEFO Standar'}
                   </div>
-                  <div className="text-[11px] text-[#765747]">
+                  <div className="text-[11px] text-[#9E727F]">
                     Catatan Kemas: <em>{invoiceOrder.packingNote ?? 'Standar aman RANUM'}</em>
                   </div>
                 </div>
@@ -700,14 +700,14 @@ export const CartCheckoutPage: React.FC = () => {
                     const fname = await downloadOrderInvoicePdf(invoiceOrder);
                     pushToast('success', `Invoice PDF resmi ${fname} berhasil diunduh.`);
                   }}
-                  className="inline-flex items-center gap-1.5 rounded-xl bg-[#743E49] px-4 py-2.5 text-xs font-semibold text-white hover:bg-[#5C2E38]"
+                  className="inline-flex items-center gap-1.5 rounded-xl bg-[#B86B78] px-4 py-2.5 text-xs font-semibold text-white hover:bg-[#9B515F]"
                 >
                   <Download className="h-4 w-4" /> Unduh Invoice PDF
                 </button>
                 <button
                   type="button"
                   onClick={() => window.print()}
-                  className="inline-flex items-center gap-1.5 rounded-xl border border-[#302A28] bg-white px-4 py-2.5 text-xs font-semibold text-[#302A28] hover:bg-[#FAF7F3]"
+                  className="inline-flex items-center gap-1.5 rounded-xl border border-[#3A2623] bg-white px-4 py-2.5 text-xs font-semibold text-[#3A2623] hover:bg-[#FBF7F2]"
                 >
                   <Printer className="h-4 w-4" /> Cetak
                 </button>
