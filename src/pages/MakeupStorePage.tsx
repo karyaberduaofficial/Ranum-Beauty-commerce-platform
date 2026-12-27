@@ -13,8 +13,18 @@ import { MAKEUP_CATEGORY_MAP, SWATCH_GALLERY_ITEMS } from '../data/seedData';
 import { useRanum } from '../context/RanumStore';
 import type { MakeupFinish, MakeupGroup, SkinTone, Undertone } from '../types';
 import { ProductCard } from '../components/ProductCard';
+import { BundleShowcaseCard } from '../components/BundleShowcaseCard';
 import { ModalDialog } from '../components/ModalDialog';
-import { BotanicalDivider, Reveal } from '../components/MotionPrimitives';
+import {
+  AnimatedHeading,
+  BotanicalDivider,
+  CharacterReveal,
+  EditorialSeal,
+  ImageClipReveal,
+  Reveal,
+  SlideDrawer,
+  SlidingTabs,
+} from '../components/MotionPrimitives';
 import { formatIDR } from '../utils/format';
 
 const SKIN_TONES: { id: SkinTone; hex: string }[] = [
@@ -40,7 +50,19 @@ const SHADE_FAMILIES: { id: string; label: string; dot: string; keywords: string
 ];
 
 export const MakeupStorePage: React.FC = () => {
-  const { products, makeupLooks, addToCart, navigate, pushToast } = useRanum();
+  const { products, skincareSets, makeupLooks, addToCart, navigate, pushToast } = useRanum();
+
+  const makeupBundles = useMemo(
+    () =>
+      skincareSets.filter(
+        (b) =>
+          b.active &&
+          (b.bundleCategory === 'Makeup Essentials' ||
+            b.bundleCategory === 'Daily Beauty' ||
+            b.bundleCategory === 'Special Edition')
+      ),
+    [skincareSets]
+  );
 
   // Strict Multi-Select Checkbox Category Filters (Section 7)
   const [selectedGroups, setSelectedGroups] = useState<MakeupGroup[]>([]);
@@ -402,37 +424,46 @@ export const MakeupStorePage: React.FC = () => {
 
   return (
     <div className="ranum-container space-y-10 py-8">
-      {/* Split-Screen Editorial Header Banner */}
-      <section className="ranum-ambient-gradient grid items-center gap-6 overflow-hidden rounded-[28px] border border-[#E5D3D6] bg-gradient-to-br from-[#FBF6F7] via-[#F2E2E4]/70 to-[#EDE0D1] p-6 sm:p-9 lg:grid-cols-12">
-        <div className="space-y-4 lg:col-span-8">
+      {/* Split-Screen Organic Editorial Make Up Header Banner */}
+      <section className="ranum-ambient-gradient relative grid items-center gap-7 overflow-hidden rounded-[34px] border border-[#E5C5CC] bg-gradient-to-br from-[#FFFDFB] via-[#FCF0F3] to-[#EFE0D4] p-6 sm:p-10 lg:grid-cols-12">
+        <div
+          aria-hidden="true"
+          className="ranum-organic-blob pointer-events-none absolute -right-16 -top-16 h-64 w-64 bg-[#F5DCE0]/55 blur-2xl"
+        />
+        <div className="relative z-[1] space-y-4 lg:col-span-7">
           <div className="text-[11px] font-bold uppercase tracking-[0.16em] text-[#B86B78]">
-            Toko Khusus Make Up &middot; 26 Kategori Lengkap (12 Face &middot; 8 Eye &middot; 6 Lip)
+            <CharacterReveal text="TOKO KHUSUS MAKE UP · 26 KATEGORI (12 FACE · 8 EYE · 6 LIP)" />
           </div>
-          <h1 className="font-editorial text-4xl font-semibold leading-tight text-[#3A2623] sm:text-5xl">
-            Eksplorasi Warna &amp; Shade Khusus Kulit Indonesia
-          </h1>
+          <AnimatedHeading
+            as="h1"
+            text="Eksplorasi Warna & Shade Khusus Kulit Indonesia"
+            className="font-editorial text-4xl font-semibold leading-tight text-[#3A2623] sm:text-5xl"
+          />
           <p className="max-w-2xl text-xs leading-relaxed text-[#7A655E] sm:text-sm">
             Pilih kategori Face Makeup, Eye Makeup, atau Lip Makeup dengan filter checkbox interaktif, bandingkan shade swatches langsung di kartu produk, dan temukan kecocokan undertone via Virtual Shade Finder.
           </p>
           <div className="flex flex-wrap gap-2.5 pt-1">
             <a
               href="#shade-finder"
-              className="inline-flex items-center gap-1.5 rounded-full bg-[#B86B78] px-5 py-2.5 text-xs font-semibold text-white hover:bg-[#9B515F]"
+              className="ranum-btn ranum-btn-sheen inline-flex items-center gap-1.5 rounded-full bg-[#B86B78] px-5 py-2.5 text-xs font-semibold text-white hover:bg-[#9B515F]"
             >
               <Palette className="h-3.5 w-3.5" /> Virtual Shade Finder
             </a>
             <button
               type="button"
               onClick={() => navigate('/skincare')}
-              className="rounded-full border border-[#DFC8B2] bg-white px-5 py-2.5 text-xs font-semibold text-[#3A2623] hover:border-[#B86B78]"
+              className="ranum-btn rounded-full border border-[#DFC8B2] bg-white px-5 py-2.5 text-xs font-semibold text-[#3A2623] hover:border-[#B86B78]"
             >
               &larr; Pindah ke Toko Skincare
             </button>
           </div>
         </div>
-        <div className="hidden justify-end lg:col-span-4 lg:flex">
-          <div className="overflow-hidden rounded-t-[130px] rounded-b-2xl border-2 border-white bg-[#FBF7F2] shadow-sm">
-            <img src="/images/banner-makeup.webp" alt="Koleksi Make Up RANUM" className="h-56 w-72 object-cover" />
+        <div className="relative z-[1] flex justify-center lg:col-span-5 lg:justify-end">
+          <div className="relative w-full max-w-[390px]">
+            <EditorialSeal text="26 KATEGORI · SHADE KULIT ID · " className="absolute -left-8 -top-6 z-10 hidden sm:block" />
+            <ImageClipReveal className="overflow-hidden rounded-t-[160px] rounded-b-[26px] border-2 border-white bg-[#FBF7F2] shadow-md">
+              <img src="/images/banner-makeup.webp" alt="Koleksi Make Up RANUM HD" className="aspect-[16/10] w-full object-cover" />
+            </ImageClipReveal>
           </div>
         </div>
       </section>
@@ -782,43 +813,74 @@ export const MakeupStorePage: React.FC = () => {
         </div>
       </section>
 
+      {/* MAKEUP & SPECIAL EDITION CURATED BUNDLES */}
+      <Reveal variant="fade">
+        <section className="space-y-5 rounded-[34px] border border-[#E5C5CC] bg-gradient-to-br from-[#FFFDFB] via-[#FCF0F3] to-[#F3E2D8] p-6 sm:p-9">
+          <div className="flex flex-wrap items-end justify-between gap-2">
+            <div>
+              <div className="text-[11px] font-bold uppercase tracking-[0.16em] text-[#B86B78]">
+                Makeup &amp; Special Edition Gift Sets
+              </div>
+              <h2 className="font-editorial text-3xl font-semibold text-[#3A2623] sm:text-4xl">
+                Paket Bundle Make Up &amp; Edisi Spesial
+              </h2>
+            </div>
+            <span className="text-xs text-[#7A655E]">
+              Komposisi foto HD 100% sesuai produk asli dalam paket
+            </span>
+          </div>
+          <div className="grid gap-6 md:grid-cols-3">
+            {makeupBundles.map((bundle, idx) => (
+              <BundleShowcaseCard
+                key={bundle.id}
+                bundle={bundle}
+                variant={idx === 0 ? 'arch' : idx === 1 ? 'pill' : 'editorial'}
+              />
+            ))}
+          </div>
+        </section>
+      </Reveal>
+
       {/* MAKEUP LOOK INSPIRATION */}
       <Reveal variant="fade">
-        <section className="space-y-5 rounded-[28px] border border-[#EADCD1] bg-gradient-to-br from-[#F4ECE3] to-[#F2E2E4]/55 p-6 sm:p-8">
+        <section className="space-y-5 rounded-[34px] border border-[#EADCD1] bg-gradient-to-br from-[#F7EFE7] to-[#F5DCE0]/55 p-6 sm:p-9">
           <div className="flex flex-wrap items-end justify-between gap-3">
             <div>
               <div className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.14em] text-[#B86B78]">
-                <Sparkles className="h-3.5 w-3.5" /> Editorial Lookbook
+                <Sparkles className="h-3.5 w-3.5" /> 7 Editorial Lookbook HD Berbeda
               </div>
-              <h2 className="font-editorial text-3xl font-semibold text-[#3A2623]">Makeup Look Inspiration</h2>
+              <h2 className="font-editorial text-3xl font-semibold text-[#3A2623] sm:text-4xl">Makeup Look Inspiration</h2>
             </div>
-            <div className="flex flex-wrap gap-1.5">
-              {['Semua', 'Natural Makeup', 'Korean Makeup', 'Soft Glam', 'Daily Makeup', 'Office Makeup', 'Bold Makeup', 'Party Makeup'].map(
-                (cat) => (
-                  <button
-                    key={cat}
-                    type="button"
-                    onClick={() => setLookFilter(cat)}
-                    className={`rounded-full px-3 py-1 text-[11.5px] font-semibold transition-colors ${
-                      lookFilter === cat ? 'bg-[#3A2623] text-white' : 'bg-white text-[#7A655E] hover:text-[#B86B78]'
-                    }`}
-                  >
-                    {cat}
-                  </button>
-                )
-              )}
-            </div>
+            <SlidingTabs
+              items={[
+                { id: 'Semua', label: 'Semua' },
+                { id: 'Natural Makeup', label: 'Natural' },
+                { id: 'Korean Makeup', label: 'Korean' },
+                { id: 'Soft Glam', label: 'Soft Glam' },
+                { id: 'Daily Makeup', label: 'Daily' },
+                { id: 'Office Makeup', label: 'Office' },
+                { id: 'Bold Makeup', label: 'Bold' },
+                { id: 'Party Makeup', label: 'Party' },
+              ]}
+              value={lookFilter}
+              onChange={setLookFilter}
+            />
           </div>
 
           <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-            {visibleLooks.map((look) => {
+            {visibleLooks.map((look, idx) => {
               const lookProducts = look.productIds
                 .map((pid) => products.find((p) => p.id === pid))
                 .filter((p): p is NonNullable<typeof p> => Boolean(p));
               return (
-                <article key={look.id} className="ranum-hover-card flex flex-col justify-between overflow-hidden rounded-[22px] border border-[#EADCD1] bg-white">
+                <article
+                  key={look.id}
+                  className={`ranum-hover-card flex flex-col justify-between overflow-hidden border border-[#EADCD1] bg-white ${
+                    idx % 2 === 0 ? 'rounded-t-[42px] rounded-b-[22px]' : 'rounded-[24px]'
+                  }`}
+                >
                   <div>
-                    <img src={look.image} alt={look.title} loading="lazy" className="h-52 w-full object-cover object-top" />
+                    <img src={look.image} alt={look.title} loading="lazy" className="aspect-[3/2] w-full object-cover" />
                     <div className="p-4">
                       <span className="rounded-full bg-[#FCF3F5] px-2.5 py-0.5 text-[10.5px] font-bold text-[#B86B78]">
                         {look.category}
@@ -839,7 +901,7 @@ export const MakeupStorePage: React.FC = () => {
                     <button
                       type="button"
                       onClick={() => shopFullLook(look.productIds, look.title)}
-                      className="inline-flex w-full items-center justify-center gap-1.5 rounded-xl bg-[#B86B78] py-2.5 text-xs font-semibold text-white hover:bg-[#9B515F]"
+                      className="ranum-btn ranum-btn-sheen inline-flex w-full items-center justify-center gap-1.5 rounded-full bg-[#B86B78] py-2.5 text-xs font-semibold text-white hover:bg-[#9B515F]"
                     >
                       <ShoppingBag className="h-3.5 w-3.5" /> Belanja Look Ini ({lookProducts.length} Produk)
                     </button>
@@ -851,8 +913,8 @@ export const MakeupStorePage: React.FC = () => {
         </section>
       </Reveal>
 
-      {/* Mobile Filter Drawer Dialog */}
-      <ModalDialog
+      {/* Mobile Slide-Over Filter Drawer (Section 4.A Opening/Closing) */}
+      <SlideDrawer
         open={mobileFilterOpen}
         onClose={() => setMobileFilterOpen(false)}
         title="Filter Katalog Make Up"
@@ -862,11 +924,11 @@ export const MakeupStorePage: React.FC = () => {
         <button
           type="button"
           onClick={() => setMobileFilterOpen(false)}
-          className="mt-5 w-full rounded-xl bg-[#B86B78] py-2.5 text-xs font-semibold text-white"
+          className="ranum-btn ranum-btn-sheen mt-6 w-full rounded-full bg-[#B86B78] py-3 text-xs font-semibold text-white"
         >
           Tampilkan {filteredCatalog.length} Produk Make Up
         </button>
-      </ModalDialog>
+      </SlideDrawer>
 
       {/* Zoom Swatch Lightbox Dialog */}
       <ModalDialog

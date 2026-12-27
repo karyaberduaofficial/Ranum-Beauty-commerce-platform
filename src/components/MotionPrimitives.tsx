@@ -1,11 +1,11 @@
-import React, { useEffect, useRef, useState } from 'react';
-import { ChevronDown } from 'lucide-react';
+import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { ChevronDown, X } from 'lucide-react';
 
 interface RevealProps {
   children: React.ReactNode;
   className?: string;
   delayMs?: number;
-  variant?: 'fade-up' | 'fade' | 'zoom' | 'mask';
+  variant?: 'fade-up' | 'fade' | 'zoom' | 'mask' | 'slide-left' | 'slide-right';
 }
 
 /**
@@ -47,7 +47,11 @@ export const Reveal: React.FC<RevealProps> = ({
         ? 'ranum-reveal-mask'
         : variant === 'fade'
           ? 'ranum-reveal-fade'
-          : 'ranum-reveal-up';
+          : variant === 'slide-left'
+            ? 'ranum-reveal-left'
+            : variant === 'slide-right'
+              ? 'ranum-reveal-right'
+              : 'ranum-reveal-up';
 
   return (
     <div
@@ -333,3 +337,282 @@ export const BotanicalDivider: React.FC<{ label?: string }> = ({ label }) => (
 export const SkeletonCard: React.FC<{ className?: string }> = ({ className = 'h-32 w-full' }) => (
   <div aria-hidden="true" className={`ranum-skeleton ${className}`} />
 );
+
+/**
+ * Selective decorative character-by-character entrance for short luxury eyebrows & accents (Section 4.B).
+ */
+export const CharacterReveal: React.FC<{ text: string; className?: string }> = ({ text, className = '' }) => {
+  let charIndex = 0;
+  const words = text.split(' ');
+  return (
+    <span className={className} aria-label={text}>
+      {words.map((word, wIdx) => (
+        <React.Fragment key={`${word}-${wIdx}`}>
+          <span className="inline-block whitespace-nowrap" aria-hidden="true">
+            {Array.from(word).map((ch, cIdx) => {
+              const delay = Math.min(charIndex++ * 22, 480);
+              return (
+                <span key={`${ch}-${cIdx}`} className="ranum-char-rise" style={{ animationDelay: `${delay}ms` }}>
+                  {ch}
+                </span>
+              );
+            })}
+          </span>
+          {wIdx < words.length - 1 ? ' ' : ''}
+        </React.Fragment>
+      ))}
+    </span>
+  );
+};
+
+/**
+ * Smooth rose-champagne gradient moving headline accent (Section 4.B).
+ */
+export const GradientShimmerText: React.FC<{ children: React.ReactNode; className?: string }> = ({
+  children,
+  className = '',
+}) => <span className={`ranum-gradient-text ${className}`}>{children}</span>;
+
+/**
+ * Scroll-triggered Clip-Path Image Curtain Reveal (Section 4.C).
+ */
+export const ImageClipReveal: React.FC<{ children: React.ReactNode; className?: string }> = ({
+  children,
+  className = '',
+}) => {
+  const ref = useRef<HTMLDivElement>(null);
+  const [visible, setVisible] = useState(false);
+
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || typeof IntersectionObserver === 'undefined') {
+      setVisible(true);
+      return;
+    }
+    const obs = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((e) => e.isIntersecting)) {
+          setVisible(true);
+          obs.disconnect();
+        }
+      },
+      { threshold: 0.08 }
+    );
+    obs.observe(el);
+    return () => obs.disconnect();
+  }, []);
+
+  return (
+    <div ref={ref} data-visible={visible ? 'true' : 'false'} className={`ranum-img-clip ${className}`}>
+      {children}
+    </div>
+  );
+};
+
+/**
+ * Subtle 3D Pointer Tilt Container for Featured Editorial Cards & Membership Pass (Section 4.D).
+ */
+export const TiltFrame: React.FC<{ children: React.ReactNode; className?: string; maxDeg?: number }> = ({
+  children,
+  className = '',
+  maxDeg = 3.2,
+}) => {
+  const ref = useRef<HTMLDivElement>(null);
+
+  const handleMove = (e: React.MouseEvent<HTMLDivElement>) => {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    if (window.matchMedia('(pointer: coarse)').matches) return;
+    const el = ref.current;
+    if (!el) return;
+    const rect = el.getBoundingClientRect();
+    const px = (e.clientX - rect.left) / rect.width - 0.5;
+    const py = (e.clientY - rect.top) / rect.height - 0.5;
+    el.style.setProperty('--rx', `${(-py * maxDeg * 2).toFixed(2)}deg`);
+    el.style.setProperty('--ry', `${(px * maxDeg * 2).toFixed(2)}deg`);
+  };
+
+  const handleLeave = () => {
+    const el = ref.current;
+    if (!el) return;
+    el.style.setProperty('--rx', '0deg');
+    el.style.setProperty('--ry', '0deg');
+  };
+
+  return (
+    <div
+      ref={ref}
+      onMouseMove={handleMove}
+      onMouseLeave={handleLeave}
+      className={`ranum-tilt-card ${className}`}
+    >
+      {children}
+    </div>
+  );
+};
+
+/**
+ * Slow Rotating Circular Editorial Seal Badge (Section 4.G).
+ */
+export const EditorialSeal: React.FC<{ text?: string; className?: string }> = ({
+  text = 'RANUM BEAUTY · BPOM · FEFO · ',
+  className = '',
+}) => (
+  <div aria-hidden="true" className={`pointer-events-none select-none ${className}`}>
+    <svg viewBox="0 0 120 120" className="ranum-slow-spin h-24 w-24 text-[#B86B78]">
+      <defs>
+        <path id="ranumSealPath" d="M 60, 60 m -41, 0 a 41,41 0 1,1 82,0 a 41,41 0 1,1 -82,0" />
+      </defs>
+      <circle cx="60" cy="60" r="54" fill="#FFFDFB" fillOpacity="0.90" stroke="#DFC8B2" strokeWidth="1.2" />
+      <circle cx="60" cy="60" r="24" fill="#FCF3F5" stroke="#E5C5CC" strokeWidth="1" />
+      <path d="M60 47 C56 54 56 61 60 68 C64 61 64 54 60 47 Z" fill="#B86B78" />
+      <text fill="#9E727F" fontSize="8.4" fontWeight="700" letterSpacing="1.95">
+        <textPath href="#ranumSealPath">{text}</textPath>
+      </text>
+    </svg>
+  </div>
+);
+
+/**
+ * Animated Sliding Pill Tab Bar (Section 4.F).
+ */
+export function SlidingTabs<T extends string>({
+  items,
+  value,
+  onChange,
+  className = '',
+}: {
+  items: { id: T; label: string; count?: number }[];
+  value: T;
+  onChange: (val: T) => void;
+  className?: string;
+}) {
+  const containerRef = useRef<HTMLDivElement>(null);
+  const btnRefs = useRef<Record<string, HTMLButtonElement | null>>({});
+  const [indicator, setIndicator] = useState<{ left: number; width: number }>({ left: 0, width: 0 });
+
+  useLayoutEffect(() => {
+    const container = containerRef.current;
+    const activeEl = btnRefs.current[value];
+    if (!container || !activeEl) return;
+    const cRect = container.getBoundingClientRect();
+    const bRect = activeEl.getBoundingClientRect();
+    setIndicator({ left: bRect.left - cRect.left + container.scrollLeft, width: bRect.width });
+  }, [value, items.length]);
+
+  return (
+    <div
+      ref={containerRef}
+      role="tablist"
+      className={`relative inline-flex max-w-full flex-wrap items-center gap-1 rounded-full border border-[#EADCD1] bg-[#FFFDFB] p-1 ${className}`}
+    >
+      {indicator.width > 0 && (
+        <span
+          aria-hidden="true"
+          className="pointer-events-none absolute bottom-1 top-1 rounded-full bg-[#B86B78] transition-all duration-300 ease-out"
+          style={{ left: indicator.left, width: indicator.width }}
+        />
+      )}
+      {items.map((it) => {
+        const active = it.id === value;
+        return (
+          <button
+            key={it.id}
+            ref={(el) => {
+              btnRefs.current[it.id] = el;
+            }}
+            type="button"
+            role="tab"
+            aria-selected={active}
+            onClick={() => onChange(it.id)}
+            className={`relative z-[1] inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-semibold transition-colors ${
+              active ? 'text-white' : 'text-[#7A655E] hover:text-[#3A2623]'
+            }`}
+          >
+            <span>{it.label}</span>
+            {typeof it.count === 'number' && (
+              <span className={`tnum text-[10px] ${active ? 'text-[#F5DCE0]' : 'text-[#9E727F]'}`}>
+                ({it.count})
+              </span>
+            )}
+          </button>
+        );
+      })}
+    </div>
+  );
+}
+
+/**
+ * Top-Layer Animated Slide-Over Drawer with smooth Opening & Closing Transitions (Section 4.A).
+ */
+export const SlideDrawer: React.FC<{
+  open: boolean;
+  onClose: () => void;
+  title: string;
+  subtitle?: string;
+  children: React.ReactNode;
+}> = ({ open, onClose, title, subtitle, children }) => {
+  const ref = useRef<HTMLDialogElement>(null);
+  const closeTimerRef = useRef<number | null>(null);
+
+  const animatedClose = () => {
+    const el = ref.current;
+    if (!el || !el.open) return;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      el.close();
+      return;
+    }
+    el.setAttribute('data-closing', 'true');
+    if (closeTimerRef.current) window.clearTimeout(closeTimerRef.current);
+    closeTimerRef.current = window.setTimeout(() => {
+      el.removeAttribute('data-closing');
+      if (el.open) el.close();
+    }, 270);
+  };
+
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    if (open && !el.open) {
+      el.removeAttribute('data-closing');
+      el.showModal();
+    } else if (!open && el.open) {
+      animatedClose();
+    }
+    return () => {
+      if (closeTimerRef.current) window.clearTimeout(closeTimerRef.current);
+    };
+  }, [open]);
+
+  return (
+    <dialog
+      ref={ref}
+      onClose={onClose}
+      onCancel={(e) => {
+        e.preventDefault();
+        animatedClose();
+      }}
+      onClick={(e) => {
+        if (e.target === ref.current) animatedClose();
+      }}
+      className="ranum-drawer"
+    >
+      <div className="flex min-h-full flex-col">
+        <div className="sticky top-0 z-10 flex items-start justify-between gap-4 border-b border-[#F3E9E1] bg-[#FFFDFB]/95 px-6 py-4 backdrop-blur-sm">
+          <div>
+            <h2 className="font-editorial text-2xl font-semibold text-[#3A2623]">{title}</h2>
+            {subtitle && <p className="mt-0.5 text-xs text-[#7A655E]">{subtitle}</p>}
+          </div>
+          <button
+            type="button"
+            onClick={animatedClose}
+            aria-label="Tutup panel"
+            className="ranum-btn inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-[#EADCD1] bg-[#FBF7F2] text-[#3A2623] hover:border-[#B86B78] hover:text-[#B86B78]"
+          >
+            <X className="h-4 w-4" />
+          </button>
+        </div>
+        <div className="flex-1 p-6">{children}</div>
+      </div>
+    </dialog>
+  );
+};

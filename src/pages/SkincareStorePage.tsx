@@ -4,15 +4,22 @@ import { SKINCARE_CATEGORIES, SKIN_CONCERNS } from '../data/seedData';
 import { useRanum } from '../context/RanumStore';
 import type { SkinConcern, SkinType } from '../types';
 import { ProductCard } from '../components/ProductCard';
-import { ModalDialog } from '../components/ModalDialog';
-import { BotanicalDivider, Reveal } from '../components/MotionPrimitives';
+import { BundleShowcaseCard } from '../components/BundleShowcaseCard';
+import {
+  AnimatedHeading,
+  BotanicalDivider,
+  CharacterReveal,
+  ImageClipReveal,
+  Reveal,
+  SlideDrawer,
+} from '../components/MotionPrimitives';
 import { formatIDR } from '../utils/format';
 
 const SKIN_TYPES: SkinType[] = ['Oily', 'Dry', 'Combination', 'Normal', 'Sensitive'];
 const KEY_INGREDIENTS = ['Ceramide', 'Niacinamide', 'Centella Asiatica', 'Hyaluronic Acid', 'Colloidal Oat', 'PHA', 'Salicylic Acid', 'Peptide'];
 
 export const SkincareStorePage: React.FC = () => {
-  const { products, skincareSets, addToCart, navigate, pushToast } = useRanum();
+  const { products, skincareSets, navigate } = useRanum();
 
   const [selectedCategory, setSelectedCategory] = useState<string>('Semua');
   const [selectedConcerns, setSelectedConcerns] = useState<SkinConcern[]>([]);
@@ -82,15 +89,13 @@ export const SkincareStorePage: React.FC = () => {
     sortBy,
   ]);
 
-  const addSetToCart = (productIds: string[], setName: string) => {
-    productIds.forEach((pid) => {
-      const prod = products.find((p) => p.id === pid);
-      if (prod && prod.variants[0]) {
-        addToCart(prod.id, prod.variants[0].id, 1);
-      }
-    });
-    pushToast('success', `Seluruh isi paket ${setName} ditambahkan ke tas belanja.`);
-  };
+  const skincareBundles = useMemo(
+    () => skincareSets.filter((b) => b.active && (b.bundleCategory === 'Skincare Routine' || b.bundleCategory === 'Daily Beauty')),
+    [skincareSets]
+  );
+
+  const featuredSkincare = filtered[0];
+  const restSkincare = selectedCategory === 'Semua' && filtered.length > 3 ? filtered.slice(1) : filtered;
 
   const filterPanelBody = (
     <div className="space-y-5 text-xs">
@@ -191,23 +196,29 @@ export const SkincareStorePage: React.FC = () => {
 
   return (
     <div className="ranum-container space-y-9 py-8">
-      {/* Split-Screen Editorial Skincare Header Banner */}
-      <section className="ranum-ambient-gradient grid items-center gap-6 overflow-hidden rounded-[28px] border border-[#EADCD1] bg-gradient-to-br from-[#FBF8F3] via-[#F4ECE3] to-[#ECE0D1] p-6 sm:p-9 lg:grid-cols-12">
-        <div className="space-y-4 lg:col-span-8">
+      {/* Split-Screen Organic Editorial Skincare Header Banner */}
+      <section className="ranum-ambient-gradient relative grid items-center gap-7 overflow-hidden rounded-[34px] border border-[#EADCD1] bg-gradient-to-br from-[#FFFDFB] via-[#FBF1F3] to-[#EFE1D4] p-6 sm:p-10 lg:grid-cols-12">
+        <div
+          aria-hidden="true"
+          className="ranum-organic-blob pointer-events-none absolute -right-16 -top-16 h-64 w-64 bg-[#F5DCE0]/45 blur-2xl"
+        />
+        <div className="relative z-[1] space-y-4 lg:col-span-7">
           <div className="text-[11px] font-bold uppercase tracking-[0.16em] text-[#9E727F]">
-            Toko Khusus Skincare &middot; 10 Kategori Wajib RANUM
+            <CharacterReveal text="TOKO KHUSUS SKINCARE · 10 KATEGORI · 31 VARIASI" />
           </div>
-          <h1 className="font-editorial text-4xl font-semibold leading-tight text-[#3A2623] sm:text-5xl">
-            Perawatan Kulit Lembut dengan Komposisi Transparan
-          </h1>
+          <AnimatedHeading
+            as="h1"
+            text="Perawatan Kulit Lembut dengan Komposisi Transparan"
+            className="font-editorial text-4xl font-semibold leading-tight text-[#3A2623] sm:text-5xl"
+          />
           <p className="max-w-2xl text-xs leading-relaxed text-[#7A655E] sm:text-sm">
-            Seluruh 10 kategori skincare hadir dalam kemasan resmi RANUM—lengkap dengan daftar INCI, manfaat bahan aktif, kecocokan jenis kulit, cara penggunaan, dan nomor BPOM.
+            Seluruh 10 kategori skincare hadir dalam kemasan resmi RANUM—lengkap dengan pilihan formula/ukuran, daftar INCI terbuka, manfaat bahan aktif, cara penggunaan, dan nomor BPOM.
           </p>
           <div className="flex flex-wrap gap-2.5 pt-1">
             <button
               type="button"
               onClick={() => navigate('/beauty-guide')}
-              className="inline-flex items-center gap-1.5 rounded-full bg-[#B86B78] px-5 py-2.5 text-xs font-semibold text-white hover:bg-[#9B515F]"
+              className="ranum-btn ranum-btn-sheen inline-flex items-center gap-1.5 rounded-full bg-[#B86B78] px-5 py-2.5 text-xs font-semibold text-white hover:bg-[#9B515F]"
             >
               <Sparkles className="h-3.5 w-3.5" />
               Skin Type Quiz &amp; Routine Builder
@@ -215,20 +226,20 @@ export const SkincareStorePage: React.FC = () => {
             <button
               type="button"
               onClick={() => navigate('/makeup')}
-              className="rounded-full border border-[#DFC8B2] bg-white px-5 py-2.5 text-xs font-semibold text-[#3A2623] hover:border-[#B86B78]"
+              className="ranum-btn rounded-full border border-[#DFC8B2] bg-white px-5 py-2.5 text-xs font-semibold text-[#3A2623] hover:border-[#B86B78]"
             >
               Pindah ke Toko Make Up &rarr;
             </button>
           </div>
         </div>
-        <div className="hidden justify-end lg:col-span-4 lg:flex">
-          <div className="overflow-hidden rounded-t-[130px] rounded-b-2xl border-2 border-white bg-[#FBF7F2] shadow-sm">
+        <div className="relative z-[1] flex justify-center lg:col-span-5 lg:justify-end">
+          <ImageClipReveal className="w-full max-w-[380px] overflow-hidden rounded-t-[160px] rounded-b-[26px] border-2 border-white bg-[#FBF7F2] shadow-md">
             <img
               src="/images/banner-skincare.webp"
-              alt="Koleksi Skincare RANUM"
-              className="h-56 w-72 object-cover"
+              alt="Koleksi Skincare RANUM HD"
+              className="aspect-[16/10] w-full object-cover"
             />
-          </div>
+          </ImageClipReveal>
         </div>
       </section>
 
@@ -361,65 +372,104 @@ export const SkincareStorePage: React.FC = () => {
               </button>
             </div>
           ) : (
-            <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
-              {filtered.map((prod, idx) => (
-                <Reveal key={prod.id} delayMs={Math.min(idx, 5) * 55}>
-                  <ProductCard product={prod} />
+            <div className="space-y-6">
+              {/* Editorial Wide Spotlight for First Product on Full Catalog View (breaks grid monotony!) */}
+              {selectedCategory === 'Semua' && filtered.length > 3 && featuredSkincare && (
+                <Reveal variant="mask">
+                  <div className="grid items-center gap-6 rounded-[30px] border border-[#E5C5CC] bg-gradient-to-r from-[#FFFDFB] via-[#FCF3F5]/75 to-[#F6ECE3] p-5 sm:grid-cols-12 sm:p-6">
+                    <div
+                      onClick={() => navigate(`/product/${featuredSkincare.slug}`)}
+                      className="cursor-pointer overflow-hidden rounded-t-[110px] rounded-b-2xl bg-[#FFFDFB] p-4 sm:col-span-5"
+                    >
+                      <img
+                        src={featuredSkincare.images[0]}
+                        alt={featuredSkincare.name}
+                        className="mx-auto h-56 w-full object-contain transition-transform duration-500 hover:scale-105"
+                      />
+                    </div>
+                    <div className="space-y-2.5 sm:col-span-7">
+                      <span className="inline-block rounded-full bg-[#B86B78] px-3 py-0.5 text-[10px] font-bold uppercase tracking-wider text-white">
+                        Editor&apos;s Skincare Spotlight &middot; {featuredSkincare.variants.length} Variasi
+                      </span>
+                      <h3
+                        onClick={() => navigate(`/product/${featuredSkincare.slug}`)}
+                        className="cursor-pointer font-editorial text-3xl font-semibold text-[#3A2623] hover:text-[#B86B78]"
+                      >
+                        {featuredSkincare.name}
+                      </h3>
+                      <p className="text-xs leading-relaxed text-[#7A655E]">{featuredSkincare.description}</p>
+                      <div className="flex flex-wrap gap-1.5">
+                        {featuredSkincare.variants.map((v) => (
+                          <span
+                            key={v.id}
+                            className="rounded-full border border-[#EADCD1] bg-white px-2.5 py-0.5 text-[10.5px] font-semibold text-[#9B515F]"
+                          >
+                            {v.label}
+                          </span>
+                        ))}
+                      </div>
+                      <div className="flex flex-wrap items-center justify-between gap-3 pt-2">
+                        <span className="tnum text-xl font-bold text-[#3A2623]">
+                          Mulai {formatIDR(featuredSkincare.variants[0].price)}
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() => navigate(`/product/${featuredSkincare.slug}`)}
+                          className="ranum-btn ranum-btn-sheen rounded-full bg-[#3A2623] px-5 py-2 text-xs font-semibold text-white hover:bg-[#B86B78]"
+                        >
+                          Pilih Formula &amp; Ukuran &rarr;
+                        </button>
+                      </div>
+                    </div>
+                  </div>
                 </Reveal>
-              ))}
+              )}
+
+              <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
+                {restSkincare.map((prod, idx) => (
+                  <Reveal key={prod.id} delayMs={Math.min(idx, 5) * 55}>
+                    <ProductCard product={prod} />
+                  </Reveal>
+                ))}
+              </div>
             </div>
           )}
         </div>
       </div>
 
-      <BotanicalDivider label="Bundel Hemat Terkurasi" />
+      <BotanicalDivider label="6 Paket Bundle Skincare & Daily Beauty (Foto HD Unik)" />
 
-      {/* Skincare Sets Section */}
+      {/* Skincare & Daily Beauty Curated Bundle Boutique */}
       <Reveal variant="fade">
-        <section className="rounded-[28px] border border-[#EADCD1] bg-gradient-to-br from-[#F4ECE3] to-[#E8DCCE]/70 p-6 sm:p-8">
-          <div className="mb-5 flex flex-wrap items-end justify-between gap-2">
+        <section className="rounded-[34px] border border-[#EADCD1] bg-gradient-to-br from-[#FAF3EC] via-[#FCF1F4]/75 to-[#EFE2D6]/85 p-6 sm:p-9">
+          <div className="mb-6 flex flex-wrap items-end justify-between gap-2">
             <div>
-              <div className="text-[11px] font-bold uppercase tracking-[0.14em] text-[#9E727F]">Bundel Terkurasi</div>
-              <h2 className="font-editorial text-3xl font-semibold text-[#3A2623]">Skincare Sets &mdash; Paket Hemat</h2>
+              <div className="text-[11px] font-bold uppercase tracking-[0.16em] text-[#B86B78]">
+                Premium Curated Bundle Sets
+              </div>
+              <h2 className="font-editorial text-3xl font-semibold text-[#3A2623] sm:text-4xl">
+                Skincare Routine &amp; Daily Beauty Sets
+              </h2>
             </div>
-            <span className="text-xs text-[#7A655E]">Harga, isi, dan panduan pemakaian terverifikasi RANUM</span>
+            <span className="text-xs text-[#7A655E]">
+              Setiap foto bundle menampilkan produk asli sesuai isi paket &middot; klik <strong>Isi Paket</strong> untuk detail
+            </span>
           </div>
 
-          <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-5">
-            {skincareSets.map((set) => (
-              <div key={set.id} className="ranum-hover-card flex flex-col justify-between rounded-2xl border border-[#EADCD1] bg-white p-4">
-                <div>
-                  <div className="relative overflow-hidden rounded-t-[60px] rounded-b-xl bg-[#FBF7F2]">
-                    <img src={set.image} alt={set.name} loading="lazy" className="h-32 w-full object-cover" />
-                    <span className="absolute left-2.5 top-2.5 rounded-full bg-[#B86B78] px-2.5 py-0.5 text-[10px] font-bold text-white">
-                      Hemat {set.savePercent}%
-                    </span>
-                  </div>
-                  <h3 className="mt-3 font-sans text-sm font-bold text-[#3A2623]">{set.name}</h3>
-                  <p className="mt-0.5 text-[11px] font-medium text-[#B86B78]">{set.subtitle}</p>
-                  <p className="mt-1.5 text-[11.5px] leading-relaxed text-[#7A655E]">{set.description}</p>
-                </div>
-                <div className="mt-4 border-t border-[#F3E9E1] pt-3">
-                  <div className="flex items-baseline gap-2">
-                    <span className="tnum text-sm font-bold text-[#3A2623]">{formatIDR(set.bundlePrice)}</span>
-                    <span className="tnum text-[11px] text-[#8E827B] line-through">{formatIDR(set.normalPrice)}</span>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={() => addSetToCart(set.productIds, set.name)}
-                    className="mt-2.5 inline-flex w-full items-center justify-center gap-1.5 rounded-xl bg-[#B86B78] px-3 py-2 text-xs font-semibold text-white hover:bg-[#9B515F]"
-                  >
-                    <ShoppingBag className="h-3.5 w-3.5" /> Tambah Paket
-                  </button>
-                </div>
-              </div>
+          <div className="grid gap-6 md:grid-cols-2 xl:grid-cols-3">
+            {skincareBundles.map((bundle, idx) => (
+              <BundleShowcaseCard
+                key={bundle.id}
+                bundle={bundle}
+                variant={idx % 3 === 0 ? 'arch' : idx % 3 === 1 ? 'pill' : 'editorial'}
+              />
             ))}
           </div>
         </section>
       </Reveal>
 
-      {/* Mobile Filter Dialog */}
-      <ModalDialog
+      {/* Mobile Slide-Over Filter Drawer (Section 4.A Opening/Closing Animation) */}
+      <SlideDrawer
         open={mobileFilterOpen}
         onClose={() => setMobileFilterOpen(false)}
         title="Filter Toko Skincare"
@@ -429,11 +479,11 @@ export const SkincareStorePage: React.FC = () => {
         <button
           type="button"
           onClick={() => setMobileFilterOpen(false)}
-          className="mt-5 w-full rounded-xl bg-[#B86B78] py-2.5 text-xs font-semibold text-white"
+          className="ranum-btn ranum-btn-sheen mt-6 w-full rounded-full bg-[#B86B78] py-3 text-xs font-semibold text-white"
         >
           Terapkan ({filtered.length} Produk)
         </button>
-      </ModalDialog>
+      </SlideDrawer>
     </div>
   );
 };

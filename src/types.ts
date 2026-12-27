@@ -83,9 +83,17 @@ export interface Product {
   relatedIds: string[];
 }
 
+export type BundleCategory =
+  | 'Skincare Routine'
+  | 'Daily Beauty'
+  | 'Makeup Essentials'
+  | 'Special Edition';
+
 export interface SkincareSet {
   id: string;
   name: string;
+  bundleCategory?: BundleCategory;
+  editionBadge?: string;
   subtitle: string;
   description: string;
   skinTypes: SkinType[];

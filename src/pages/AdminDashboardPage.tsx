@@ -8,6 +8,7 @@ import {
   FileSpreadsheet,
   FileText,
   FolderTree,
+  Gift,
   LayoutDashboard,
   MessageSquare,
   Package,
@@ -28,6 +29,7 @@ import { CountUpNumber, Reveal } from '../components/MotionPrimitives';
 type AdminTab =
   | 'overview'
   | 'products'
+  | 'bundles'
   | 'categories'
   | 'inventory'
   | 'orders'
@@ -40,8 +42,10 @@ type AdminTab =
 export const AdminDashboardPage: React.FC = () => {
   const {
     products,
+    skincareSets,
     toggleProductPublish,
     updateProductVariantStock,
+    updateBundle,
     batches,
     stockMovements,
     adjustBatchStock,
@@ -74,6 +78,9 @@ export const AdminDashboardPage: React.FC = () => {
   const [tab, setTab] = useState<AdminTab>('overview');
   const [expandedProdId, setExpandedProdId] = useState<string | null>(products[0]?.id ?? null);
   const [variantImageDrafts, setVariantImageDrafts] = useState<Record<string, string>>({});
+  const [bundleDrafts, setBundleDrafts] = useState<
+    Record<string, { name: string; bundlePrice: number; stock: number; image: string }>
+  >({});
   const [exportingKey, setExportingKey] = useState<string | null>(null);
   const [maskPii, setMaskPii] = useState<boolean>(true);
   const [overloadDraft, setOverloadDraft] = useState(overloadConfig);
@@ -127,6 +134,7 @@ export const AdminDashboardPage: React.FC = () => {
   const menu: { id: AdminTab; label: string; icon: React.ComponentType<{ className?: string }>; badge?: string }[] = [
     { id: 'overview', label: 'Dashboard Operasional', icon: LayoutDashboard },
     { id: 'products', label: 'Produk & Variasi', icon: Box, badge: `${totalVariations}` },
+    { id: 'bundles', label: 'Manajemen Bundle', icon: Gift, badge: `${skincareSets.length}` },
     { id: 'categories', label: 'Manajemen Kategori', icon: FolderTree, badge: '36' },
     { id: 'inventory', label: 'Stok FEFO & Batch', icon: Package, badge: `${nearExpiryCount}!` },
     { id: 'orders', label: 'Pesanan & Fulfillment', icon: Truck, badge: `${orders.length}` },
@@ -266,45 +274,201 @@ export const AdminDashboardPage: React.FC = () => {
         </header>
 
         <div key={tab} className="ranum-page-enter flex-1 space-y-5 p-6">
-          {/* Operational KPI Strip with CountUp Animation */}
-          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6">
-            {[
-              { label: 'Pesanan Hari Ini', num: 125 + orders.length, suffix: '', note: 'Rp44,8 Jt · +12%', tone: 'ok' },
-              { label: 'Perlu Diproses / Pack', num: pendingPackCount, suffix: '', note: 'Siap kemas FEFO', tone: 'rose' },
-              { label: 'Variasi Produk Aktif', num: totalVariations, suffix: ' SKU', note: `${lowStockCount} stok rendah`, tone: 'info' },
-              { label: 'Batch Expiry <60h', num: nearExpiryCount, suffix: ' Batch', note: 'Prioritas FEFO', tone: 'err' },
-              { label: 'Konsultan Online', num: consultants.filter((c) => c.status === 'online').length, suffix: `/${consultants.length}`, note: `${queuedChatsCount} chat antre`, tone: 'ok' },
-              { label: 'Status Overload', text: overloadConfig.active ? 'AKTIF' : 'NORMAL', note: `${overloadConfig.affectedRegions.length} wilayah`, tone: overloadConfig.active ? 'warn' : 'ok' },
-            ].map((k, idx) => (
-              <Reveal key={k.label} delayMs={idx * 45}>
-                <div className="ranum-hover-card h-full rounded-2xl border border-[#EADCD1] bg-[#FFFDFB] p-4">
-                  <div className="text-[11px] font-semibold text-[#7A655E]">{k.label}</div>
-                  <div className="mt-1 text-xl font-bold text-[#3A2623]">
-                    {'num' in k && typeof k.num === 'number' ? (
-                      <CountUpNumber value={k.num} suffix={k.suffix} />
-                    ) : (
-                      k.text
-                    )}
-                  </div>
+          {/* Asymmetric Operational Pulse Ribbon (Clean Scannable Hierarchy, Non-Boxy) */}
+          <Reveal variant="fade">
+            <section className="grid gap-4 overflow-hidden rounded-[26px] border border-[#E5C5CC] bg-[#FFFDFB] lg:grid-cols-12">
+              <div className="flex flex-col justify-between gap-3 bg-gradient-to-br from-[#FCF0F3] via-[#F7E5EA] to-[#F3E6DA] p-5 lg:col-span-4">
+                <div className="flex items-center justify-between">
+                  <span className="text-[10.5px] font-bold uppercase tracking-[0.14em] text-[#9B515F]">
+                    Operasional Hari Ini
+                  </span>
                   <span
-                    className={`mt-1.5 inline-block rounded-full px-2.5 py-0.5 text-[10px] font-bold ${
-                      k.tone === 'ok'
-                        ? 'bg-[#EBF5EF] text-[#1F6B43]'
-                        : k.tone === 'warn'
-                          ? 'bg-[#FEF5E6] text-[#9A5B13]'
-                          : k.tone === 'err'
-                            ? 'bg-[#FCECED] text-[#A32A38]'
-                            : k.tone === 'rose'
-                              ? 'bg-[#FCF3F5] text-[#B86B78]'
-                              : 'bg-[#F3E9E1] text-[#9E727F]'
+                    className={`rounded-full px-2.5 py-0.5 text-[10px] font-bold ${
+                      overloadConfig.active ? 'bg-[#FEF5E6] text-[#9A5B13]' : 'bg-[#EBF5EF] text-[#1F6B43]'
                     }`}
                   >
-                    {k.note}
+                    Overload: {overloadConfig.active ? 'AKTIF' : 'NORMAL'}
                   </span>
                 </div>
-              </Reveal>
-            ))}
-          </div>
+                <div className="flex items-baseline justify-between gap-4">
+                  <div>
+                    <div className="font-editorial text-4xl font-bold text-[#3A2623]">
+                      <CountUpNumber value={125 + orders.length} /> <span className="font-sans text-xs font-semibold text-[#7A655E]">Pesanan</span>
+                    </div>
+                    <div className="mt-0.5 text-[11px] font-semibold text-[#1F6B43]">Rp44,8 Jt &middot; +12% vs kemarin</div>
+                  </div>
+                  <div className="text-right">
+                    <div className="text-lg font-bold text-[#B86B78]">
+                      <CountUpNumber value={pendingPackCount} suffix=" Pack" />
+                    </div>
+                    <div className="text-[10.5px] text-[#7A655E]">Siap kemas FEFO</div>
+                  </div>
+                </div>
+              </div>
+
+              <div className="grid grid-cols-2 divide-y divide-[#F3E9E1] sm:grid-cols-4 sm:divide-x sm:divide-y-0 lg:col-span-8">
+                <div className="flex flex-col justify-center p-4">
+                  <div className="text-[10.5px] font-bold uppercase tracking-wider text-[#9E727F]">Variasi Aktif</div>
+                  <div className="mt-1 text-xl font-bold text-[#3A2623]">
+                    <CountUpNumber value={totalVariations} suffix=" SKU" />
+                  </div>
+                  <div className="mt-0.5 text-[11px] text-[#7A655E]">{lowStockCount} stok rendah</div>
+                </div>
+                <div className="flex flex-col justify-center p-4">
+                  <div className="text-[10.5px] font-bold uppercase tracking-wider text-[#9E727F]">Paket Bundle</div>
+                  <div className="mt-1 text-xl font-bold text-[#B86B78]">
+                    <CountUpNumber value={skincareSets.filter((b) => b.active).length} suffix={`/${skincareSets.length} Aktif`} />
+                  </div>
+                  <button type="button" onClick={() => setTab('bundles')} className="mt-0.5 text-left text-[11px] font-semibold text-[#B86B78] hover:underline">
+                    Kelola aset bundle &rarr;
+                  </button>
+                </div>
+                <div className="flex flex-col justify-center p-4">
+                  <div className="text-[10.5px] font-bold uppercase tracking-wider text-[#9E727F]">FEFO Expiry &lt;60h</div>
+                  <div className="mt-1 text-xl font-bold text-[#A32A38]">
+                    <CountUpNumber value={nearExpiryCount} suffix=" Batch" />
+                  </div>
+                  <div className="mt-0.5 text-[11px] text-[#7A655E]">Prioritas keluar dulu</div>
+                </div>
+                <div className="flex flex-col justify-center p-4">
+                  <div className="text-[10.5px] font-bold uppercase tracking-wider text-[#9E727F]">Konsultan Online</div>
+                  <div className="mt-1 text-xl font-bold text-[#1F6B43]">
+                    <CountUpNumber value={consultants.filter((c) => c.status === 'online').length} suffix={`/${consultants.length}`} />
+                  </div>
+                  <div className="mt-0.5 text-[11px] text-[#7A655E]">{queuedChatsCount} antrean live chat</div>
+                </div>
+              </div>
+            </section>
+          </Reveal>
+
+          {/* BUNDLE & VISUAL ASSET MANAGEMENT TAB (Section 2 & 5) */}
+          {tab === 'bundles' && (
+            <section className="space-y-4 rounded-[26px] border border-[#EADCD1] bg-[#FFFDFB] p-6">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <h2 className="font-editorial text-2xl font-semibold text-[#3A2623]">
+                    Manajemen Paket Bundle &amp; Aset Visual ({skincareSets.length} Paket)
+                  </h2>
+                  <p className="text-xs text-[#7A655E]">
+                    Perbarui gambar HD, harga bundle, stok set, dan status aktif setiap paket tanpa mengubah kalkulasi diskon maupun checkout.
+                  </p>
+                </div>
+                <span className="rounded-full bg-[#FCF3F5] px-3 py-1 text-[11px] font-bold text-[#B86B78]">
+                  Sinkron Real-Time ke Storefront &amp; Promo
+                </span>
+              </div>
+
+              <div className="grid gap-5 lg:grid-cols-2">
+                {skincareSets.map((b) => {
+                  const draft = bundleDrafts[b.id] ?? {
+                    name: b.name,
+                    bundlePrice: b.bundlePrice,
+                    stock: b.stock,
+                    image: b.image,
+                  };
+                  const updateDraft = (patch: Partial<typeof draft>) =>
+                    setBundleDrafts((prev) => ({ ...prev, [b.id]: { ...draft, ...patch } }));
+                  return (
+                    <div
+                      key={b.id}
+                      className="flex flex-col gap-4 rounded-2xl border border-[#EADCD1] bg-[#FBF7F2] p-4 sm:flex-row"
+                    >
+                      <div className="sm:w-44 sm:shrink-0">
+                        <img
+                          src={draft.image}
+                          alt={b.name}
+                          className="aspect-[4/3] w-full rounded-xl border border-[#EADCD1] bg-white object-cover"
+                        />
+                        <div className="mt-2 flex items-center justify-between text-[10.5px]">
+                          <span className="rounded-full bg-[#B86B78] px-2 py-0.5 font-bold text-white">
+                            Hemat {b.savePercent}%
+                          </span>
+                          <span className="font-semibold text-[#9E727F]">{b.productIds.length} produk</span>
+                        </div>
+                      </div>
+
+                      <div className="flex-1 space-y-2.5 text-xs">
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="text-[10.5px] font-bold uppercase tracking-wider text-[#B86B78]">
+                            {b.bundleCategory ?? 'Bundle'}
+                          </span>
+                          <label className="inline-flex cursor-pointer items-center gap-2 text-[11px] font-semibold">
+                            <span>{b.active ? 'Aktif' : 'Nonaktif'}</span>
+                            <input
+                              type="checkbox"
+                              checked={b.active}
+                              onChange={() => updateBundle(b.id, { active: !b.active })}
+                              className="ranum-toggle"
+                            />
+                          </label>
+                        </div>
+
+                        <input
+                          type="text"
+                          value={draft.name}
+                          onChange={(e) => updateDraft({ name: e.target.value })}
+                          aria-label={`Nama bundle ${b.id}`}
+                          className="w-full rounded-xl border border-[#EADCD1] bg-white px-3 py-1.5 font-semibold text-[#3A2623]"
+                        />
+                        <div className="text-[11px] text-[#7A655E]">Isi: {b.subtitle}</div>
+
+                        <div className="grid grid-cols-2 gap-2">
+                          <label className="block">
+                            <span className="text-[10px] font-semibold text-[#9E727F]">Harga Bundle (IDR)</span>
+                            <input
+                              type="number"
+                              value={draft.bundlePrice}
+                              onChange={(e) => updateDraft({ bundlePrice: Number(e.target.value) })}
+                              className="tnum mt-0.5 w-full rounded-lg border border-[#EADCD1] bg-white px-2.5 py-1.5 font-semibold"
+                            />
+                          </label>
+                          <label className="block">
+                            <span className="text-[10px] font-semibold text-[#9E727F]">Stok Paket</span>
+                            <input
+                              type="number"
+                              value={draft.stock}
+                              onChange={(e) => updateDraft({ stock: Number(e.target.value) })}
+                              className="tnum mt-0.5 w-full rounded-lg border border-[#EADCD1] bg-white px-2.5 py-1.5 font-semibold"
+                            />
+                          </label>
+                        </div>
+
+                        <label className="block">
+                          <span className="text-[10px] font-semibold text-[#9E727F]">Path Gambar HD Bundle</span>
+                          <input
+                            type="text"
+                            value={draft.image}
+                            onChange={(e) => updateDraft({ image: e.target.value })}
+                            className="mt-0.5 w-full rounded-lg border border-[#EADCD1] bg-white px-2.5 py-1.5 font-mono text-[10.5px]"
+                          />
+                        </label>
+
+                        <div className="flex items-center justify-between pt-1">
+                          <span className="text-[10.5px] text-[#7A655E]">
+                            Normal: <strong className="tnum">{formatIDR(b.normalPrice)}</strong>
+                          </span>
+                          <button
+                            type="button"
+                            onClick={() =>
+                              updateBundle(b.id, {
+                                name: draft.name,
+                                bundlePrice: draft.bundlePrice,
+                                stock: draft.stock,
+                                image: draft.image,
+                              })
+                            }
+                            className="ranum-btn rounded-full bg-[#B86B78] px-4 py-1.5 text-[11px] font-semibold text-white hover:bg-[#9B515F]"
+                          >
+                            Simpan Perubahan
+                          </button>
+                        </div>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            </section>
+          )}
 
           {/* OVERVIEW / PRODUCTS & VARIATION MANAGEMENT TAB (Section 6) */}
           {(tab === 'overview' || tab === 'products') && (

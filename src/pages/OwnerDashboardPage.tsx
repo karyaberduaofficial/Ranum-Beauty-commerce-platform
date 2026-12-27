@@ -231,47 +231,78 @@ export const OwnerDashboardPage: React.FC = () => {
         <div key={tab} className="ranum-page-enter flex-1 space-y-5 p-6">
           {tab === 'executive' && (
             <>
-              {/* Financial Overview Strip with CountUp Animations */}
-              <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6">
-                {[
-                  { label: 'Gross Sales', valNum: fin.grossSales / 1_000_000, pre: 'Rp', suf: ' Jt', dec: 1, sub: '+18,4% MoM', tone: 'ok' },
-                  { label: 'Diskon & Refund', valText: `-${formatShortIDR(fin.discounts + fin.refunds)}`, sub: 'Terpisah dari Gross', tone: 'beige' },
-                  { label: 'Net Sales', valNum: fin.netSales / 1_000_000, pre: 'Rp', suf: ' Jt', dec: 1, sub: '1.473 Order · AOV Rp302rb', tone: 'ok' },
-                  { label: 'Gross Profit', valNum: fin.grossProfit / 1_000_000, pre: 'Rp', suf: ' Jt', dec: 1, sub: `Margin ${fin.grossMarginPct}%`, tone: 'info' },
-                  { label: 'Biaya Tercatat', valNum: fin.opsCost / 1_000_000, pre: 'Rp', suf: ' Jt', dec: 1, sub: 'Ops, Ongkir, PG, Mkt', tone: 'beige' },
-                  { label: 'Est. Net Profit', valNum: fin.estimatedNetProfit / 1_000_000, pre: 'Rp', suf: ' Jt', dec: 1, sub: `Estimasi ${fin.netMarginPct}%`, tone: 'warn', highlight: true },
-                ].map((k, idx) => (
-                  <Reveal key={k.label} delayMs={idx * 45}>
-                    <div
-                      className={`ranum-hover-card h-full rounded-2xl border bg-[#FFFDFB] p-4 ${
-                        k.highlight ? 'border-[#B86B78] bg-[#FCF3F5]/45' : 'border-[#EADCD1]'
-                      }`}
-                    >
-                      <div className="text-[10.5px] font-bold uppercase tracking-wider text-[#9E727F]">{k.label}</div>
-                      <div className={`mt-1 text-lg font-bold ${k.highlight ? 'text-[#B86B78]' : 'text-[#3A2623]'}`}>
-                        {'valNum' in k && typeof k.valNum === 'number' ? (
-                          <CountUpNumber value={k.valNum} prefix={k.pre} suffix={k.suf} decimals={k.dec} />
-                        ) : (
-                          <span className="tnum">{k.valText}</span>
-                        )}
-                      </div>
-                      <span
-                        className={`mt-1.5 inline-block rounded-full px-2 py-0.5 text-[9.5px] font-bold ${
-                          k.tone === 'ok'
-                            ? 'bg-[#EBF5EF] text-[#1F6B43]'
-                            : k.tone === 'warn'
-                              ? 'bg-[#FEF5E6] text-[#9A5B13]'
-                              : k.tone === 'info'
-                                ? 'bg-[#FCF3F5] text-[#B86B78]'
-                                : 'bg-[#F3E9E1] text-[#9E727F]'
-                        }`}
-                      >
-                        {k.sub}
+              {/* Asymmetric Sculpted Executive Financial Ribbon (Non-Boxy, High-Scannability) */}
+              <Reveal variant="fade">
+                <section className="grid gap-4 overflow-hidden rounded-[28px] border border-[#E5C5CC] bg-[#FFFDFB] lg:grid-cols-12">
+                  {/* Primary Executive Focus Panel (Net Sales & Est. Net Profit) */}
+                  <div className="flex flex-col justify-between gap-4 bg-gradient-to-br from-[#FCF0F3] via-[#F7E3E8] to-[#F3E5DA] p-6 lg:col-span-5">
+                    <div className="flex items-center justify-between">
+                      <span className="text-[10.5px] font-bold uppercase tracking-[0.16em] text-[#9B515F]">
+                        Ringkasan Kinerja Bersih
+                      </span>
+                      <span className="rounded-full bg-[#EBF5EF] px-2.5 py-0.5 text-[10px] font-bold text-[#1F6B43]">
+                        +18,4% MoM
                       </span>
                     </div>
-                  </Reveal>
-                ))}
-              </div>
+                    <div className="grid grid-cols-2 gap-4">
+                      <div>
+                        <div className="text-[11px] font-semibold text-[#7A655E]">Net Sales</div>
+                        <div className="mt-0.5 font-editorial text-3xl font-bold text-[#3A2623]">
+                          <CountUpNumber value={fin.netSales / 1_000_000} prefix="Rp" suffix=" Jt" decimals={1} />
+                        </div>
+                        <div className="mt-1 text-[10.5px] text-[#7A655E]">1.473 Order &middot; AOV Rp302rb</div>
+                      </div>
+                      <div className="border-l border-[#DFC8B2] pl-4">
+                        <div className="text-[11px] font-semibold text-[#9B515F]">Est. Net Profit</div>
+                        <div className="mt-0.5 font-editorial text-3xl font-bold text-[#B86B78]">
+                          <CountUpNumber value={fin.estimatedNetProfit / 1_000_000} prefix="Rp" suffix=" Jt" decimals={1} />
+                        </div>
+                        <div className="mt-1 text-[10.5px] font-semibold text-[#9A5B13]">
+                          Estimasi Margin {fin.netMarginPct}%
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Open Typographic Financial Breakdown Strip (No Stiff Equal Boxes) */}
+                  <div className="grid grid-cols-2 divide-y divide-[#F3E9E1] sm:grid-cols-4 sm:divide-x sm:divide-y-0 lg:col-span-7">
+                    {[
+                      {
+                        label: 'Gross Sales',
+                        val: <CountUpNumber value={fin.grossSales / 1_000_000} prefix="Rp" suffix=" Jt" decimals={1} />,
+                        sub: 'Bruto seluruh kanal',
+                        tone: 'text-[#3A2623]',
+                      },
+                      {
+                        label: 'Diskon & Refund',
+                        val: <span className="tnum">-{formatShortIDR(fin.discounts + fin.refunds)}</span>,
+                        sub: 'Terpisah dari Gross',
+                        tone: 'text-[#9B515F]',
+                      },
+                      {
+                        label: 'Gross Profit',
+                        val: <CountUpNumber value={fin.grossProfit / 1_000_000} prefix="Rp" suffix=" Jt" decimals={1} />,
+                        sub: `Margin ${fin.grossMarginPct}%`,
+                        tone: 'text-[#1F6B43]',
+                      },
+                      {
+                        label: 'Biaya Tercatat',
+                        val: <CountUpNumber value={fin.opsCost / 1_000_000} prefix="Rp" suffix=" Jt" decimals={1} />,
+                        sub: 'Ops, Ongkir, PG, Mkt',
+                        tone: 'text-[#7A655E]',
+                      },
+                    ].map((item) => (
+                      <div key={item.label} className="flex flex-col justify-center p-5">
+                        <div className="text-[10.5px] font-bold uppercase tracking-wider text-[#9E727F]">
+                          {item.label}
+                        </div>
+                        <div className={`mt-1 text-xl font-bold ${item.tone}`}>{item.val}</div>
+                        <div className="mt-1 text-[11px] text-[#7A655E]">{item.sub}</div>
+                      </div>
+                    ))}
+                  </div>
+                </section>
+              </Reveal>
 
               {/* Dual-Category Animated Trend Chart + Product Performance Bars */}
               <div className="grid gap-5 xl:grid-cols-12">

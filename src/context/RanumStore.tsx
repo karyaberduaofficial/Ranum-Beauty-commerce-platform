@@ -192,6 +192,10 @@ interface RanumContextValue {
     newImage?: string
   ) => void;
   toggleProductPublish: (productId: string) => void;
+  updateBundle: (
+    bundleId: string,
+    patch: Partial<Pick<SkincareSet, 'name' | 'bundlePrice' | 'normalPrice' | 'stock' | 'image' | 'active' | 'subtitle'>>
+  ) => void;
   batches: InventoryBatch[];
   stockMovements: StockMovement[];
   adjustBatchStock: (
@@ -285,7 +289,9 @@ export const RanumProvider: React.FC<{ children: React.ReactNode }> = ({ childre
   const [dismissedInstallBanner, setDismissedInstallBanner] = useState<boolean>(false);
 
   const [products, setProducts] = useState<Product[]>(() => loadLS('ranum_products_v3', SEED_PRODUCTS));
-  const [skincareSets] = useState<SkincareSet[]>(SEED_SKINCARE_SETS);
+  const [skincareSets, setSkincareSets] = useState<SkincareSet[]>(() =>
+    loadLS('ranum_bundles_v4', SEED_SKINCARE_SETS)
+  );
   const [makeupLooks] = useState<MakeupLook[]>(SEED_MAKEUP_LOOKS);
   const [wishlist, setWishlist] = useState<string[]>(() =>
     loadLS('ranum_wishlist_v1', ['mk-cushion', 'sk-ceramide', 'mk-lipcream'])
@@ -364,6 +370,7 @@ export const RanumProvider: React.FC<{ children: React.ReactNode }> = ({ childre
   useEffect(() => {
     try {
       localStorage.setItem('ranum_products_v3', JSON.stringify(products));
+      localStorage.setItem('ranum_bundles_v4', JSON.stringify(skincareSets));
       localStorage.setItem('ranum_role', JSON.stringify(role));
       localStorage.setItem('ranum_cart_v1', JSON.stringify(cart));
       localStorage.setItem('ranum_wishlist_v1', JSON.stringify(wishlist));
@@ -381,6 +388,7 @@ export const RanumProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     }
   }, [
     products,
+    skincareSets,
     role,
     cart,
     wishlist,
@@ -1177,6 +1185,21 @@ export const RanumProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     appendAuditLog('Product', 'TOGGLE_PUBLISH', `Status publikasi produk ${productId} diubah`);
   };
 
+  const updateBundle: RanumContextValue['updateBundle'] = (bundleId, patch) => {
+    setSkincareSets((prev) =>
+      prev.map((b) => {
+        if (b.id !== bundleId) return b;
+        const nextNormal = patch.normalPrice ?? b.normalPrice;
+        const nextBundle = patch.bundlePrice ?? b.bundlePrice;
+        const savePercent =
+          nextNormal > 0 ? Math.max(0, Math.round(((nextNormal - nextBundle) / nextNormal) * 100)) : b.savePercent;
+        return { ...b, ...patch, savePercent };
+      })
+    );
+    appendAuditLog('Bundle', 'UPDATE_BUNDLE', `Paket bundle ${bundleId} diperbarui`);
+    pushToast('success', 'Data paket bundle & aset visual berhasil diperbarui.');
+  };
+
   const adjustBatchStock = (
     batchId: string,
     action: 'IN' | 'ADJUSTMENT' | 'QUARANTINE' | 'OPNAME',
@@ -1356,6 +1379,7 @@ export const RanumProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     redeemReward,
     updateProductVariantStock,
     toggleProductPublish,
+    updateBundle,
     batches,
     stockMovements,
     adjustBatchStock,

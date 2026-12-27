@@ -14,7 +14,12 @@ import { useRanum } from '../context/RanumStore';
 import { formatIDR } from '../utils/format';
 import { ProductCard } from '../components/ProductCard';
 import { BrandLogo } from '../components/BrandLogo';
-import { Reveal } from '../components/MotionPrimitives';
+import {
+  CharacterReveal,
+  CountUpNumber,
+  Reveal,
+  TiltFrame,
+} from '../components/MotionPrimitives';
 
 type AccountTab = 'membership' | 'profile' | 'orders' | 'wishlist' | 'addresses' | 'privacy';
 
@@ -178,15 +183,20 @@ export const AccountMembershipPage: React.FC = () => {
         <div className="space-y-6 lg:col-span-9">
           {tab === 'membership' && (
             <>
-              {/* Membership Hero Card with RANUM Logo */}
+              {/* Luxury 3D-Tilt Metallic Membership Pass Card with RANUM Logo */}
               <Reveal variant="zoom">
-              <section className="ranum-ambient-gradient rounded-[26px] bg-gradient-to-br from-[#3A2623] via-[#5A363D] to-[#B86B78] p-6 text-[#FBF7F2]">
-                <div className="flex flex-wrap items-start justify-between gap-4">
+              <TiltFrame maxDeg={2.4}>
+              <section className="ranum-ambient-gradient relative overflow-hidden rounded-[32px] bg-gradient-to-br from-[#3A2623] via-[#653842] to-[#B86B78] p-7 text-[#FBF7F2] shadow-lg">
+                <div
+                  aria-hidden="true"
+                  className="ranum-organic-blob pointer-events-none absolute -right-14 -top-14 h-56 w-56 bg-[#F5DCE0]/16 blur-2xl"
+                />
+                <div className="relative z-[1] flex flex-wrap items-start justify-between gap-4">
                   <div>
                     <div className="flex items-center gap-2.5">
                       <BrandLogo variant="secondary-light" className="h-6 w-auto object-contain" />
-                      <span className="text-[11px] font-bold uppercase tracking-[0.16em] text-[#DFC8B2]">
-                        Loyalty &amp; Membership
+                      <span className="text-[10.5px] font-bold uppercase tracking-[0.16em] text-[#DFC8B2]">
+                        <CharacterReveal text="LOYALTY & MEMBERSHIP PASS" />
                       </span>
                     </div>
                     <h1 className="mt-2 font-editorial text-4xl font-semibold">{currentTier} Member</h1>
@@ -195,10 +205,10 @@ export const AccountMembershipPage: React.FC = () => {
                     </p>
                   </div>
 
-                  <div className="rounded-xl border border-[#DFC8B2]/35 bg-white/10 px-5 py-3 text-right">
+                  <div className="rounded-2xl border border-[#DFC8B2]/40 bg-white/12 px-5 py-3.5 text-right backdrop-blur-xs">
                     <div className="text-[10.5px] uppercase tracking-wider text-[#E8DCCE]">Saldo Poin Ledger</div>
                     <div className="tnum text-3xl font-bold text-white">
-                      {pointsBalance} <span className="text-sm font-medium">Poin</span>
+                      <CountUpNumber value={pointsBalance} /> <span className="text-sm font-medium">Poin</span>
                     </div>
                     <div className="text-[10.5px] text-[#F8D9A8]">120 poin kedaluwarsa 31 Mar 2027</div>
                   </div>
@@ -250,6 +260,7 @@ export const AccountMembershipPage: React.FC = () => {
                   ))}
                 </div>
               </section>
+              </TiltFrame>
               </Reveal>
 
               {/* Reward Redemption Catalog + Points Ledger */}
@@ -527,7 +538,7 @@ export const AccountMembershipPage: React.FC = () => {
                       type="checkbox"
                       checked={notificationPrefs[item.key]}
                       onChange={(e) => updateNotificationPrefs({ [item.key]: e.target.checked })}
-                      className="ranum-checkbox"
+                      className="ranum-toggle"
                     />
                   </label>
                 ))}

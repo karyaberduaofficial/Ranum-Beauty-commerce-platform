@@ -538,6 +538,224 @@ dialog.ranum-dialog[open]:where(:not([data-closing]))::backdrop {
   font-variant-numeric: tabular-nums;
 }
 
+/* ============================================================================
+   EXTENDED CREATIVE ANIMATIONS & EDITORIAL LAYOUT PRIMITIVES (Rev 2)
+   ============================================================================ */
+
+@keyframes ranumCharRise {
+  from { opacity: 0; transform: translateY(85%) rotate(3deg); }
+  to { opacity: 1; transform: translateY(0) rotate(0deg); }
+}
+
+@keyframes ranumGradientText {
+  0% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+
+@keyframes ranumOrganicMorph {
+  0%, 100% { border-radius: 58% 42% 46% 54% / 52% 48% 52% 48%; }
+  33% { border-radius: 44% 56% 58% 42% / 44% 58% 42% 56%; }
+  66% { border-radius: 52% 48% 40% 60% / 58% 42% 56% 44%; }
+}
+
+@keyframes ranumSlowSpin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+@keyframes ranumToastSlide {
+  from { opacity: 0; transform: translateX(28px) scale(0.96); }
+  to { opacity: 1; transform: translateX(0) scale(1); }
+}
+
+.ranum-char-rise {
+  display: inline-block;
+  opacity: 0;
+  animation: ranumCharRise 500ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.ranum-gradient-text {
+  background: linear-gradient(110deg, #3A2623 10%, #B86B78 42%, #9E727F 64%, #3A2623 92%);
+  background-size: 230% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: ranumGradientText 9s ease-in-out infinite;
+}
+
+.ranum-organic-blob {
+  animation: ranumOrganicMorph 18s ease-in-out infinite;
+}
+
+.ranum-slow-spin {
+  animation: ranumSlowSpin 28s linear infinite;
+}
+
+.ranum-toast-enter {
+  animation: ranumToastSlide 320ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* Scroll-triggered Directional & Clip-Path Image Reveals */
+.ranum-reveal-left,
+.ranum-reveal-right {
+  opacity: 0;
+  transition: opacity 640ms cubic-bezier(0.22, 1, 0.36, 1), transform 640ms cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: opacity, transform;
+}
+.ranum-reveal-left { transform: translateX(-24px); }
+.ranum-reveal-right { transform: translateX(24px); }
+.ranum-reveal-left[data-visible="true"],
+.ranum-reveal-right[data-visible="true"] {
+  opacity: 1;
+  transform: translateX(0);
+}
+
+.ranum-img-clip {
+  clip-path: inset(12% 4% 12% 4% round 28px);
+  opacity: 0.4;
+  transform: scale(1.045);
+  transition: clip-path 780ms cubic-bezier(0.22, 1, 0.36, 1), opacity 620ms ease, transform 780ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.ranum-img-clip[data-visible="true"] {
+  clip-path: inset(0% 0% 0% 0% round 24px);
+  opacity: 1;
+  transform: scale(1);
+}
+
+/* Subtle 3D Pointer Tilt Frame for Featured Showcase & Membership Pass */
+.ranum-tilt-card {
+  transform: perspective(1000px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+  transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 260ms ease;
+  will-change: transform;
+}
+
+/* Diagonal Silk Sheen Ripple on Primary CTAs */
+.ranum-btn-sheen {
+  position: relative;
+  overflow: hidden;
+}
+.ranum-btn-sheen::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(115deg, transparent 25%, rgba(255, 255, 255, 0.28) 50%, transparent 75%);
+  transform: translateX(-130%);
+  transition: transform 620ms cubic-bezier(0.22, 1, 0.36, 1);
+  pointer-events: none;
+}
+.ranum-btn-sheen:hover::after {
+  transform: translateX(130%);
+}
+
+/* Smooth Slide-Over Drawer (Opening & Closing Animation) */
+dialog.ranum-drawer {
+  margin: 0 0 0 auto;
+  padding: 0;
+  border: 0;
+  border-left: 1px solid #EADCD1;
+  border-radius: 28px 0 0 28px;
+  background: #FFFDFB;
+  color: #3A2623;
+  width: min(94vw, 520px);
+  height: 100dvh;
+  max-height: 100dvh;
+  overflow-y: auto;
+  box-shadow: -20px 0 60px rgba(58, 38, 35, 0.2);
+  opacity: 0;
+  transform: translateX(100%);
+  transition-property: opacity, transform, display, overlay;
+  transition-duration: 300ms;
+  transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+  transition-behavior: allow-discrete;
+}
+dialog.ranum-drawer[open]:where(:not([data-closing])) {
+  opacity: 1;
+  transform: translateX(0);
+}
+@starting-style {
+  dialog.ranum-drawer[open]:where(:not([data-closing])) {
+    opacity: 0;
+    transform: translateX(100%);
+  }
+}
+dialog.ranum-drawer::backdrop {
+  background-color: rgba(58, 38, 35, 0);
+  backdrop-filter: blur(0px);
+  transition-property: background-color, backdrop-filter, display, overlay;
+  transition-duration: 280ms;
+  transition-behavior: allow-discrete;
+}
+dialog.ranum-drawer[open]:where(:not([data-closing]))::backdrop {
+  background-color: rgba(58, 38, 35, 0.42);
+  backdrop-filter: blur(4px);
+}
+@starting-style {
+  dialog.ranum-drawer[open]:where(:not([data-closing]))::backdrop {
+    background-color: rgba(58, 38, 35, 0);
+    backdrop-filter: blur(0px);
+  }
+}
+
+/* Accessible Animated Toggle Switch */
+.ranum-toggle {
+  appearance: none;
+  -webkit-appearance: none;
+  width: 42px;
+  height: 24px;
+  border-radius: 999px;
+  background: #DFC8B2;
+  position: relative;
+  cursor: pointer;
+  transition: background-color 200ms ease;
+  flex-shrink: 0;
+}
+.ranum-toggle::after {
+  content: "";
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 18px;
+  height: 18px;
+  border-radius: 999px;
+  background: #FFFFFF;
+  box-shadow: 0 2px 5px rgba(58, 38, 35, 0.2);
+  transition: transform 220ms cubic-bezier(0.34, 1.45, 0.64, 1);
+}
+.ranum-toggle:checked {
+  background: #B86B78;
+}
+.ranum-toggle:checked::after {
+  transform: translateX(18px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ranum-char-rise,
+  .ranum-gradient-text,
+  .ranum-organic-blob,
+  .ranum-slow-spin,
+  .ranum-toast-enter {
+    animation: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+  }
+  .ranum-reveal-left,
+  .ranum-reveal-right,
+  .ranum-img-clip {
+    opacity: 1 !important;
+    clip-path: none !important;
+    transform: none !important;
+    transition: none !important;
+  }
+  .ranum-tilt-card {
+    transform: none !important;
+  }
+  dialog.ranum-drawer,
+  dialog.ranum-drawer::backdrop {
+    transition-duration: 100ms;
+  }
+}
+
 @media print {
   body {
     background: #FFFFFF !important;

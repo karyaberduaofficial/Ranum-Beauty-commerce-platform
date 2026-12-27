@@ -14,7 +14,7 @@ import {
 import { useRanum } from '../context/RanumStore';
 import { ConsultantAvatar } from '../components/ConsultantAvatar';
 import { BrandLogo } from '../components/BrandLogo';
-import { AnimatedHeading, Reveal } from '../components/MotionPrimitives';
+import { AnimatedHeading, CharacterReveal, Reveal, SlidingTabs } from '../components/MotionPrimitives';
 import { formatIDR } from '../utils/format';
 import type { ConsultationSession } from '../types';
 
@@ -98,7 +98,8 @@ export const ConsultantDirectoryPage: React.FC = () => {
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div className="space-y-2">
             <div className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.14em] text-[#B86B78]">
-              <Sparkles className="h-3.5 w-3.5" /> Direktori {consultants.length} Beauty Consultant Perempuan Indonesia
+              <Sparkles className="h-3.5 w-3.5" />
+              <CharacterReveal text={`DIREKTORI ${consultants.length} BEAUTY CONSULTANT PEREMPUAN INDONESIA`} />
             </div>
             <AnimatedHeading
               as="h1"
@@ -110,22 +111,17 @@ export const ConsultantDirectoryPage: React.FC = () => {
             </p>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2">
-            {['Semua', 'Online', 'Skincare', 'Make Up', 'Routine'].map((f) => (
-              <button
-                key={f}
-                type="button"
-                onClick={() => setTopicFilter(f)}
-                className={`ranum-btn rounded-full px-3.5 py-1.5 text-xs font-semibold ${
-                  topicFilter === f
-                    ? 'bg-[#B86B78] text-white'
-                    : 'border border-[#EADCD1] bg-[#FFFDFB] text-[#7A655E] hover:border-[#B86B78]'
-                }`}
-              >
-                {f === 'Semua' ? `Semua (${consultants.length})` : f}
-              </button>
-            ))}
-          </div>
+          <SlidingTabs
+            items={[
+              { id: 'Semua', label: 'Semua', count: consultants.length },
+              { id: 'Online', label: 'Online', count: consultants.filter((c) => c.status === 'online').length },
+              { id: 'Skincare', label: 'Skincare' },
+              { id: 'Make Up', label: 'Make Up' },
+              { id: 'Routine', label: 'Routine' },
+            ]}
+            value={topicFilter}
+            onChange={setTopicFilter}
+          />
         </div>
       </div>
 
