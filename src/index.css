@@ -21,10 +21,59 @@
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
 }
 
+:root {
+  color-scheme: light dark;
+  --ranum-bg: #FBF6F1;
+  --ranum-surface: #FFFDFB;
+  --ranum-surface-soft: #FAF1EC;
+  --ranum-blush: #F6D8DF;
+  --ranum-blush-soft: #FCEFF2;
+  --ranum-primary: #B86B78;
+  --ranum-primary-hover: #9B515F;
+  --ranum-champagne: #DFC6B0;
+  --ranum-mauve: #9E727F;
+  --ranum-text: #3A2623;
+  --ranum-text-muted: #765F59;
+  --ranum-border: #E8D7CC;
+  --ranum-border-soft: #F2E5DC;
+  --ranum-scrollbar-track: #F4EAE3;
+  --ranum-scrollbar-thumb: #C89BA3;
+  accent-color: #B86B78;
+  scrollbar-color: var(--ranum-scrollbar-thumb) var(--ranum-scrollbar-track);
+}
+
+:root:has(> head > meta[name="color-scheme"][content="dark"]) {
+  color-scheme: dark;
+}
+
+:root:has(> head > meta[name="color-scheme"][content="light"]) {
+  color-scheme: light;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --ranum-bg: #181113;
+  --ranum-surface: #23191D;
+  --ranum-surface-soft: #2B1F24;
+  --ranum-blush: #4B2B35;
+  --ranum-blush-soft: #352128;
+  --ranum-primary: #DC8C9A;
+  --ranum-primary-hover: #EAA2AF;
+  --ranum-champagne: #DFC3AA;
+  --ranum-mauve: #C9A1AE;
+  --ranum-text: #FAF2EC;
+  --ranum-text-muted: #CAB6AF;
+  --ranum-border: #46323A;
+  --ranum-border-soft: #36262C;
+  --ranum-scrollbar-track: #22181B;
+  --ranum-scrollbar-thumb: #6F4B56;
+  accent-color: #DC8C9A;
+}
+
 @layer base {
   html {
-    background-color: #FBF7F2;
-    color: #3A2623;
+    background-color: var(--ranum-bg);
+    color: var(--ranum-text);
     font-family: var(--font-sans);
     scroll-behavior: smooth;
     overflow-x: clip;
@@ -35,9 +84,22 @@
     margin: 0;
     min-height: 100dvh;
     overflow-x: clip;
-    background-color: #FBF7F2;
-    color: #3A2623;
+    background-color: var(--ranum-bg);
+    background-image:
+      linear-gradient(to top, rgba(235, 185, 198, 0.24) 0%, rgba(251, 246, 241, 0) 42%),
+      radial-gradient(circle at 88% 12%, rgba(246, 212, 220, 0.28), transparent 36%),
+      radial-gradient(circle at 10% 72%, rgba(244, 216, 198, 0.24), transparent 34%);
+    background-attachment: fixed;
+    color: var(--ranum-text);
     font-feature-settings: "tnum" on, "lnum" on;
+    transition: background-color 280ms ease, color 220ms ease;
+  }
+
+  :root[data-theme="dark"] body {
+    background-image:
+      linear-gradient(to top, rgba(94, 48, 63, 0.34) 0%, rgba(24, 17, 19, 0) 46%),
+      radial-gradient(circle at 86% 14%, rgba(124, 66, 84, 0.22), transparent 38%),
+      radial-gradient(circle at 12% 76%, rgba(92, 62, 56, 0.20), transparent 36%);
   }
 
   h1, h2, h3, .font-editorial {
@@ -559,11 +621,6 @@ dialog.ranum-dialog[open]:where(:not([data-closing]))::backdrop {
   66% { border-radius: 52% 48% 40% 60% / 58% 42% 56% 44%; }
 }
 
-@keyframes ranumSlowSpin {
-  from { transform: rotate(0deg); }
-  to { transform: rotate(360deg); }
-}
-
 @keyframes ranumToastSlide {
   from { opacity: 0; transform: translateX(28px) scale(0.96); }
   to { opacity: 1; transform: translateX(0) scale(1); }
@@ -576,7 +633,7 @@ dialog.ranum-dialog[open]:where(:not([data-closing]))::backdrop {
 }
 
 .ranum-gradient-text {
-  background: linear-gradient(110deg, #3A2623 10%, #B86B78 42%, #9E727F 64%, #3A2623 92%);
+  background: linear-gradient(110deg, #3A2623 10%, #B86B78 42%, #C97F8D 64%, #3A2623 92%);
   background-size: 230% 100%;
   -webkit-background-clip: text;
   background-clip: text;
@@ -584,12 +641,311 @@ dialog.ranum-dialog[open]:where(:not([data-closing]))::backdrop {
   animation: ranumGradientText 9s ease-in-out infinite;
 }
 
+:root[data-theme="dark"] .ranum-gradient-text {
+  background: linear-gradient(110deg, #FAF2EC 10%, #F0ABB8 44%, #E6C7AC 68%, #FAF2EC 92%);
+  background-size: 230% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
 .ranum-organic-blob {
   animation: ranumOrganicMorph 18s ease-in-out infinite;
 }
 
-.ranum-slow-spin {
-  animation: ranumSlowSpin 28s linear infinite;
+/* ============================================================================
+   FRESH BOTTOM-TO-TOP GRADIENTS & LUXURY BACKGROUND ORNAMENTS (Sections 3 & 4)
+   ============================================================================ */
+
+.ranum-grad-hero {
+  background: linear-gradient(
+    to top,
+    #ECC0CA 0%,
+    #F8DDE4 26%,
+    #FCEEF1 62%,
+    #FFFDFB 100%
+  );
+}
+
+:root[data-theme="dark"] .ranum-grad-hero {
+  background: linear-gradient(
+    to top,
+    #492833 0%,
+    #341F27 32%,
+    #25191E 68%,
+    #1D1417 100%
+  );
+}
+
+.ranum-grad-blush-up {
+  background: linear-gradient(
+    to top,
+    #F0CBD4 0%,
+    #F9E3E8 38%,
+    #FDF6F4 78%,
+    #FFFDFB 100%
+  );
+}
+
+:root[data-theme="dark"] .ranum-grad-blush-up {
+  background: linear-gradient(
+    to top,
+    #442631 0%,
+    #311E25 42%,
+    #251A1E 80%,
+    #1F1619 100%
+  );
+}
+
+.ranum-grad-peach-up {
+  background: linear-gradient(
+    to top,
+    #EED2C3 0%,
+    #F8E6DB 40%,
+    #FCF5EF 80%,
+    #FFFDFB 100%
+  );
+}
+
+:root[data-theme="dark"] .ranum-grad-peach-up {
+  background: linear-gradient(
+    to top,
+    #422A28 0%,
+    #302020 44%,
+    #241A1C 80%,
+    #1F1619 100%
+  );
+}
+
+.ranum-grad-rosewood-up {
+  background: linear-gradient(
+    to top,
+    #4A232E 0%,
+    #783D4C 45%,
+    #A95B6B 82%,
+    #C67887 100%
+  );
+}
+
+:root[data-theme="dark"] .ranum-grad-rosewood-up {
+  background: linear-gradient(
+    to top,
+    #2B151C 0%,
+    #4A2430 48%,
+    #6B3544 88%,
+    #7E4252 100%
+  );
+}
+
+.ranum-grad-header {
+  background: linear-gradient(
+    to top,
+    rgba(250, 234, 238, 0.94) 0%,
+    rgba(255, 253, 251, 0.96) 100%
+  );
+}
+
+:root[data-theme="dark"] .ranum-grad-header {
+  background: linear-gradient(
+    to top,
+    rgba(43, 29, 34, 0.95) 0%,
+    rgba(26, 19, 21, 0.96) 100%
+  );
+}
+
+.ranum-grad-footer {
+  background: linear-gradient(
+    to top,
+    #E9BDC8 0%,
+    #F5DADF 32%,
+    #FBF0ED 72%,
+    #FBF6F1 100%
+  );
+}
+
+:root[data-theme="dark"] .ranum-grad-footer {
+  background: linear-gradient(
+    to top,
+    #2F1921 0%,
+    #26171C 40%,
+    #1E1418 76%,
+    #181113 100%
+  );
+}
+
+/* ============================================================================
+   SYSTEM-WIDE LUXURY DARK MODE SEMANTIC BRIDGE (Section 7 — Zero Lost Contrast)
+   Deep Cocoa #181113 · Dark Rosewood #23191D · Muted Plum #2C2025 · Soft Champagne
+   ============================================================================ */
+
+:root[data-theme="dark"] .bg-\[\#FFFDFB\],
+:root[data-theme="dark"] .bg-white,
+:root[data-theme="dark"] .bg-\[\#FFFDFB\]\/96,
+:root[data-theme="dark"] .bg-\[\#FFFDFB\]\/95,
+:root[data-theme="dark"] .bg-\[\#FFFDFB\]\/92,
+:root[data-theme="dark"] .bg-\[\#FFFDFB\]\/90,
+:root[data-theme="dark"] .bg-white\/95,
+:root[data-theme="dark"] .bg-white\/92,
+:root[data-theme="dark"] .bg-white\/90,
+:root[data-theme="dark"] .bg-white\/80 {
+  background-color: #241A1E !important;
+}
+
+:root[data-theme="dark"] .bg-\[\#FBF7F2\],
+:root[data-theme="dark"] .bg-\[\#FBF6F1\],
+:root[data-theme="dark"] .bg-\[\#FBF8F3\],
+:root[data-theme="dark"] .bg-\[\#F8F4EE\] {
+  background-color: #1A1316 !important;
+}
+
+:root[data-theme="dark"] .bg-\[\#FCF3F5\],
+:root[data-theme="dark"] .bg-\[\#FCF0F3\],
+:root[data-theme="dark"] .bg-\[\#FCF3F5\]\/70,
+:root[data-theme="dark"] .bg-\[\#FCF3F5\]\/65,
+:root[data-theme="dark"] .bg-\[\#FCF3F5\]\/60,
+:root[data-theme="dark"] .bg-\[\#FCF3F5\]\/55,
+:root[data-theme="dark"] .bg-\[\#FCF3F5\]\/45,
+:root[data-theme="dark"] .bg-\[\#F5DCE0\],
+:root[data-theme="dark"] .bg-\[\#F5DCE0\]\/70 {
+  background-color: #342129 !important;
+}
+
+:root[data-theme="dark"] .bg-\[\#F3E9E1\],
+:root[data-theme="dark"] .bg-\[\#E8DCCE\],
+:root[data-theme="dark"] .bg-\[\#E8DCCE\]\/80,
+:root[data-theme="dark"] .bg-\[\#EFE5D8\] {
+  background-color: #302227 !important;
+}
+
+:root[data-theme="dark"] .bg-\[\#EBF5EF\] {
+  background-color: #193527 !important;
+}
+
+:root[data-theme="dark"] .bg-\[\#FEF5E6\] {
+  background-color: #3B2B15 !important;
+}
+
+:root[data-theme="dark"] .bg-\[\#FCECED\] {
+  background-color: #421E26 !important;
+}
+
+/* Dark mode gradient panels fallback so light pastel Tailwind gradients become Deep Cocoa / Plum */
+:root[data-theme="dark"] [class*="from-[#FFFDFB]"],
+:root[data-theme="dark"] [class*="from-[#FCF"],
+:root[data-theme="dark"] [class*="from-[#FBF"],
+:root[data-theme="dark"] [class*="from-[#FAF"],
+:root[data-theme="dark"] [class*="from-[#F7E"],
+:root[data-theme="dark"] [class*="from-[#F4E"] {
+  background-image: linear-gradient(to top, #3A222B 0%, #271B20 65%, #20161A 100%) !important;
+}
+
+/* Text contrast in Dark Mode */
+:root[data-theme="dark"] .text-\[\#3A2623\],
+:root[data-theme="dark"] .text-\[\#2F2422\] {
+  color: #FAF2EC !important;
+}
+
+:root[data-theme="dark"] .text-\[\#7A655E\],
+:root[data-theme="dark"] .text-\[\#6E5E58\],
+:root[data-theme="dark"] .text-\[\#765F59\] {
+  color: #CDB8B1 !important;
+}
+
+:root[data-theme="dark"] .text-\[\#9E727F\],
+:root[data-theme="dark"] .text-\[\#9A857E\],
+:root[data-theme="dark"] .text-\[\#8E827B\] {
+  color: #D7B4BF !important;
+}
+
+:root[data-theme="dark"] .text-\[\#B86B78\],
+:root[data-theme="dark"] .text-\[\#9B515F\] {
+  color: #EB9EAB !important;
+}
+
+:root[data-theme="dark"] .text-\[\#1F6B43\] {
+  color: #77D9A4 !important;
+}
+
+:root[data-theme="dark"] .text-\[\#74420A\],
+:root[data-theme="dark"] .text-\[\#9A5B13\] {
+  color: #F4C983 !important;
+}
+
+:root[data-theme="dark"] .text-\[\#A32A38\] {
+  color: #F59BA6 !important;
+}
+
+/* Borders & Dividers in Dark Mode */
+:root[data-theme="dark"] .border-\[\#EADCD1\],
+:root[data-theme="dark"] .border-\[\#E5C5CC\],
+:root[data-theme="dark"] .border-\[\#DFC8B2\],
+:root[data-theme="dark"] .border-\[\#F3E9E1\],
+:root[data-theme="dark"] .border-\[\#E8DCCE\],
+:root[data-theme="dark"] .border-white,
+:root[data-theme="dark"] .divide-\[\#F3E9E1\] > :not(:first-child) {
+  border-color: #46323A !important;
+}
+
+:root[data-theme="dark"] .border-\[\#3A2623\] {
+  border-color: #DFC3AA !important;
+}
+
+:root[data-theme="dark"] .bg-\[\#3A2623\] {
+  background-color: #B86B78 !important;
+  color: #FFFDFB !important;
+}
+
+/* Native Dialog, Drawer, Inputs, Tables & Checkboxes in Dark Mode */
+:root[data-theme="dark"] dialog.ranum-dialog,
+:root[data-theme="dark"] dialog.ranum-drawer {
+  background: #22181C;
+  color: #FAF2EC;
+  border-color: #4A353D;
+}
+
+:root[data-theme="dark"] input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+:root[data-theme="dark"] select,
+:root[data-theme="dark"] textarea {
+  background-color: #1A1316 !important;
+  color: #FAF2EC !important;
+  border-color: #4A353D !important;
+}
+
+:root[data-theme="dark"] .ranum-checkbox {
+  background-color: #1D1518;
+  border-color: #6B4D57;
+}
+
+:root[data-theme="dark"] .ranum-checkbox:checked {
+  background-color: #DC8C9A;
+  border-color: #DC8C9A;
+}
+
+:root[data-theme="dark"] .ranum-toggle {
+  background: #573E47;
+}
+
+:root[data-theme="dark"] .ranum-toggle:checked {
+  background: #DC8C9A;
+}
+
+:root[data-theme="dark"] .ranum-accordion details {
+  background: #241A1E;
+  border-color: #46323A;
+}
+
+:root[data-theme="dark"] .ranum-accordion summary {
+  color: #FAF2EC;
+}
+
+/* Keep product packshots softly framed on warm alabaster tile in Dark Mode for studio clarity */
+:root[data-theme="dark"] .ranum-packshot-stage {
+  background-color: #F4EAE3 !important;
+}
+
+/* Invert dark brand logos cleanly to ivory in Dark Mode via dedicated class */
+:root[data-theme="dark"] .ranum-logo-adapt-dark {
+  filter: brightness(0) invert(0.95) sepia(0.14) saturate(0.4);
 }
 
 .ranum-toast-enter {
@@ -733,7 +1089,6 @@ dialog.ranum-drawer[open]:where(:not([data-closing]))::backdrop {
   .ranum-char-rise,
   .ranum-gradient-text,
   .ranum-organic-blob,
-  .ranum-slow-spin,
   .ranum-toast-enter {
     animation: none !important;
     opacity: 1 !important;

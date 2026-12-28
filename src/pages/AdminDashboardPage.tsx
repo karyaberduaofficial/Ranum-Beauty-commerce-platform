@@ -24,7 +24,7 @@ import { downloadProfessionalExcel, type ReportKind } from '../utils/excelExport
 import { downloadProfessionalPdf } from '../utils/pdfExport';
 import { BrandLogo } from '../components/BrandLogo';
 import { ConsultantAvatar } from '../components/ConsultantAvatar';
-import { CountUpNumber, Reveal } from '../components/MotionPrimitives';
+import { CountUpNumber, Reveal, ThemeToggleButton } from '../components/MotionPrimitives';
 
 type AdminTab =
   | 'overview'
@@ -262,7 +262,8 @@ export const AdminDashboardPage: React.FC = () => {
               Gudang Jakarta &middot; Mode Pengeluaran FEFO &middot; {products.length} Produk ({totalVariations} Variasi) &middot; {consultants.length} Konsultan
             </p>
           </div>
-          <div className="flex flex-wrap gap-2">
+          <div className="flex flex-wrap items-center gap-2">
+            <ThemeToggleButton />
             <button
               type="button"
               onClick={() => setRole('owner')}
@@ -1256,21 +1257,47 @@ export const AdminDashboardPage: React.FC = () => {
                 </div>
 
                 <div className="space-y-2">
-                  <div className="font-bold">Artikel Beauty Guide</div>
-                  {articles.map((a) => (
-                    <div key={a.id} className="flex items-center justify-between rounded-xl border border-[#F3E9E1] p-2.5">
-                      <span className="truncate pr-2 font-medium">{a.title}</span>
-                      <button
-                        type="button"
-                        onClick={() => toggleArticleStatus(a.id)}
-                        className={`ranum-btn shrink-0 rounded-full px-2.5 py-0.5 text-[10px] font-bold ${
-                          a.status === 'published' ? 'bg-[#EBF5EF] text-[#1F6B43]' : 'bg-[#FEF5E6] text-[#9A5B13]'
-                        }`}
-                      >
-                        {a.status}
-                      </button>
-                    </div>
-                  ))}
+                  <div className="font-bold">Artikel Beauty Guide ({articles.length} Artikel)</div>
+                  <div className="max-h-72 space-y-2 overflow-y-auto pr-1">
+                    {articles.map((a) => (
+                      <div key={a.id} className="flex items-center justify-between gap-2.5 rounded-xl border border-[#F3E9E1] p-2.5">
+                        <div className="flex min-w-0 items-center gap-2.5">
+                          <img
+                            src={a.coverImage}
+                            alt={a.title}
+                            className="h-10 w-14 shrink-0 rounded-lg object-cover"
+                          />
+                          <div className="min-w-0">
+                            <div className="truncate font-semibold text-[#3A2623]">{a.title}</div>
+                            <div className="text-[10px] text-[#7A655E]">
+                              {a.category} &middot; {a.readMinutes} mnt &middot; {a.publishedAt}
+                            </div>
+                          </div>
+                        </div>
+                        <div className="flex shrink-0 items-center gap-1.5">
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setRole('customer');
+                              navigate(`/article/${a.slug}`);
+                            }}
+                            className="ranum-btn rounded-full border border-[#EADCD1] px-2.5 py-0.5 text-[10px] font-semibold text-[#3A2623] hover:border-[#B86B78]"
+                          >
+                            Lihat
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => toggleArticleStatus(a.id)}
+                            className={`ranum-btn shrink-0 rounded-full px-2.5 py-0.5 text-[10px] font-bold ${
+                              a.status === 'published' ? 'bg-[#EBF5EF] text-[#1F6B43]' : 'bg-[#FEF5E6] text-[#9A5B13]'
+                            }`}
+                          >
+                            {a.status}
+                          </button>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
                 </div>
               </section>
             </div>

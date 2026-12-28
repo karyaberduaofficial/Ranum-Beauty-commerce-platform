@@ -3,6 +3,18 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <script>
+      (function () {
+        try {
+          var stored = localStorage.getItem('color-scheme');
+          var meta = document.querySelector('meta[name="color-scheme"]');
+          if (meta) meta.setAttribute('content', stored === 'light' || stored === 'dark' ? stored : 'light dark');
+          var isDark = stored === 'dark' || (!stored && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
+          document.documentElement.dataset.theme = isDark ? 'dark' : 'light';
+        } catch (e) {}
+      })();
+    </script>
     <meta name="theme-color" content="#B86B78" />
     <meta name="description" content="RANUM Beauty Commerce Platform — Rawat kulitmu, pancarkan rona terbaikmu. Toko skincare, make up, konsultasi beauty consultant, membership, dan manajemen operasional terintegrasi." />
     <meta name="apple-mobile-web-app-capable" content="yes" />

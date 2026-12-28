@@ -8,6 +8,7 @@ import { SkincareStorePage } from './pages/SkincareStorePage';
 import { MakeupStorePage } from './pages/MakeupStorePage';
 import { ProductDetailPage } from './pages/ProductDetailPage';
 import { BeautyGuidePage } from './pages/BeautyGuidePage';
+import { ArticleDetailPage } from './pages/ArticleDetailPage';
 import { ConsultantDirectoryPage } from './pages/ConsultantDirectoryPage';
 import { CartCheckoutPage } from './pages/CartCheckoutPage';
 import { AccountMembershipPage } from './pages/AccountMembershipPage';
@@ -97,6 +98,10 @@ const AppRouter: React.FC = () => {
       return <ProductDetailPage slug={slug} />;
     }
     if (route === '/beauty-guide') return <BeautyGuidePage />;
+    if (route.startsWith('/article/')) {
+      const slug = route.replace('/article/', '').split('?')[0];
+      return <ArticleDetailPage slug={slug} />;
+    }
     if (route === '/consultant') return <ConsultantDirectoryPage />;
     if (route === '/cart' || route === '/checkout') return <CartCheckoutPage />;
     if (route === '/account') return <AccountMembershipPage />;

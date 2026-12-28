@@ -1,16 +1,21 @@
 import React, { useMemo, useRef, useState } from 'react';
 import {
   ArrowRight,
+  BookOpen,
+  CheckCircle2,
   ChevronLeft,
   ChevronRight,
+  Clock,
   Gift,
   MessageCircle,
+  Palette,
   ShieldCheck,
   ShoppingBag,
   Sparkles,
   Star,
 } from 'lucide-react';
 import { useRanum } from '../context/RanumStore';
+import type { MakeupLook } from '../types';
 import { ProductCard } from '../components/ProductCard';
 import { BundleShowcaseCard } from '../components/BundleShowcaseCard';
 import { ConsultantAvatar } from '../components/ConsultantAvatar';
@@ -20,11 +25,12 @@ import {
   BotanicalDivider,
   CharacterReveal,
   CountUpNumber,
-  EditorialSeal,
   GradientShimmerText,
   ImageClipReveal,
+  LuxuryBackdropOrnament,
   Reveal,
   RotatingAccent,
+  SlideDrawer,
   SlidingTabs,
   SoftParallax,
   TiltFrame,
@@ -34,7 +40,18 @@ import { formatIDR } from '../utils/format';
 type BundleFilter = 'Semua' | 'Skincare Routine' | 'Daily Beauty' | 'Makeup Essentials' | 'Special Edition';
 
 export const HomePage: React.FC = () => {
-  const { navigate, products, banners, consultants, articles, skincareSets, overloadConfig, addToCart } = useRanum();
+  const {
+    navigate,
+    products,
+    banners,
+    consultants,
+    articles,
+    skincareSets,
+    makeupLooks,
+    overloadConfig,
+    addToCart,
+    pushToast,
+  } = useRanum();
 
   const activeBanner = banners.find((b) => b.status === 'published') ?? banners[0];
   const published = useMemo(() => products.filter((p) => p.published), [products]);
@@ -61,8 +78,14 @@ export const HomePage: React.FC = () => {
     [activeBundles, bundleFilter]
   );
 
-  const publishedArticles = articles.filter((a) => a.status === 'published').slice(0, 3);
+  const publishedArticles = useMemo(
+    () => articles.filter((a) => a.status === 'published'),
+    [articles]
+  );
   const onlineConsultantsCount = consultants.filter((c) => c.status === 'online').length;
+
+  // Shop This Look Drawer State
+  const [selectedLook, setSelectedLook] = useState<MakeupLook | null>(null);
 
   const [spotlightVariantId, setSpotlightVariantId] = useState<string>(
     spotlightProduct?.variants[2]?.id ?? spotlightProduct?.variants[0]?.id ?? ''
@@ -91,6 +114,15 @@ export const HomePage: React.FC = () => {
     el.scrollTo({ left: idx * cardW, behavior: 'smooth' });
   };
 
+  const shopFullLook = (look: MakeupLook) => {
+    look.productIds.forEach((pid) => {
+      const p = products.find((x) => x.id === pid);
+      const v = p?.variants.find((vr) => vr.active && vr.stockAvailable > 0) ?? p?.variants[0];
+      if (p && v) addToCart(p.id, v.id, 1);
+    });
+    pushToast('success', `Seluruh produk pada "${look.title}" ditambahkan ke tas belanja.`);
+  };
+
   const bundleTabItems: { id: BundleFilter; label: string; count: number }[] = [
     { id: 'Semua', label: 'Semua Paket', count: activeBundles.length },
     {
@@ -116,7 +148,7 @@ export const HomePage: React.FC = () => {
   ];
 
   return (
-    <div className="space-y-18 overflow-x-clip pb-16">
+    <div className="overflow-x-clip pb-0">
       {/* Live Shipping Overload Notice */}
       {overloadConfig.active && (
         <div className="border-b border-[#EBC687] bg-[#FEF5E6]">
@@ -136,23 +168,16 @@ export const HomePage: React.FC = () => {
         </div>
       )}
 
-      {/* 1. LAYERED EDITORIAL SPLIT-SCREEN HERO WITH ORGANIC SHAPE, CHARACTER REVEAL & ROTATING SEAL */}
+      <div className="space-y-14 lg:space-y-18">
+      {/* A. EDITORIAL LUXURY HERO SECTION (FRESH BOTTOM-TO-TOP GRADIENT, ZERO SPINNING CIRCLE) */}
       <section className="ranum-container pt-5 lg:pt-8">
-        <div className="ranum-ambient-gradient relative overflow-hidden rounded-[38px] border border-[#EADCD1] bg-gradient-to-br from-[#FFFDFB] via-[#FCF0F3] to-[#F4E6DA] p-6 sm:p-10 lg:p-14">
-          {/* Decorative Organic Morphing Blush Aura */}
-          <div
-            aria-hidden="true"
-            className="ranum-organic-blob pointer-events-none absolute -right-24 -top-24 h-80 w-80 bg-[#F5DCE0]/55 blur-2xl"
-          />
-          <div
-            aria-hidden="true"
-            className="ranum-organic-blob pointer-events-none absolute -bottom-24 left-1/3 h-64 w-64 bg-[#DFC8B2]/35 blur-2xl"
-          />
+        <div className="ranum-grad-hero relative overflow-hidden rounded-[38px] border border-[#E5C5CC] p-6 sm:p-10 lg:p-14">
+          <LuxuryBackdropOrnament variant="both" />
 
           <div className="relative z-[1] grid items-center gap-10 lg:grid-cols-12">
             <div className="animate-editorial-enter min-w-0 space-y-6 lg:col-span-7">
               <div className="flex flex-wrap items-center gap-3">
-                <span className="inline-flex items-center gap-2 rounded-full border border-[#E5C5CC] bg-white/92 px-3.5 py-1 text-[10.5px] font-bold uppercase tracking-[0.14em] text-[#9E727F]">
+                <span className="inline-flex items-center gap-2 rounded-full border border-[#E5C5CC] bg-[#FFFDFB]/92 px-3.5 py-1 text-[10.5px] font-bold uppercase tracking-[0.14em] text-[#9E727F]">
                   <Sparkles className="h-3.5 w-3.5 text-[#B86B78]" />
                   <CharacterReveal text="INDONESIAN SOFT-LUXURY BEAUTY HOUSE" />
                 </span>
@@ -168,7 +193,7 @@ export const HomePage: React.FC = () => {
               <AnimatedHeading
                 as="h1"
                 text={activeBanner.title}
-                className="font-editorial text-4xl font-semibold leading-[1.03] tracking-tight text-[#3A2623] sm:text-5xl xl:text-[66px]"
+                className="font-editorial text-4xl font-semibold leading-[1.03] tracking-tight text-[#3A2623] sm:text-5xl xl:text-[64px]"
               />
 
               <p className="max-w-2xl text-sm leading-relaxed text-[#7A655E] sm:text-base">
@@ -200,7 +225,7 @@ export const HomePage: React.FC = () => {
                 </button>
               </div>
 
-              {/* Open Editorial Typographic Metrics Strip (No Boxy Squares!) */}
+              {/* Open Editorial Typographic Metrics Strip */}
               <div className="flex flex-wrap items-center gap-x-8 gap-y-4 border-t border-[#EADCD1] pt-6">
                 <div>
                   <div className="font-editorial text-3xl font-bold text-[#3A2623]">
@@ -218,18 +243,16 @@ export const HomePage: React.FC = () => {
                 <span aria-hidden="true" className="hidden h-8 w-px bg-[#DFC8B2] sm:block" />
                 <div>
                   <div className="font-editorial text-3xl font-bold text-[#3A2623]">
-                    <CountUpNumber value={activeBundles.length} suffix=" Bundle" />
+                    <CountUpNumber value={consultants.length} suffix=" Konsultan" />
                   </div>
-                  <div className="text-[11px] uppercase tracking-wider text-[#9E727F]">Paket Kurasi Eksklusif</div>
+                  <div className="text-[11px] uppercase tracking-wider text-[#9E727F]">Perempuan Indonesia</div>
                 </div>
               </div>
             </div>
 
-            {/* Curved Arch Editorial Portrait + Rotating Seal + Overlapping 3D-Tilt Bestseller Card */}
+            {/* Clean Arched Editorial Portrait + Overlapping 3D-Tilt Bestseller Card (ZERO Spinning Seal!) */}
             <div className="animate-hero-reveal relative flex min-w-0 justify-center lg:col-span-5 lg:justify-end">
               <SoftParallax strength={10} className="relative w-full max-w-[445px]">
-                <EditorialSeal className="absolute -right-4 -top-5 z-20 hidden sm:block" />
-
                 <div className="overflow-hidden rounded-t-[230px] rounded-b-[32px] border-[3px] border-white bg-[#F5DCE0]/45 shadow-lg">
                   <img
                     src="/images/hero-editorial.webp"
@@ -249,7 +272,7 @@ export const HomePage: React.FC = () => {
                     <img
                       src="/images/products/mk-cushion.webp"
                       alt="RANUM Silk Matte Cushion"
-                      className="h-14 w-14 shrink-0 rounded-2xl bg-[#FBF7F2] object-contain p-1"
+                      className="ranum-packshot-stage h-14 w-14 shrink-0 rounded-2xl bg-[#FBF7F2] object-contain p-1"
                     />
                     <div className="min-w-0 flex-1">
                       <div className="text-[10px] font-bold uppercase tracking-wider text-[#B86B78]">
@@ -273,131 +296,50 @@ export const HomePage: React.FC = () => {
         </div>
       </section>
 
-      {/* 2. ASYMMETRIC CURVED EDITORIAL SPLIT: TOKO SKINCARE vs TOKO MAKE UP (WITH HD 1200x750 BANNERS) */}
-      <section className="ranum-container space-y-6">
-        <BotanicalDivider label="Dua Ruang Belanja Terpisah" />
-
-        <div className="grid gap-7 lg:grid-cols-12">
-          <Reveal variant="slide-left" className="lg:col-span-7">
-            <div
-              onClick={() => navigate('/skincare')}
-              className="ranum-hover-card group relative grid h-full cursor-pointer items-center gap-6 overflow-hidden rounded-[34px] border border-[#EADCD1] bg-gradient-to-br from-[#FFFDFB] via-[#FAF3EA] to-[#F0E1D2] p-6 sm:grid-cols-12 sm:p-9"
-            >
-              <div className="space-y-3.5 sm:col-span-6">
-                <span className="inline-block rounded-full bg-[#FCF3F5] px-3 py-1 text-[10.5px] font-bold uppercase tracking-wider text-[#B86B78]">
-                  10 Kategori &middot; 31 Variasi Formula
-                </span>
-                <h2 className="font-editorial text-4xl font-semibold leading-tight text-[#3A2623]">
-                  Toko Skincare RANUM
-                </h2>
-                <p className="text-xs leading-relaxed text-[#7A655E]">
-                  Gentle, Acne Care, Brightening, Ceramide, Niacinamide, Vitamin C, Hyaluronic Acid, hingga SPF 50+ dalam kemasan eksklusif RANUM.
-                </p>
-                <div className="flex flex-wrap gap-1.5 pt-1 text-[10.5px] text-[#9E727F]">
-                  {['Cleanser', 'Serum', 'Moisturizer', 'Sunscreen', '+6 kategori'].map((tag) => (
-                    <span key={tag} className="rounded-full border border-[#EADCD1] bg-white px-2.5 py-0.5 font-medium">
-                      {tag}
-                    </span>
-                  ))}
-                </div>
-                <div className="pt-2 text-xs font-bold text-[#B86B78] group-hover:underline">
-                  Jelajahi Toko Skincare &rarr;
-                </div>
+      {/* B. BRAND INTRODUCTION — ASYMMETRIC BEAUTY HOUSE PHILOSOPHY SPREAD */}
+      <section className="ranum-container">
+        <Reveal variant="fade">
+          <div className="grid items-center gap-8 border-y border-[#EADCD1] py-10 lg:grid-cols-12">
+            <div className="space-y-3 lg:col-span-5">
+              <div className="inline-flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.18em] text-[#B86B78]">
+                <ShieldCheck className="h-3.5 w-3.5" /> Tentang Rumah Kecantikan RANUM
               </div>
-              <div className="sm:col-span-6">
-                <ImageClipReveal className="overflow-hidden rounded-t-[130px] rounded-b-[24px] border-2 border-white bg-[#FBF7F2] shadow-sm">
-                  <img
-                    src="/images/banner-skincare.webp"
-                    alt="Koleksi Skincare RANUM HD"
-                    loading="lazy"
-                    className="aspect-[16/10] w-full object-cover transition-transform duration-700 group-hover:scale-105"
-                  />
-                </ImageClipReveal>
-              </div>
+              <h2 className="font-editorial text-3xl font-semibold leading-tight text-[#3A2623] sm:text-4xl">
+                Diracik Khusus untuk Iklim Tropis &amp; Keberagaman Rona Kulit Nusantara.
+              </h2>
             </div>
-          </Reveal>
-
-          <Reveal variant="slide-right" delayMs={100} className="lg:col-span-5">
-            <div
-              onClick={() => navigate('/makeup')}
-              className="ranum-hover-card group flex h-full cursor-pointer flex-col justify-between overflow-hidden rounded-[34px] border border-[#E5C5CC] bg-gradient-to-br from-[#FCF0F3] via-[#F6DDE3]/80 to-[#EFE0D4] p-6 sm:p-9"
-            >
-              <div className="space-y-3">
-                <span className="inline-block rounded-full bg-[#B86B78] px-3 py-1 text-[10.5px] font-bold uppercase tracking-wider text-white">
-                  26 Kategori &middot; Face &middot; Eye &middot; Lip
-                </span>
-                <h2 className="font-editorial text-4xl font-semibold leading-tight text-[#3A2623]">
-                  Toko Make Up RANUM
-                </h2>
-                <p className="text-xs leading-relaxed text-[#7A655E]">
-                  Filter checkbox modern Face (12), Eye (8), &amp; Lip Makeup (6), shade swatches interaktif langsung di kartu, Shade Finder, dan 7 Lookbook HD.
-                </p>
-              </div>
-              <div className="mt-5 space-y-3">
-                <ImageClipReveal className="overflow-hidden rounded-[24px] border-2 border-white bg-white/80 shadow-sm">
-                  <img
-                    src="/images/banner-makeup.webp"
-                    alt="Koleksi Make Up RANUM HD"
-                    loading="lazy"
-                    className="aspect-[16/10] w-full object-cover transition-transform duration-700 group-hover:scale-105"
-                  />
-                </ImageClipReveal>
-                <div className="text-xs font-bold text-[#9B515F] group-hover:underline">
-                  Buka Katalog Make Up &rarr;
+            <div className="grid gap-6 sm:grid-cols-3 lg:col-span-7">
+              {[
+                {
+                  num: '01',
+                  title: 'Transparan & Teruji BPOM',
+                  desc: 'Setiap kemasan memuat daftar INCI penuh, notifikasi BPOM, PAO, serta sistem stok FEFO terpantau.',
+                },
+                {
+                  num: '02',
+                  title: 'Kalibrasi Shade Nyata',
+                  desc: 'Swatch kulit tangan asli dari kulit terang hingga deep agar pilihan undertone selalu akurat.',
+                },
+                {
+                  num: '03',
+                  title: 'Pendampingan Personal',
+                  desc: '10 Beauty Consultant perempuan Indonesia siap mendampingi lewat Live Chat & Routine Builder.',
+                },
+              ].map((item) => (
+                <div key={item.num} className="space-y-1.5 border-l border-[#DFC8B2] pl-4">
+                  <div className="font-editorial text-2xl font-bold text-[#B86B78]">{item.num}</div>
+                  <h3 className="text-sm font-bold text-[#3A2623]">{item.title}</h3>
+                  <p className="text-xs leading-relaxed text-[#7A655E]">{item.desc}</p>
                 </div>
-              </div>
+              ))}
             </div>
-          </Reveal>
-        </div>
-      </section>
-
-      {/* 3. CURATED EDITORIAL BUNDLE BOUTIQUE (ALL 8 DISTINCT HD BUNDLES + SLIDING TABS + DRAWER) */}
-      <section className="ranum-container space-y-6">
-        <div className="flex flex-wrap items-end justify-between gap-4">
-          <div className="space-y-1.5">
-            <div className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.16em] text-[#B86B78]">
-              <Gift className="h-3.5 w-3.5" />
-              <CharacterReveal text="PREMIUM CURATED GIFT & ROUTINE SETS" />
-            </div>
-            <h2 className="font-editorial text-3xl font-semibold text-[#3A2623] sm:text-5xl">
-              Koleksi Paket Bundle <GradientShimmerText>Eksklusif RANUM</GradientShimmerText>
-            </h2>
-            <p className="max-w-2xl text-xs leading-relaxed text-[#7A655E] sm:text-sm">
-              Setiap paket bundle memiliki komposisi foto dan kemasan resmi yang mencerminkan seluruh produk asli di dalamnya. Klik <strong>Isi Paket</strong> untuk meninjau daftar lengkap produk &amp; cara pakai.
-            </p>
           </div>
-          <button
-            type="button"
-            onClick={() => navigate('/promo')}
-            className="ranum-btn rounded-full border border-[#DFC8B2] bg-[#FFFDFB] px-5 py-2.5 text-xs font-semibold text-[#3A2623] hover:border-[#B86B78] hover:text-[#B86B78]"
-          >
-            Semua Promo &amp; Voucher &rarr;
-          </button>
-        </div>
-
-        <SlidingTabs items={bundleTabItems} value={bundleFilter} onChange={setBundleFilter} />
-
-        {/* Horizontal Scroll Boutique Strip on Desktop & Touch Swipe on Mobile */}
-        <div className="ranum-carousel flex gap-6 overflow-x-auto pb-3">
-          {visibleBundles.map((bundle, idx) => (
-            <div
-              key={bundle.id}
-              className="w-[310px] shrink-0 snap-start sm:w-[365px]"
-            >
-              <BundleShowcaseCard
-                bundle={bundle}
-                variant={idx % 3 === 0 ? 'arch' : idx % 3 === 1 ? 'editorial' : 'pill'}
-              />
-            </div>
-          ))}
-        </div>
+        </Reveal>
       </section>
 
-      {/* 4. MAGAZINE-STYLE FEATURED PRODUCT SHOWCASE (ASYMMETRIC HERO + STAGGERED PICKS) */}
+      {/* C. MAGAZINE-STYLE FEATURED PRODUCT SHOWCASE (ASYMMETRIC HERO + STAGGERED PICKS) */}
       {spotlightProduct && activeSpotlightVar && (
         <section className="ranum-container space-y-6">
-          <BotanicalDivider label="Sorotan Editorial & Best Seller" />
-
           <div className="flex flex-wrap items-end justify-between gap-3">
             <div>
               <div className="text-[11px] font-bold uppercase tracking-[0.16em] text-[#9E727F]">
@@ -428,7 +370,7 @@ export const HomePage: React.FC = () => {
           <div className="grid gap-6 lg:grid-cols-12">
             <Reveal variant="zoom" className="lg:col-span-5">
               <TiltFrame maxDeg={2.4} className="h-full">
-                <div className="flex h-full flex-col justify-between overflow-hidden rounded-[34px] border border-[#EADCD1] bg-[#FFFDFB] p-6 sm:p-7">
+                <div className="ranum-grad-blush-up flex h-full flex-col justify-between overflow-hidden rounded-[34px] border border-[#E5C5CC] p-6 sm:p-7">
                   <div>
                     <div className="flex items-center justify-between">
                       <span className="rounded-full bg-[#B86B78] px-3 py-1 text-[10.5px] font-bold uppercase tracking-wider text-white">
@@ -442,7 +384,7 @@ export const HomePage: React.FC = () => {
 
                     <div
                       onClick={() => navigate(`/product/${spotlightProduct.slug}`)}
-                      className="relative my-5 cursor-pointer overflow-hidden rounded-t-[130px] rounded-b-[24px] bg-[#FBF7F2] p-4"
+                      className="ranum-packshot-stage relative my-5 cursor-pointer overflow-hidden rounded-t-[130px] rounded-b-[24px] bg-[#FFFDFB] p-4"
                     >
                       {activeSpotlightVar.swatchHex && (
                         <span
@@ -469,7 +411,7 @@ export const HomePage: React.FC = () => {
                       {spotlightProduct.description}
                     </p>
 
-                    <div className="mt-4 space-y-2 rounded-2xl border border-[#F3E9E1] bg-[#FBF7F2] p-3.5">
+                    <div className="mt-4 space-y-2 rounded-2xl border border-[#EADCD1] bg-[#FFFDFB]/92 p-3.5">
                       <div className="flex items-center justify-between text-[11px]">
                         <span className="font-bold text-[#3A2623]">Pilih Shade Aktif:</span>
                         <span className="font-semibold text-[#B86B78]">{activeSpotlightVar.label}</span>
@@ -497,7 +439,7 @@ export const HomePage: React.FC = () => {
                     </div>
                   </div>
 
-                  <div className="mt-5 flex items-center justify-between gap-3 border-t border-[#F3E9E1] pt-4">
+                  <div className="mt-5 flex items-center justify-between gap-3 border-t border-[#EADCD1] pt-4">
                     <div>
                       <div className="tnum text-xl font-bold text-[#3A2623]">{formatIDR(activeSpotlightVar.price)}</div>
                       <div className="text-[11px] text-[#1F6B43]">Stok {activeSpotlightVar.stockAvailable} pcs &middot; BPOM {spotlightProduct.bpomCode}</div>
@@ -525,59 +467,196 @@ export const HomePage: React.FC = () => {
         </section>
       )}
 
-      {/* 5. FULL-WIDTH VISUAL CAMPAIGN STRIP — SPECIAL EDITION ROYAL GIFT BOX */}
-      <section className="relative overflow-hidden bg-gradient-to-r from-[#522D36] via-[#8E4C5B] to-[#B86B78] py-12 text-[#FFFDFB]">
-        <div
-          aria-hidden="true"
-          className="ranum-organic-blob pointer-events-none absolute -left-20 top-0 h-72 w-72 bg-[#F5DCE0]/14 blur-2xl"
-        />
-        <div className="ranum-container relative z-[1] grid items-center gap-8 lg:grid-cols-12">
-          <div className="space-y-4 lg:col-span-6">
-            <div className="flex items-center gap-3">
-              <BrandLogo variant="secondary-light" className="h-7 w-auto object-contain" />
-              <span className="rounded-full border border-[#F5DCE0]/40 bg-white/15 px-3 py-0.5 text-[10.5px] font-semibold uppercase tracking-widest text-[#FCF3F5]">
-                Special Edition Royal Gift Box
-              </span>
+      {/* D. SKINCARE & MAKE UP CATEGORY SHOWCASE (FRESH BOTTOM-TO-TOP GRADIENTS) */}
+      <section className="ranum-container space-y-6">
+        <BotanicalDivider label="Dua Ruang Belanja Terpisah" />
+
+        <div className="grid gap-7 lg:grid-cols-12">
+          <Reveal variant="slide-left" className="lg:col-span-7">
+            <div
+              onClick={() => navigate('/skincare')}
+              className="ranum-grad-peach-up ranum-hover-card group relative grid h-full cursor-pointer items-center gap-6 overflow-hidden rounded-[34px] border border-[#EADCD1] p-6 sm:grid-cols-12 sm:p-9"
+            >
+              <div className="space-y-3.5 sm:col-span-6">
+                <span className="inline-block rounded-full bg-[#FFFDFB] px-3 py-1 text-[10.5px] font-bold uppercase tracking-wider text-[#B86B78]">
+                  10 Kategori &middot; 31 Variasi Formula
+                </span>
+                <h2 className="font-editorial text-4xl font-semibold leading-tight text-[#3A2623]">
+                  Toko Skincare RANUM
+                </h2>
+                <p className="text-xs leading-relaxed text-[#7A655E]">
+                  Gentle, Acne Care, Brightening, Ceramide, Niacinamide, Vitamin C, Hyaluronic Acid, hingga SPF 50+ dalam kemasan eksklusif RANUM.
+                </p>
+                <div className="flex flex-wrap gap-1.5 pt-1 text-[10.5px] text-[#9E727F]">
+                  {['Cleanser', 'Serum', 'Moisturizer', 'Sunscreen', '+6 kategori'].map((tag) => (
+                    <span key={tag} className="rounded-full border border-[#EADCD1] bg-[#FFFDFB] px-2.5 py-0.5 font-medium">
+                      {tag}
+                    </span>
+                  ))}
+                </div>
+                <div className="pt-2 text-xs font-bold text-[#B86B78] group-hover:underline">
+                  Jelajahi Toko Skincare &rarr;
+                </div>
+              </div>
+              <div className="sm:col-span-6">
+                <ImageClipReveal className="overflow-hidden rounded-t-[130px] rounded-b-[24px] border-2 border-white bg-[#FBF7F2] shadow-sm">
+                  <img
+                    src="/images/banner-skincare.webp"
+                    alt="Koleksi Skincare RANUM HD"
+                    loading="lazy"
+                    className="aspect-[16/10] w-full object-cover transition-transform duration-700 group-hover:scale-105"
+                  />
+                </ImageClipReveal>
+              </div>
             </div>
-            <h2 className="font-editorial text-4xl font-semibold leading-tight sm:text-5xl">
-              Kemasan Hadiah Eksklusif &amp; Multiplier Poin Hingga 1,5&times;
+          </Reveal>
+
+          <Reveal variant="slide-right" delayMs={100} className="lg:col-span-5">
+            <div
+              onClick={() => navigate('/makeup')}
+              className="ranum-grad-blush-up ranum-hover-card group flex h-full cursor-pointer flex-col justify-between overflow-hidden rounded-[34px] border border-[#E5C5CC] p-6 sm:p-9"
+            >
+              <div className="space-y-3">
+                <span className="inline-block rounded-full bg-[#B86B78] px-3 py-1 text-[10.5px] font-bold uppercase tracking-wider text-white">
+                  26 Kategori &middot; Face &middot; Eye &middot; Lip
+                </span>
+                <h2 className="font-editorial text-4xl font-semibold leading-tight text-[#3A2623]">
+                  Toko Make Up RANUM
+                </h2>
+                <p className="text-xs leading-relaxed text-[#7A655E]">
+                  Filter checkbox modern Face (12), Eye (8), &amp; Lip Makeup (6), shade swatches interaktif, foto swatch kulit tangan asli, dan 8 Lookbook model perempuan.
+                </p>
+              </div>
+              <div className="mt-5 space-y-3">
+                <ImageClipReveal className="overflow-hidden rounded-[24px] border-2 border-white bg-white/80 shadow-sm">
+                  <img
+                    src="/images/banner-makeup.webp"
+                    alt="Koleksi Make Up RANUM HD"
+                    loading="lazy"
+                    className="aspect-[16/10] w-full object-cover transition-transform duration-700 group-hover:scale-105"
+                  />
+                </ImageClipReveal>
+                <div className="text-xs font-bold text-[#9B515F] group-hover:underline">
+                  Buka Katalog Make Up &rarr;
+                </div>
+              </div>
+            </div>
+          </Reveal>
+        </div>
+      </section>
+
+      {/* E. CURATED EDITORIAL BUNDLE BOUTIQUE (ALL 8 DISTINCT HD BUNDLES) */}
+      <section className="ranum-container space-y-6">
+        <div className="flex flex-wrap items-end justify-between gap-4">
+          <div className="space-y-1.5">
+            <div className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.16em] text-[#B86B78]">
+              <Gift className="h-3.5 w-3.5" />
+              <CharacterReveal text="PREMIUM CURATED GIFT & ROUTINE SETS" />
+            </div>
+            <h2 className="font-editorial text-3xl font-semibold text-[#3A2623] sm:text-5xl">
+              Koleksi Paket Bundle <GradientShimmerText>Eksklusif RANUM</GradientShimmerText>
             </h2>
-            <p className="max-w-xl text-xs leading-relaxed text-[#F5DCE0] sm:text-sm">
-              Hadir dalam rigid magnetic gift box berlapis satin champagne berisi 5 produk unggulan Skincare &amp; Make Up RANUM. Hemat hingga 21% sekaligus mengumpulkan poin loyalty resmi.
+            <p className="max-w-2xl text-xs leading-relaxed text-[#7A655E] sm:text-sm">
+              Setiap paket bundle memiliki komposisi foto dan kemasan resmi yang mencerminkan seluruh produk asli di dalamnya.
             </p>
-            <div className="flex flex-wrap gap-3 pt-1">
+          </div>
+          <button
+            type="button"
+            onClick={() => navigate('/promo')}
+            className="ranum-btn rounded-full border border-[#DFC8B2] bg-[#FFFDFB] px-5 py-2.5 text-xs font-semibold text-[#3A2623] hover:border-[#B86B78] hover:text-[#B86B78]"
+          >
+            Semua Promo &amp; Voucher &rarr;
+          </button>
+        </div>
+
+        <SlidingTabs items={bundleTabItems} value={bundleFilter} onChange={setBundleFilter} />
+
+        <div className="ranum-carousel flex gap-6 overflow-x-auto pb-3">
+          {visibleBundles.map((bundle, idx) => (
+            <div key={bundle.id} className="w-[310px] shrink-0 snap-start sm:w-[365px]">
+              <BundleShowcaseCard
+                bundle={bundle}
+                variant={idx % 3 === 0 ? 'arch' : idx % 3 === 1 ? 'editorial' : 'pill'}
+              />
+            </div>
+          ))}
+        </div>
+      </section>
+
+      {/* F. MAKEUP LOOK INSPIRATION (REAL FEMALE MODEL PORTRAITS + SHOP THIS LOOK DRAWER) */}
+      <section className="ranum-container space-y-6">
+        <BotanicalDivider label="Makeup Look Inspiration · Model Asli" />
+
+        <div className="ranum-grad-blush-up relative overflow-hidden rounded-[36px] border border-[#E5C5CC] p-6 sm:p-10">
+          <LuxuryBackdropOrnament variant="left" />
+
+          <div className="relative z-[1] space-y-6">
+            <div className="flex flex-wrap items-end justify-between gap-4">
+              <div>
+                <div className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.16em] text-[#B86B78]">
+                  <Palette className="h-3.5 w-3.5" /> Beauty Portrait Lookbook
+                </div>
+                <h2 className="mt-1 font-editorial text-3xl font-semibold text-[#3A2623] sm:text-4xl">
+                  Inspirasi Riasan &amp; Shop This Look
+                </h2>
+                <p className="mt-1 max-w-2xl text-xs leading-relaxed text-[#7A655E]">
+                  Klik salah satu tampilan model di bawah untuk melihat rangkaian produk RANUM, kode shade yang dipakai, urutan aplikasi, serta tips praktis.
+                </p>
+              </div>
               <button
                 type="button"
-                onClick={() => navigate('/promo')}
-                className="ranum-btn ranum-btn-sheen rounded-full bg-[#FFFDFB] px-6 py-3 text-xs font-bold text-[#3A2623] hover:bg-white"
+                onClick={() => navigate('/makeup')}
+                className="ranum-btn rounded-full bg-[#B86B78] px-5 py-2.5 text-xs font-semibold text-white hover:bg-[#9B515F]"
               >
-                Eksplor 8 Paket Bundle &rarr;
-              </button>
-              <button
-                type="button"
-                onClick={() => navigate('/account')}
-                className="ranum-btn rounded-full border border-[#F5DCE0]/65 px-6 py-3 text-xs font-semibold text-[#FFFDFB] hover:bg-white/15"
-              >
-                Cek Tier Membership
+                Lihat 8 Look &amp; Swatch Tangan Asli &rarr;
               </button>
             </div>
-          </div>
-          <div className="lg:col-span-6">
-            <TiltFrame maxDeg={2.8}>
-              <ImageClipReveal className="overflow-hidden rounded-[28px] border border-[#F5DCE0]/35 shadow-2xl">
-                <img
-                  src="/images/bundles/bundle-royal-special.webp"
-                  alt="RANUM Royal Special Edition 5 Pcs Gift Box"
-                  loading="lazy"
-                  className="aspect-[4/3] w-full object-cover"
-                />
-              </ImageClipReveal>
-            </TiltFrame>
+
+            {/* Asymmetric Editorial Grid of Real Female Model Portraits */}
+            <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+              {makeupLooks.slice(0, 4).map((look, idx) => (
+                <Reveal key={look.id} delayMs={idx * 75}>
+                  <button
+                    type="button"
+                    onClick={() => setSelectedLook(look)}
+                    className={`ranum-hover-card group flex h-full w-full flex-col overflow-hidden border border-[#EADCD1] bg-[#FFFDFB] text-left ${
+                      idx % 2 === 0 ? 'rounded-t-[120px] rounded-b-[24px]' : 'rounded-[26px]'
+                    }`}
+                  >
+                    <div className="relative overflow-hidden">
+                      <img
+                        src={look.image}
+                        alt={`${look.title} — ${look.category}`}
+                        loading="lazy"
+                        className="aspect-[4/3] w-full object-cover object-top transition-transform duration-700 group-hover:scale-105"
+                      />
+                      <span className="absolute bottom-3 left-3 rounded-full bg-[#3A2623]/80 px-3 py-1 text-[10px] font-semibold text-white backdrop-blur-xs">
+                        {look.category}
+                      </span>
+                    </div>
+                    <div className="flex flex-1 flex-col justify-between p-4">
+                      <div>
+                        <h3 className="font-editorial text-2xl font-semibold text-[#3A2623] group-hover:text-[#B86B78]">
+                          {look.title}
+                        </h3>
+                        <p className="mt-1 line-clamp-2 text-xs leading-relaxed text-[#7A655E]">
+                          {look.description}
+                        </p>
+                      </div>
+                      <div className="mt-3 flex items-center justify-between border-t border-[#F3E9E1] pt-2.5 text-[11px] font-bold text-[#B86B78]">
+                        <span>{look.shadesUsed.length} Produk RANUM</span>
+                        <span>Shop This Look &rarr;</span>
+                      </div>
+                    </div>
+                  </button>
+                </Reveal>
+              ))}
+            </div>
           </div>
         </div>
       </section>
 
-      {/* 6. SMOOTH HORIZONTAL PRODUCT CAROUSEL */}
+      {/* SMOOTH HORIZONTAL PRODUCT CAROUSEL */}
       <section
         aria-roledescription="carousel"
         aria-label="Koleksi terbaru dan kurasi produk RANUM"
@@ -660,9 +739,9 @@ export const HomePage: React.FC = () => {
         </nav>
       </section>
 
-      {/* 7. 10 REALISTIC DIVERSE BEAUTY CONSULTANTS & BRAND STORYTELLING (ORGANIC EDITORIAL SPLIT) */}
+      {/* G. 10 DIVERSE NATURAL INDONESIAN BEAUTY CONSULTANTS */}
       <section className="ranum-container space-y-6">
-        <BotanicalDivider label="10 Beauty Consultant Indonesia & Jurnal Kecantikan" />
+        <BotanicalDivider label="10 Beauty Consultant Indonesia" />
 
         <div className="grid gap-7 lg:grid-cols-12">
           <Reveal variant="slide-left" className="lg:col-span-8">
@@ -673,10 +752,10 @@ export const HomePage: React.FC = () => {
                   {onlineConsultantsCount} dari {consultants.length} Beauty Consultant Online Sekarang
                 </div>
                 <h2 className="font-editorial text-3xl font-semibold text-[#3A2623] sm:text-4xl">
-                  10 Beauty Consultant Perempuan dengan Keahlian Beragam
+                  10 Beauty Consultant Perempuan Indonesia
                 </h2>
                 <p className="max-w-xl text-xs leading-relaxed text-[#7A655E]">
-                  Temukan konsultan yang sesuai kebutuhan kulit dan gayamu—mulai dari skin barrier, acne-prone, glass-skin, hingga pencocokan shade kulit Indonesia langsung di ruang live chat.
+                  Tim Beauty Consultant dari beragam latar belakang Nusantara siap mendampingimu memilih skincare harian, rutinitas skin barrier, hingga shade make up yang menyatu alami.
                 </p>
               </div>
 
@@ -715,17 +794,17 @@ export const HomePage: React.FC = () => {
           </Reveal>
 
           <Reveal variant="slide-right" delayMs={100} className="lg:col-span-4">
-            <div className="flex h-full flex-col justify-between rounded-t-[130px] rounded-b-[34px] border border-[#E5C5CC] bg-gradient-to-b from-[#FCF3F5] via-[#F7E6EA] to-[#EFE0D4] p-7 text-center sm:p-8">
+            <div className="ranum-grad-peach-up flex h-full flex-col justify-between rounded-t-[130px] rounded-b-[34px] border border-[#E5C5CC] p-7 text-center sm:p-8">
               <div className="space-y-3 pt-4">
                 <BrandLogo variant="symbol" className="mx-auto h-11 w-11 object-contain" />
                 <div className="inline-flex items-center justify-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.14em] text-[#9E727F]">
-                  <ShieldCheck className="h-4 w-4 text-[#B86B78]" /> Filosofi RANUM
+                  <ShieldCheck className="h-4 w-4 text-[#B86B78]" /> Layanan Personal
                 </div>
                 <h3 className="font-editorial text-3xl font-semibold leading-tight text-[#3A2623]">
-                  Transparan, Lembut, &amp; Terkurasi untuk Kulit Tropis
+                  Konsultasi Kulit &amp; Shade Tanpa Bingung
                 </h3>
                 <p className="text-xs leading-relaxed text-[#7A655E]">
-                  Setiap formula RANUM dilengkapi komposisi INCI terbuka, notifikasi BPOM, PAO, serta kontrol stok FEFO dari gudang hingga tiba di tanganmu.
+                  Bagikan Beauty Profile secara opsional agar konsultan dapat mengirim kartu produk &amp; rekomendasi shade langsung ke dalam ruang obrolan.
                 </p>
               </div>
               <div className="mt-6 flex flex-col gap-2.5">
@@ -749,15 +828,15 @@ export const HomePage: React.FC = () => {
         </div>
       </section>
 
-      {/* 8. EDITORIAL MAGAZINE BEAUTY JOURNAL (ASYMMETRIC SPREAD) */}
-      <section className="ranum-container space-y-5">
+      {/* H. EDITORIAL BEAUTY ARTICLES (10 COMPREHENSIVE ARTICLES OPENING /article/:slug) */}
+      <section className="ranum-container space-y-6">
         <div className="flex flex-wrap items-end justify-between gap-2">
           <div>
-            <div className="text-[11px] font-bold uppercase tracking-[0.16em] text-[#9E727F]">
-              Editorial Beauty Journal
+            <div className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.16em] text-[#B86B78]">
+              <BookOpen className="h-3.5 w-3.5" /> {publishedArticles.length} Editorial Beauty Articles
             </div>
-            <h2 className="font-editorial text-3xl font-semibold text-[#3A2623]">
-              Panduan Kulit &amp; Rona Alami
+            <h2 className="font-editorial text-3xl font-semibold text-[#3A2623] sm:text-4xl">
+              Jurnal Edukasi Kulit &amp; Rona Alami
             </h2>
           </div>
           <button
@@ -765,56 +844,237 @@ export const HomePage: React.FC = () => {
             onClick={() => navigate('/beauty-guide')}
             className="text-xs font-bold text-[#B86B78] hover:underline"
           >
-            Buka Beauty Guide &rarr;
+            Lihat Semua {publishedArticles.length} Artikel &rarr;
           </button>
         </div>
 
-        <div className="grid gap-5 md:grid-cols-12">
+        {/* Asymmetric Editorial Spread: 1 Large Feature Story + 3 Magazine Cards + Quick Links to Remaining */}
+        <div className="grid gap-6 lg:grid-cols-12">
           {publishedArticles[0] && (
-            <Reveal className="md:col-span-6">
+            <Reveal className="lg:col-span-6">
               <article
-                onClick={() => navigate('/beauty-guide')}
-                className="ranum-hover-card flex h-full cursor-pointer flex-col justify-between rounded-[30px] border border-[#EADCD1] bg-[#FFFDFB] p-7"
+                onClick={() => navigate(`/article/${publishedArticles[0].slug}`)}
+                className="ranum-hover-card group flex h-full cursor-pointer flex-col overflow-hidden rounded-[30px] border border-[#EADCD1] bg-[#FFFDFB]"
               >
-                <div>
-                  <span className="rounded-full bg-[#FCF3F5] px-3 py-1 text-[10.5px] font-bold text-[#B86B78]">
-                    {publishedArticles[0].category} &middot; {publishedArticles[0].readMinutes} mnt baca
-                  </span>
-                  <h3 className="mt-3 font-editorial text-3xl font-semibold leading-snug text-[#3A2623]">
-                    {publishedArticles[0].title}
-                  </h3>
-                  <p className="mt-2.5 text-xs leading-relaxed text-[#7A655E]">
-                    {publishedArticles[0].excerpt}
-                  </p>
+                <div className="overflow-hidden">
+                  <img
+                    src={publishedArticles[0].coverImage}
+                    alt={publishedArticles[0].title}
+                    loading="lazy"
+                    className="aspect-[16/10] w-full object-cover transition-transform duration-700 group-hover:scale-105"
+                  />
                 </div>
-                <div className="mt-5 text-xs font-bold text-[#B86B78]">Baca Artikel Utama &rarr;</div>
+                <div className="flex flex-1 flex-col justify-between p-6">
+                  <div>
+                    <div className="flex items-center gap-2 text-[11px] font-semibold text-[#B86B78]">
+                      <span className="rounded-full bg-[#FCF3F5] px-2.5 py-0.5">{publishedArticles[0].category}</span>
+                      <span className="inline-flex items-center gap-1 text-[#7A655E]">
+                        <Clock className="h-3 w-3" /> {publishedArticles[0].readMinutes} mnt baca
+                      </span>
+                    </div>
+                    <h3 className="mt-2.5 font-editorial text-3xl font-semibold leading-snug text-[#3A2623] group-hover:text-[#B86B78]">
+                      {publishedArticles[0].title}
+                    </h3>
+                    <p className="mt-2 text-xs leading-relaxed text-[#7A655E]">
+                      {publishedArticles[0].excerpt}
+                    </p>
+                  </div>
+                  <div className="mt-4 text-xs font-bold text-[#B86B78]">Baca Artikel Lengkap &rarr;</div>
+                </div>
               </article>
             </Reveal>
           )}
 
-          <div className="grid gap-5 sm:grid-cols-2 md:col-span-6">
-            {publishedArticles.slice(1, 3).map((art, idx) => (
-              <Reveal key={art.id} delayMs={idx * 90}>
+          <div className="flex flex-col justify-between gap-4 lg:col-span-6">
+            {publishedArticles.slice(1, 4).map((art, idx) => (
+              <Reveal key={art.id} delayMs={idx * 70}>
                 <article
-                  onClick={() => navigate('/beauty-guide')}
-                  className="ranum-hover-card flex h-full cursor-pointer flex-col justify-between rounded-[26px] border border-[#EADCD1] bg-[#FCF3F5]/65 p-6"
+                  onClick={() => navigate(`/article/${art.slug}`)}
+                  className="ranum-hover-card group grid cursor-pointer items-center gap-4 overflow-hidden rounded-[24px] border border-[#EADCD1] bg-[#FFFDFB] p-3.5 sm:grid-cols-12"
                 >
-                  <div>
-                    <div className="text-[10.5px] font-semibold uppercase tracking-wider text-[#9E727F]">
-                      {art.category} &middot; {art.readMinutes} mnt
+                  <div className="overflow-hidden rounded-[18px] sm:col-span-4">
+                    <img
+                      src={art.coverImage}
+                      alt={art.title}
+                      loading="lazy"
+                      className="aspect-[3/2] w-full object-cover transition-transform duration-500 group-hover:scale-105"
+                    />
+                  </div>
+                  <div className="space-y-1.5 sm:col-span-8">
+                    <div className="flex items-center gap-2 text-[10.5px] font-semibold">
+                      <span className="text-[#B86B78]">{art.category}</span>
+                      <span className="text-[#7A655E]">&middot; {art.readMinutes} mnt</span>
                     </div>
-                    <h3 className="mt-2 font-editorial text-2xl font-semibold leading-snug text-[#3A2623]">
+                    <h3 className="font-editorial text-xl font-semibold leading-snug text-[#3A2623] group-hover:text-[#B86B78]">
                       {art.title}
                     </h3>
-                    <p className="mt-2 line-clamp-3 text-xs leading-relaxed text-[#7A655E]">{art.excerpt}</p>
+                    <p className="line-clamp-2 text-xs text-[#7A655E]">{art.excerpt}</p>
                   </div>
-                  <div className="mt-4 text-[11.5px] font-bold text-[#B86B78]">Baca Selengkapnya &rarr;</div>
                 </article>
               </Reveal>
             ))}
           </div>
         </div>
+
+        {/* Interactive Strip for Remaining Articles 5–10 */}
+        <div className="flex flex-wrap items-center gap-2 rounded-[22px] border border-[#EADCD1] bg-[#FFFDFB] p-4">
+          <span className="mr-1 text-[11px] font-bold uppercase tracking-wider text-[#9E727F]">
+            Artikel Lainnya:
+          </span>
+          {publishedArticles.slice(4, 10).map((art) => (
+            <button
+              key={art.id}
+              type="button"
+              onClick={() => navigate(`/article/${art.slug}`)}
+              className="ranum-btn rounded-full border border-[#EADCD1] bg-[#FBF7F2] px-3.5 py-1.5 text-xs font-medium text-[#3A2623] hover:border-[#B86B78] hover:text-[#B86B78]"
+            >
+              {art.title}
+            </button>
+          ))}
+        </div>
       </section>
+
+      {/* I. MEMBERSHIP & SPECIAL EDITION PROMOTION (FULL-WIDTH BOTTOM-TO-TOP ROSEWOOD GRADIENT) */}
+      <section className="ranum-grad-rosewood-up relative overflow-hidden py-14 text-[#FFFDFB]">
+        <LuxuryBackdropOrnament variant="left" />
+        <div className="ranum-container relative z-[1] grid items-center gap-8 lg:grid-cols-12">
+          <div className="space-y-4 lg:col-span-6">
+            <div className="flex items-center gap-3">
+              <BrandLogo variant="secondary-light" className="h-7 w-auto object-contain" />
+              <span className="rounded-full border border-[#F5DCE0]/40 bg-white/15 px-3 py-0.5 text-[10.5px] font-semibold uppercase tracking-widest text-[#FCF3F5]">
+                Membership &amp; Royal Special Edition
+              </span>
+            </div>
+            <h2 className="font-editorial text-4xl font-semibold leading-tight sm:text-5xl">
+              Kemasan Hadiah Eksklusif &amp; Multiplier Poin Hingga 1,5&times;
+            </h2>
+            <p className="max-w-xl text-xs leading-relaxed text-[#F5DCE0] sm:text-sm">
+              Nikmati Royal Gift Box berisi 5 produk unggulan hemat hingga 21%, ditambah keuntungan Bronze (1&times;), Silver (1,25&times;), hingga Gold Member (1,5&times; poin &amp; prioritas konsultasi).
+            </p>
+            <div className="flex flex-wrap gap-3 pt-1">
+              <button
+                type="button"
+                onClick={() => navigate('/promo')}
+                className="ranum-btn ranum-btn-sheen rounded-full bg-[#FFFDFB] px-6 py-3 text-xs font-bold text-[#3A2623] hover:bg-white"
+              >
+                Eksplor 8 Paket Bundle &rarr;
+              </button>
+              <button
+                type="button"
+                onClick={() => navigate('/account')}
+                className="ranum-btn rounded-full border border-[#F5DCE0]/65 px-6 py-3 text-xs font-semibold text-[#FFFDFB] hover:bg-white/15"
+              >
+                Cek Tier Membership
+              </button>
+            </div>
+          </div>
+          <div className="lg:col-span-6">
+            <TiltFrame maxDeg={2.8}>
+              <ImageClipReveal className="overflow-hidden rounded-[28px] border border-[#F5DCE0]/35 shadow-2xl">
+                <img
+                  src="/images/bundles/bundle-royal-special.webp"
+                  alt="RANUM Royal Special Edition 5 Pcs Gift Box"
+                  loading="lazy"
+                  className="aspect-[4/3] w-full object-cover"
+                />
+              </ImageClipReveal>
+            </TiltFrame>
+          </div>
+        </div>
+      </section>
+      </div>
+
+      {/* Shop This Look Drawer (Triggered from Section F) */}
+      <SlideDrawer
+        open={Boolean(selectedLook)}
+        onClose={() => setSelectedLook(null)}
+        title={selectedLook ? selectedLook.title : 'Shop This Look'}
+        subtitle={selectedLook ? `${selectedLook.category} · ${selectedLook.skinToneNote}` : ''}
+      >
+        {selectedLook && (
+          <div className="space-y-5">
+            <div className="overflow-hidden rounded-2xl border border-[#EADCD1]">
+              <img
+                src={selectedLook.image}
+                alt={selectedLook.title}
+                className="aspect-[4/3] w-full object-cover object-top"
+              />
+            </div>
+
+            <p className="text-xs leading-relaxed text-[#7A655E]">{selectedLook.description}</p>
+
+            <div className="space-y-2.5">
+              <div className="text-[11px] font-bold uppercase tracking-wider text-[#B86B78]">
+                Produk RANUM &amp; Urutan Aplikasi
+              </div>
+              {selectedLook.shadesUsed.map((item) => {
+                const prod = products.find((p) => p.id === item.productId);
+                if (!prod) return null;
+                return (
+                  <div
+                    key={`${item.productId}-${item.step}`}
+                    className="flex items-center gap-3 rounded-2xl border border-[#EADCD1] bg-[#FBF7F2] p-3"
+                  >
+                    <img
+                      src={prod.images[0]}
+                      alt={prod.name}
+                      className="ranum-packshot-stage h-14 w-14 shrink-0 rounded-xl bg-white object-contain p-1"
+                    />
+                    <div className="min-w-0 flex-1">
+                      <div className="text-[10px] font-bold uppercase text-[#9E727F]">{item.step}</div>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setSelectedLook(null);
+                          navigate(`/product/${prod.slug}`);
+                        }}
+                        className="truncate text-left text-xs font-bold text-[#3A2623] hover:text-[#B86B78]"
+                      >
+                        {prod.name}
+                      </button>
+                      <div className="text-[11px] font-medium text-[#B86B78]">Shade: {item.shadeLabel}</div>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => addToCart(prod.id, prod.variants[0].id, 1)}
+                      className="ranum-btn shrink-0 rounded-full bg-[#B86B78] px-3 py-1.5 text-[11px] font-semibold text-white hover:bg-[#9B515F]"
+                    >
+                      + Tas
+                    </button>
+                  </div>
+                );
+              })}
+            </div>
+
+            {selectedLook.tips.length > 0 && (
+              <div className="rounded-2xl border border-[#E5C5CC] bg-[#FCF3F5]/60 p-4">
+                <div className="text-[11px] font-bold uppercase tracking-wider text-[#B86B78]">
+                  Tips Mendapatkan Tampilan Serupa
+                </div>
+                <ul className="mt-2 space-y-1.5 text-xs text-[#3A2623]">
+                  {selectedLook.tips.map((t) => (
+                    <li key={t} className="flex items-start gap-2">
+                      <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#B86B78]" />
+                      <span>{t}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
+
+            <button
+              type="button"
+              onClick={() => {
+                shopFullLook(selectedLook);
+                setSelectedLook(null);
+              }}
+              className="ranum-btn ranum-btn-sheen inline-flex w-full items-center justify-center gap-2 rounded-full bg-[#B86B78] py-3 text-xs font-semibold text-white hover:bg-[#9B515F]"
+            >
+              <ShoppingBag className="h-4 w-4" /> Shop This Look ({selectedLook.productIds.length} Produk)
+            </button>
+          </div>
+        )}
+      </SlideDrawer>
     </div>
   );
 };

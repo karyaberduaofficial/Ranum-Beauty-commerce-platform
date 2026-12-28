@@ -107,6 +107,19 @@ export interface SkincareSet {
   active: boolean;
 }
 
+export interface SwatchGalleryItem {
+  id: string;
+  productId: string;
+  productName: string;
+  category: string;
+  toneLabel: string;
+  shades: string;
+  undertone: string;
+  colorDesc: string;
+  image: string;
+  swatchDots: { name: string; hex: string }[];
+}
+
 export interface MakeupLook {
   id: string;
   category:
@@ -116,12 +129,15 @@ export interface MakeupLook {
     | 'Daily Makeup'
     | 'Office Makeup'
     | 'Bold Makeup'
-    | 'Party Makeup';
+    | 'Party Makeup'
+    | 'Romantic Makeup';
   title: string;
   description: string;
   skinToneNote: string;
   image: string;
   productIds: string[];
+  shadesUsed: { productId: string; shadeLabel: string; step: string }[];
+  tips: string[];
 }
 
 export interface BeautyProfile {
@@ -412,11 +428,27 @@ export interface CmsBanner {
 
 export interface BeautyArticle {
   id: string;
+  slug: string;
   title: string;
-  category: 'Skincare Guide' | 'Make Up Tips' | 'Ingredients';
+  category:
+    | 'Skin Care Education'
+    | 'Skincare Routine'
+    | 'Sun Protection'
+    | 'Skincare Tips'
+    | 'Makeup Guide'
+    | 'Makeup Tutorial'
+    | 'Beauty Tips'
+    | 'Skincare Guide'
+    | 'Make Up Tips'
+    | 'Ingredients';
+  coverImage: string;
   readMinutes: number;
   excerpt: string;
   content: string;
+  sections: { heading: string; body: string }[];
+  tips: string[];
+  relatedProductIds: string[];
+  relatedSlugs: string[];
   status: 'published' | 'draft';
   publishedAt: string;
 }

@@ -4,6 +4,7 @@ import {
   ArrowDown,
   ArrowUp,
   BookOpen,
+  Clock,
   Lock,
   Moon,
   Plus,
@@ -14,7 +15,7 @@ import {
 import { useRanum } from '../context/RanumStore';
 import type { SkinConcern, SkinType } from '../types';
 import { formatDateID } from '../utils/format';
-import { BotanicalDivider, Reveal } from '../components/MotionPrimitives';
+import { BotanicalDivider, Reveal, SlidingTabs } from '../components/MotionPrimitives';
 
 interface QuizQuestion {
   id: string;
@@ -70,6 +71,7 @@ export const BeautyGuidePage: React.FC = () => {
     articles,
     addToCart,
     role,
+    navigate,
     pushToast,
   } = useRanum();
 
@@ -83,8 +85,23 @@ export const BeautyGuidePage: React.FC = () => {
   const [journalPhotoConsent, setJournalPhotoConsent] = useState<boolean>(false);
   const [reminderEnabled, setReminderEnabled] = useState<boolean>(true);
 
-  // Article reader state
-  const [selectedArticleId, setSelectedArticleId] = useState<string | null>(null);
+  // Article category filter
+  const [articleCat, setArticleCat] = useState<string>('Semua');
+  const publishedArticles = useMemo(
+    () => articles.filter((a) => a.status === 'published'),
+    [articles]
+  );
+  const articleCategories = useMemo(
+    () => ['Semua', ...Array.from(new Set(publishedArticles.map((a) => a.category)))],
+    [publishedArticles]
+  );
+  const filteredArticles = useMemo(
+    () =>
+      articleCat === 'Semua'
+        ? publishedArticles
+        : publishedArticles.filter((a) => a.category === articleCat),
+    [publishedArticles, articleCat]
+  );
 
   const quizResult = useMemo(() => {
     let skin: SkinType = 'Combination';
@@ -530,43 +547,118 @@ export const BeautyGuidePage: React.FC = () => {
         </Reveal>
       </div>
 
-      <BotanicalDivider label="Artikel Edukasi Kecantikan" />
+      <BotanicalDivider label="10 Artikel Edukasi Kecantikan RANUM" />
 
-      {/* Beauty Articles */}
-      <section className="space-y-4">
-        <div className="flex items-center gap-2">
-          <BookOpen className="h-5 w-5 text-[#B86B78]" />
-          <h2 className="font-editorial text-3xl font-semibold text-[#3A2623]">Artikel Edukasi Kecantikan</h2>
+      {/* Editorial 10-Article Beauty Magazine Showcase */}
+      <section id="beauty-articles" className="space-y-6">
+        <div className="flex flex-wrap items-end justify-between gap-4">
+          <div>
+            <div className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.16em] text-[#B86B78]">
+              <BookOpen className="h-4 w-4" /> Jurnal Kecantikan &middot; {publishedArticles.length} Artikel Lengkap
+            </div>
+            <h2 className="mt-1 font-editorial text-3xl font-semibold text-[#3A2623] sm:text-4xl">
+              Artikel Edukasi Skincare &amp; Make Up
+            </h2>
+            <p className="mt-1 max-w-2xl text-xs text-[#7A655E]">
+              Panduan mendalam lengkap dengan langkah praktis, tips &amp; trik, serta rekomendasi produk RANUM terkait. Klik artikel untuk membaca halaman detail penuh.
+            </p>
+          </div>
+          <SlidingTabs
+            items={articleCategories.map((cat) => ({
+              id: cat,
+              label: cat,
+              count: cat === 'Semua' ? publishedArticles.length : publishedArticles.filter((a) => a.category === cat).length,
+            }))}
+            value={articleCat}
+            onChange={setArticleCat}
+          />
         </div>
-        <div className="grid gap-5 md:grid-cols-3">
-          {articles
-            .filter((a) => a.status === 'published')
-            .map((art) => {
-              const expanded = selectedArticleId === art.id;
-              return (
-                <article key={art.id} className="flex flex-col justify-between rounded-2xl border border-[#EADCD1] bg-white p-5">
-                  <div>
-                    <div className="flex justify-between text-[11px] font-semibold text-[#9E727F]">
-                      <span>{art.category}</span>
-                      <span>{art.readMinutes} mnt baca · {art.publishedAt}</span>
+
+        {/* Lead Editorial Feature Article */}
+        {filteredArticles[0] && (
+          <Reveal variant="zoom">
+            <article
+              onClick={() => navigate(`/article/${filteredArticles[0].slug}`)}
+              className="ranum-grad-blush-up ranum-hover-card group grid cursor-pointer items-center gap-6 overflow-hidden rounded-[32px] border border-[#E5C5CC] p-5 sm:p-8 lg:grid-cols-12"
+            >
+              <div className="overflow-hidden rounded-[24px] border-2 border-white shadow-md lg:col-span-6">
+                <img
+                  src={filteredArticles[0].coverImage}
+                  alt={filteredArticles[0].title}
+                  loading="lazy"
+                  className="aspect-[16/10] w-full object-cover transition-transform duration-700 group-hover:scale-105"
+                />
+              </div>
+              <div className="space-y-3 lg:col-span-6">
+                <div className="flex flex-wrap items-center gap-2 text-[11px] font-semibold">
+                  <span className="rounded-full bg-[#B86B78] px-3 py-0.5 text-white">
+                    {filteredArticles[0].category}
+                  </span>
+                  <span className="inline-flex items-center gap-1 text-[#7A655E]">
+                    <Clock className="h-3 w-3" /> {filteredArticles[0].readMinutes} mnt baca &middot; {filteredArticles[0].publishedAt}
+                  </span>
+                </div>
+                <h3 className="font-editorial text-3xl font-semibold leading-tight text-[#3A2623] group-hover:text-[#B86B78] sm:text-4xl">
+                  {filteredArticles[0].title}
+                </h3>
+                <p className="text-xs leading-relaxed text-[#7A655E] sm:text-sm">
+                  {filteredArticles[0].excerpt}
+                </p>
+                {filteredArticles[0].tips[0] && (
+                  <div className="rounded-2xl border border-[#EADCD1] bg-[#FFFDFB]/90 px-4 py-3 text-xs text-[#3A2623]">
+                    <strong className="text-[#B86B78]">Tip Utama:</strong> {filteredArticles[0].tips[0]}
+                  </div>
+                )}
+                <div className="pt-1 text-xs font-bold text-[#B86B78]">
+                  Buka Halaman Detail Artikel &rarr;
+                </div>
+              </div>
+            </article>
+          </Reveal>
+        )}
+
+        {/* Asymmetric Editorial Grid for Remaining Articles */}
+        <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
+          {filteredArticles.slice(1).map((art, idx) => (
+            <Reveal key={art.id} delayMs={Math.min(idx, 5) * 55}>
+              <article
+                onClick={() => navigate(`/article/${art.slug}`)}
+                className={`ranum-hover-card group flex h-full cursor-pointer flex-col justify-between overflow-hidden border border-[#EADCD1] bg-[#FFFDFB] ${
+                  idx % 3 === 0 ? 'rounded-t-[48px] rounded-b-[24px]' : 'rounded-[24px]'
+                }`}
+              >
+                <div>
+                  <div className="relative overflow-hidden">
+                    <img
+                      src={art.coverImage}
+                      alt={art.title}
+                      loading="lazy"
+                      className="aspect-[3/2] w-full object-cover transition-transform duration-500 group-hover:scale-105"
+                    />
+                    <span className="absolute left-3 top-3 rounded-full bg-[#3A2623]/80 px-2.5 py-0.5 text-[10px] font-semibold text-white backdrop-blur-xs">
+                      {art.category}
+                    </span>
+                  </div>
+                  <div className="p-5">
+                    <div className="flex items-center gap-2 text-[11px] text-[#7A655E]">
+                      <Clock className="h-3 w-3 text-[#B86B78]" />
+                      <span>{art.readMinutes} mnt baca &middot; {art.publishedAt}</span>
                     </div>
-                    <h3 className="mt-2 font-editorial text-2xl font-semibold leading-snug text-[#3A2623]">
+                    <h3 className="mt-2 font-editorial text-2xl font-semibold leading-snug text-[#3A2623] group-hover:text-[#B86B78]">
                       {art.title}
                     </h3>
-                    <p className="mt-2 text-xs leading-relaxed text-[#7A655E]">
-                      {expanded ? art.content : art.excerpt}
+                    <p className="mt-2 line-clamp-3 text-xs leading-relaxed text-[#7A655E]">
+                      {art.excerpt}
                     </p>
                   </div>
-                  <button
-                    type="button"
-                    onClick={() => setSelectedArticleId(expanded ? null : art.id)}
-                    className="mt-4 self-start text-xs font-bold text-[#B86B78] hover:underline"
-                  >
-                    {expanded ? 'Tutup Artikel' : 'Baca Selengkapnya →'}
-                  </button>
-                </article>
-              );
-            })}
+                </div>
+                <div className="flex items-center justify-between border-t border-[#F3E9E1] px-5 py-3 text-xs font-bold text-[#B86B78]">
+                  <span>{art.tips.length} Tips Praktis</span>
+                  <span>Baca Detail &rarr;</span>
+                </div>
+              </article>
+            </Reveal>
+          ))}
         </div>
       </section>
     </div>

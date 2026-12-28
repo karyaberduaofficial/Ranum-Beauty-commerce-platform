@@ -8,8 +8,8 @@ import {
   AnimatedHeading,
   BotanicalDivider,
   CharacterReveal,
-  EditorialSeal,
   ImageClipReveal,
+  LuxuryBackdropOrnament,
   Reveal,
   SlidingTabs,
   TiltFrame,
@@ -48,12 +48,9 @@ export const PromoPage: React.FC = () => {
 
   return (
     <div className="space-y-12 pb-16">
-      {/* 1. FULL-WIDTH LAYERED EDITORIAL CAMPAIGN BANNER */}
-      <section className="relative overflow-hidden bg-gradient-to-r from-[#4E2B34] via-[#894A59] to-[#B86B78] py-12 text-[#FFFDFB]">
-        <div
-          aria-hidden="true"
-          className="ranum-organic-blob pointer-events-none absolute -right-24 -top-24 h-80 w-80 bg-[#F5DCE0]/18 blur-2xl"
-        />
+      {/* 1. FULL-WIDTH LAYERED EDITORIAL CAMPAIGN BANNER (BOTTOM-TO-TOP ROSEWOOD GRADIENT, ZERO SPINNING SEAL) */}
+      <section className="ranum-grad-rosewood-up relative overflow-hidden py-12 text-[#FFFDFB]">
+        <LuxuryBackdropOrnament variant="right" />
         <div className="ranum-container relative z-[1] flex flex-wrap items-center justify-between gap-6">
           <div className="max-w-2xl space-y-3">
             <div className="flex flex-wrap items-center gap-3">
@@ -73,7 +70,6 @@ export const PromoPage: React.FC = () => {
             </p>
           </div>
           <div className="flex items-center gap-4">
-            <EditorialSeal text="HEMAT HINGGA 21% · BUNDLE RESMI · " className="hidden md:block" />
             <button
               type="button"
               onClick={() => navigate('/checkout')}
@@ -149,7 +145,7 @@ export const PromoPage: React.FC = () => {
         {/* 3. ASYMMETRIC SPLIT-SCREEN SPOTLIGHT: SPECIAL EDITION ROYAL GIFT BOX */}
         {royalBundle && (
           <Reveal variant="zoom">
-            <section className="grid items-center gap-8 overflow-hidden rounded-[36px] border border-[#E5C5CC] bg-gradient-to-br from-[#FFFDFB] via-[#FCF0F3] to-[#F3E2D8] p-6 sm:p-10 lg:grid-cols-12">
+            <section className="ranum-grad-blush-up grid items-center gap-8 overflow-hidden rounded-[36px] border border-[#E5C5CC] p-6 sm:p-10 lg:grid-cols-12">
               <div className="lg:col-span-6">
                 <TiltFrame maxDeg={2.6}>
                   <ImageClipReveal className="overflow-hidden rounded-[28px] border-2 border-white shadow-lg">

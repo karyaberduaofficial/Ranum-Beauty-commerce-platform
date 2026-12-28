@@ -63,7 +63,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({
         <div>
           <div
             onClick={() => navigate(`/product/${product.slug}`)}
-            className="relative cursor-pointer overflow-hidden bg-[#FBF7F2]"
+            className="ranum-packshot-stage relative cursor-pointer overflow-hidden bg-[#FBF7F2]"
           >
             {/* Subtle shade color aura behind packaging when a makeup swatch is active */}
             {activeVariant.swatchHex && (
@@ -288,7 +288,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({
         maxWidthClass="w-[min(94vw,760px)]"
       >
         <div className="grid gap-6 sm:grid-cols-12">
-          <div className="relative overflow-hidden rounded-2xl border border-[#EADCD1] bg-[#FBF7F2] p-4 sm:col-span-5">
+          <div className="ranum-packshot-stage relative overflow-hidden rounded-2xl border border-[#EADCD1] bg-[#FBF7F2] p-4 sm:col-span-5">
             {activeVariant.swatchHex && (
               <span
                 aria-hidden="true"

@@ -22,12 +22,13 @@ export const BrandLogo: React.FC<BrandLogoProps> = ({
   className = 'h-9 w-auto object-contain',
   alt = 'RANUM Beauty',
 }) => {
+  const adaptsInDark = variant === 'primary' || variant === 'secondary' || variant === 'packaging';
   return (
     <img
       src={SRC_MAP[variant]}
       alt={alt}
       decoding="async"
-      className={className}
+      className={`${adaptsInDark ? 'ranum-logo-adapt-dark ' : ''}${className}`}
     />
   );
 };

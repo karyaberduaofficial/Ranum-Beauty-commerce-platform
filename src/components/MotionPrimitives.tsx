@@ -1,5 +1,5 @@
 import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { ChevronDown, X } from 'lucide-react';
+import { ChevronDown, Monitor, Moon, Sun, X } from 'lucide-react';
 
 interface RevealProps {
   children: React.ReactNode;
@@ -451,26 +451,228 @@ export const TiltFrame: React.FC<{ children: React.ReactNode; className?: string
 };
 
 /**
- * Slow Rotating Circular Editorial Seal Badge (Section 4.G).
+ * Subtle Organic Wave / Contour Decorative Divider (Section 3 — replaces gimmicky spinning badge).
  */
-export const EditorialSeal: React.FC<{ text?: string; className?: string }> = ({
-  text = 'RANUM BEAUTY · BPOM · FEFO · ',
+export const LuxuryWaveDivider: React.FC<{ flip?: boolean; className?: string }> = ({
+  flip = false,
   className = '',
 }) => (
-  <div aria-hidden="true" className={`pointer-events-none select-none ${className}`}>
-    <svg viewBox="0 0 120 120" className="ranum-slow-spin h-24 w-24 text-[#B86B78]">
-      <defs>
-        <path id="ranumSealPath" d="M 60, 60 m -41, 0 a 41,41 0 1,1 82,0 a 41,41 0 1,1 -82,0" />
-      </defs>
-      <circle cx="60" cy="60" r="54" fill="#FFFDFB" fillOpacity="0.90" stroke="#DFC8B2" strokeWidth="1.2" />
-      <circle cx="60" cy="60" r="24" fill="#FCF3F5" stroke="#E5C5CC" strokeWidth="1" />
-      <path d="M60 47 C56 54 56 61 60 68 C64 61 64 54 60 47 Z" fill="#B86B78" />
-      <text fill="#9E727F" fontSize="8.4" fontWeight="700" letterSpacing="1.95">
-        <textPath href="#ranumSealPath">{text}</textPath>
-      </text>
+  <div aria-hidden="true" className={`pointer-events-none w-full overflow-hidden leading-none ${className}`}>
+    <svg
+      viewBox="0 0 1440 72"
+      fill="none"
+      preserveAspectRatio="none"
+      className={`h-8 w-full sm:h-12 ${flip ? 'rotate-180' : ''}`}
+    >
+      <path
+        d="M0 36C240 72 480 0 720 32C960 64 1200 12 1440 40V72H0V36Z"
+        className="fill-[#F8DCE3]/55 dark:fill-[#331E26]/65"
+        style={{ fill: 'var(--ranum-blush)', opacity: 0.35 }}
+      />
+      <path
+        d="M0 44C280 12 560 68 880 34C1120 10 1300 48 1440 28"
+        stroke="var(--ranum-champagne)"
+        strokeOpacity="0.65"
+        strokeWidth="1.2"
+      />
     </svg>
   </div>
 );
+
+/**
+ * Proportional Subtle Botanical / Silk Contour Ornament Overlay (Section 3).
+ */
+export const LuxuryBackdropOrnament: React.FC<{
+  variant?: 'hero' | 'editorial' | 'left' | 'right' | 'both';
+  className?: string;
+}> = ({ variant = 'hero', className = '' }) => {
+  const showRight = variant === 'hero' || variant === 'right' || variant === 'both';
+  const showLeft = variant === 'left' || variant === 'both';
+  return (
+    <div aria-hidden="true" className={`pointer-events-none absolute inset-0 overflow-hidden ${className}`}>
+      <svg
+        viewBox="0 0 800 500"
+        fill="none"
+        preserveAspectRatio="xMidYMid slice"
+        className="h-full w-full opacity-55"
+      >
+        {showRight && (
+          <>
+            <path
+              d="M-40 420 C140 310, 320 490, 560 350 C690 275, 760 170, 840 120"
+              stroke="var(--ranum-primary)"
+              strokeOpacity="0.22"
+              strokeWidth="1.5"
+            />
+            <path
+              d="M-20 460 C190 365, 370 510, 610 385 C725 325, 780 245, 840 205"
+              stroke="var(--ranum-champagne)"
+              strokeOpacity="0.48"
+              strokeWidth="1.2"
+            />
+            <circle cx="715" cy="92" r="140" fill="var(--ranum-blush)" fillOpacity="0.22" />
+          </>
+        )}
+        {(showLeft || variant === 'editorial') && (
+          <>
+            <path
+              d="M-30 90 C180 180, 380 20, 620 120 C720 160, 780 130, 830 95"
+              stroke="var(--ranum-champagne)"
+              strokeOpacity="0.45"
+              strokeWidth="1.3"
+            />
+            <path
+              d="M-30 430 C220 350, 460 470, 830 370"
+              stroke="var(--ranum-primary)"
+              strokeOpacity="0.18"
+              strokeWidth="1.4"
+            />
+            {showLeft && <circle cx="85" cy="405" r="130" fill="var(--ranum-blush)" fillOpacity="0.18" />}
+          </>
+        )}
+      </svg>
+    </div>
+  );
+};
+
+export type ThemeChoice = 'system' | 'light' | 'dark';
+
+function readStoredTheme(): ThemeChoice {
+  try {
+    const v = localStorage.getItem('color-scheme');
+    if (v === 'light' || v === 'dark') return v;
+  } catch {
+    // ignore storage restriction
+  }
+  return 'system';
+}
+
+function resolveIsDark(choice: ThemeChoice): boolean {
+  if (choice === 'dark') return true;
+  if (choice === 'light') return false;
+  return typeof window !== 'undefined' && window.matchMedia('(prefers-color-scheme: dark)').matches;
+}
+
+export function applyThemeChoice(choice: ThemeChoice): boolean {
+  const meta = document.querySelector('meta[name="color-scheme"]');
+  try {
+    if (choice === 'system') localStorage.removeItem('color-scheme');
+    else localStorage.setItem('color-scheme', choice);
+  } catch {
+    // ignore
+  }
+  if (meta) meta.setAttribute('content', choice === 'system' ? 'light dark' : choice);
+  const dark = resolveIsDark(choice);
+  document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+  window.dispatchEvent(new CustomEvent('ranum-theme-change', { detail: { choice, dark } }));
+  return dark;
+}
+
+export function useRanumTheme() {
+  const [choice, setChoice] = useState<ThemeChoice>(() => readStoredTheme());
+  const [isDark, setIsDark] = useState<boolean>(() => resolveIsDark(readStoredTheme()));
+
+  useEffect(() => {
+    const sync = () => {
+      const next = readStoredTheme();
+      setChoice(next);
+      setIsDark(resolveIsDark(next));
+      document.documentElement.dataset.theme = resolveIsDark(next) ? 'dark' : 'light';
+    };
+
+    const mql = window.matchMedia('(prefers-color-scheme: dark)');
+    const onMqlChange = () => {
+      if (readStoredTheme() === 'system') sync();
+    };
+    const onStorage = (e: StorageEvent) => {
+      if (e.key === 'color-scheme' || e.key === null) sync();
+    };
+    const onCustom = () => sync();
+
+    mql.addEventListener('change', onMqlChange);
+    window.addEventListener('storage', onStorage);
+    window.addEventListener('ranum-theme-change', onCustom);
+    return () => {
+      mql.removeEventListener('change', onMqlChange);
+      window.removeEventListener('storage', onStorage);
+      window.removeEventListener('ranum-theme-change', onCustom);
+    };
+  }, []);
+
+  const setTheme = (next: ThemeChoice) => {
+    const dark = applyThemeChoice(next);
+    setChoice(next);
+    setIsDark(dark);
+  };
+
+  // Modern Web Guidance 2-state toggle: flip rendered scheme; clear storage if matching OS preference
+  const toggleLightDark = () => {
+    const osDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+    const targetDark = !isDark;
+    const nextChoice: ThemeChoice = targetDark === osDark ? 'system' : targetDark ? 'dark' : 'light';
+    setTheme(nextChoice);
+  };
+
+  return { choice, isDark, setTheme, toggleLightDark };
+}
+
+/**
+ * Compact 2-state Theme Switcher Button for Header & Dashboard Topbars (Section 7).
+ */
+export const ThemeToggleButton: React.FC<{ compact?: boolean }> = ({ compact = false }) => {
+  const { isDark, toggleLightDark } = useRanumTheme();
+  return (
+    <button
+      type="button"
+      onClick={toggleLightDark}
+      aria-label={isDark ? 'Beralih ke Light Mode' : 'Beralih ke Dark Mode'}
+      title={isDark ? 'Beralih ke Light Mode' : 'Beralih ke Dark Mode'}
+      className={`ranum-btn inline-flex items-center justify-center gap-1.5 rounded-full border border-[#EADCD1] bg-[#FFFDFB] text-xs font-semibold text-[#3A2623] hover:border-[#B86B78] hover:text-[#B86B78] ${
+        compact ? 'h-8 w-8 sm:h-9 sm:w-9' : 'h-8 w-8 sm:h-9 sm:w-auto sm:px-3'
+      }`}
+    >
+      {isDark ? <Sun className="h-4 w-4 text-[#E6C7AC]" /> : <Moon className="h-4 w-4 text-[#B86B78]" />}
+      {!compact && <span className="hidden xl:inline">{isDark ? 'Light' : 'Dark'}</span>}
+    </button>
+  );
+};
+
+/**
+ * Full 3-State Theme Selector (Sistem / Terang / Gelap) for Account Settings (Section 7).
+ */
+export const ThemeSegmentedControl: React.FC = () => {
+  const { choice, isDark, setTheme } = useRanumTheme();
+  const options: { id: ThemeChoice; label: string; icon: React.ComponentType<{ className?: string }> }[] = [
+    { id: 'system', label: `Sistem (${isDark ? 'Gelap' : 'Terang'})`, icon: Monitor },
+    { id: 'light', label: 'Light Mode', icon: Sun },
+    { id: 'dark', label: 'Dark Mode', icon: Moon },
+  ];
+  return (
+    <div role="radiogroup" aria-label="Pilih mode tampilan" className="grid gap-2 sm:grid-cols-3">
+      {options.map((opt) => {
+        const Icon = opt.icon;
+        const active = choice === opt.id;
+        return (
+          <button
+            key={opt.id}
+            type="button"
+            role="radio"
+            aria-checked={active}
+            onClick={() => setTheme(opt.id)}
+            className={`ranum-btn flex items-center justify-center gap-2 rounded-xl border px-3 py-2.5 text-xs font-semibold transition-colors ${
+              active
+                ? 'border-[#B86B78] bg-[#FCF3F5] text-[#B86B78]'
+                : 'border-[#EADCD1] bg-[#FFFDFB] text-[#7A655E] hover:border-[#B86B78]'
+            }`}
+          >
+            <Icon className="h-4 w-4" />
+            <span>{opt.label}</span>
+          </button>
+        );
+      })}
+    </div>
+  );
+};
 
 /**
  * Animated Sliding Pill Tab Bar (Section 4.F).

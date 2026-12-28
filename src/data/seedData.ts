@@ -24,6 +24,7 @@ import type {
   SkinConcern,
   StaffAccount,
   StockMovement,
+  SwatchGalleryItem,
   Voucher,
 } from '../types';
 
@@ -80,34 +81,113 @@ export const SKIN_CONCERNS: SkinConcern[] = [
   'Tanda Penuaan',
 ];
 
-export const SWATCH_GALLERY_ITEMS = [
+export const SWATCH_GALLERY_ITEMS: SwatchGalleryItem[] = [
   {
     id: 'sw-light',
-    toneLabel: 'Light',
-    shades: 'C01 Porcelain & N02 Ivory',
+    productId: 'mk-lipstick',
+    productName: 'RANUM Satin Kiss Lipstick',
+    category: 'Lipstick · Lip Makeup',
+    toneLabel: 'Kulit Terang (Light)',
+    shades: '01 Peach Nude · 02 Petal Rose · 03 Velvet Red · 04 Rosewood · 05 Wine Berry',
     undertone: 'Cool / Neutral',
+    colorDesc:
+      'Pulasan langsung Satin Kiss Lipstick pada kulit lengan terang memperlihatkan pigmentasi sekali usap yang merata, mulai dari nude lembut hingga crimson klasik.',
     image: '/images/swatch-light.webp',
+    swatchDots: [
+      { name: '01 Peach Nude', hex: '#D6998C' },
+      { name: '02 Petal Rose', hex: '#C66B77' },
+      { name: '03 Velvet Red', hex: '#B42636' },
+      { name: '05 Wine Berry', hex: '#541E27' },
+    ],
   },
   {
     id: 'sw-medium',
-    toneLabel: 'Medium',
-    shades: 'N02 Ivory & W03 Honey Beige',
+    productId: 'mk-blush',
+    productName: 'RANUM Cloud Cheek Blush On',
+    category: 'Blush On · Face Makeup',
+    toneLabel: 'Kulit Medium (Kuning Langsat)',
+    shades: '01 Soft Peach · 02 Warm Coral · 03 Petal Pink · 04 Dusty Mauve · 05 Terracotta',
     undertone: 'Neutral / Warm',
+    colorDesc:
+      'Gradasi pulasan warna peach, coral, hingga berry pink di kulit lengan medium untuk membantu melihat intensitas rona pipi yang segar tanpa terlihat dempul.',
     image: '/images/swatch-medium.webp',
+    swatchDots: [
+      { name: '01 Soft Peach', hex: '#E8A587' },
+      { name: '02 Warm Coral', hex: '#DD7B5C' },
+      { name: '03 Petal Pink', hex: '#D87A8D' },
+      { name: '05 Terracotta', hex: '#B95E47' },
+    ],
   },
   {
     id: 'sw-tan',
-    toneLabel: 'Sawo Matang',
-    shades: 'W03 Honey Beige & N04 Sand',
+    productId: 'mk-eyeshadow',
+    productName: 'RANUM Botanical 9-Pan Eyeshadow Palette',
+    category: 'Eyeshadow · Eye Makeup',
+    toneLabel: 'Kulit Sawo Matang (Tan)',
+    shades: 'Rosewood Matte · Warm Apricot · Soft Mauve · Amber Gold · Berry Shimmer',
     undertone: 'Warm / Golden',
+    colorDesc:
+      'Hasil pulasan pigmen eyeshadow pada kulit sawo matang menunjukkan warna warm-rose dan amber yang tetap nyata tanpa terlihat pucat atau abu-abu.',
     image: '/images/swatch-tan.webp',
+    swatchDots: [
+      { name: 'Warm Apricot', hex: '#E1945A' },
+      { name: 'Soft Mauve', hex: '#BC6B84' },
+      { name: 'Berry Shimmer', hex: '#A43E63' },
+      { name: 'Amber Gold', hex: '#D8A24A' },
+    ],
   },
   {
     id: 'sw-deep',
-    toneLabel: 'Deep',
-    shades: 'W05 Caramel & N06 Espresso',
+    productId: 'mk-liptint',
+    productName: 'RANUM Juicy Glow Lip Tint',
+    category: 'Lip Tint · Lip Makeup',
+    toneLabel: 'Kulit Gelap & Sawo Matang Gelap (Deep)',
+    shades: '01 Honey Coral · 02 Rose Fig · 03 Mulberry Stain · 04 Spiced Peach',
     undertone: 'Warm / Rich Neutral',
+    colorDesc:
+      'Uji pulasan langsung di kulit pergelangan tangan memperlihatkan daya tahan stain dan kelembutan gradasi warna yang cocok untuk kulit sawo matang hingga deep.',
     image: '/images/swatch-deep.webp',
+    swatchDots: [
+      { name: '01 Honey Coral', hex: '#E3845E' },
+      { name: '02 Rose Fig', hex: '#BD5D6E' },
+      { name: '03 Mulberry Stain', hex: '#8E3755' },
+    ],
+  },
+  {
+    id: 'sw-lipcream',
+    productId: 'mk-lipcream',
+    productName: 'RANUM Velvet Matte Lip Cream',
+    category: 'Lip Cream · Lip Makeup',
+    toneLabel: 'Multi-Shade Velvet Lip Swatch',
+    shades: '01 Warm Nude · 02 Terracotta · 03 Sunset Coral · 05 Mauve Berry · 06 Rosewood Nude',
+    undertone: 'All Undertones',
+    colorDesc:
+      'Tekstur soft-velvet yang nyaman di kulit dengan hasil matte halus tidak membuat kering, dibandingkan berjajar langsung pada kulit lengan.',
+    image: '/images/swatch-lipcream.webp',
+    swatchDots: [
+      { name: '02 Terracotta', hex: '#C76554' },
+      { name: '03 Sunset Coral', hex: '#E17F55' },
+      { name: '05 Mauve Berry', hex: '#A44267' },
+      { name: '06 Rosewood Nude', hex: '#B4646E' },
+    ],
+  },
+  {
+    id: 'sw-complexion',
+    productId: 'mk-foundation',
+    productName: 'RANUM Luminous Second-Skin Foundation',
+    category: 'Foundation & Complexion · Face Makeup',
+    toneLabel: 'Tekstur Complexion di Kulit Tangan',
+    shades: 'C01 Porcelain · N02 Ivory · W03 Honey Beige · N04 Sand · W05 Caramel',
+    undertone: 'Cool · Neutral · Warm',
+    colorDesc:
+      'Tekstur creamy-fluid complexion yang ringan saat dibaurkan di punggung tangan — menyatu halus tanpa rasa berat dan tidak menyumbat pori.',
+    image: '/images/swatch-complexion.webp',
+    swatchDots: [
+      { name: 'C01 Porcelain', hex: '#F3DFCF' },
+      { name: 'N02 Ivory', hex: '#E8CBAF' },
+      { name: 'W03 Honey Beige', hex: '#D8AC82' },
+      { name: 'W05 Caramel', hex: '#AA744C' },
+    ],
   },
 ];
 
@@ -956,65 +1036,169 @@ export const SEED_MAKEUP_LOOKS: MakeupLook[] = [
   {
     id: 'look-natural',
     category: 'Natural Makeup',
-    title: 'Radiant Natural Daily',
-    description: 'Kompleksi ringan menyatu kulit, pipi peach segar, dan bibir sehat untuk aktivitas santai.',
-    skinToneNote: 'Cocok untuk semua rona kulit (C01–N06)',
+    title: 'Radiant Natural Everyday',
+    description:
+      'Kompleksi sehat seperti kulit kedua dengan pipi peach tipis dan bibir lembap segar untuk aktivitas santai sehari-hari.',
+    skinToneNote: 'Cocok untuk seluruh rona kulit Indonesia (C01–N06)',
     image: '/images/look-natural.webp',
-    productIds: ['mk-cushion', 'mk-blush', 'mk-liptint'],
+    productIds: ['mk-cushion', 'mk-blush', 'mk-liptint', 'mk-lipbalm'],
+    shadesUsed: [
+      { productId: 'mk-cushion', shadeLabel: 'N02 Ivory / W03 Honey Beige', step: 'Langkah 1 · Base tipis merata' },
+      { productId: 'mk-blush', shadeLabel: '01 Soft Peach', step: 'Langkah 2 · Tepuk halus di tulang pipi' },
+      { productId: 'mk-liptint', shadeLabel: '01 Honey Coral', step: 'Langkah 3 · Baurkan gradasi lembut' },
+      { productId: 'mk-lipbalm', shadeLabel: '02 Tinted Rose', step: 'Langkah 4 · Kunci kelembapan bibir' },
+    ],
+    tips: [
+      'Gunakan pelembap dan sunscreen 3 menit sebelum cushion agar base menempel halus.',
+      'Tepuk cushion tipis dari tengah wajah ke arah luar sehingga tekstur kulit tetap terlihat natural.',
+      'Aplikasikan blush on tepat di bagian atas tulang pipi untuk kesan wajah segar dan terangkat.',
+    ],
   },
   {
     id: 'look-korean',
     category: 'Korean Makeup',
-    title: 'Dewy Petal Korean Look',
-    description: 'Tampilan lembut bernuansa soft berry ombre, alis rapi natural, dan kilau halus di kelopak.',
-    skinToneNote: 'Ideal pada Light hingga Medium Cool/Neutral',
+    title: 'Dewy Petal Korean Glow',
+    description:
+      'Tampilan segar bergaya Korea dengan kompleksi bercahaya, sapuan mata rose lembut, serta bibir berry-rose ombre.',
+    skinToneNote: 'Ideal untuk Light hingga Medium Cool/Neutral',
     image: '/images/look-korean.webp',
-    productIds: ['mk-cushion', 'mk-eyeshadow', 'mk-liptint'],
+    productIds: ['mk-primer', 'mk-cushion', 'mk-eyeshadow', 'mk-liptint'],
+    shadesUsed: [
+      { productId: 'mk-primer', shadeLabel: 'Hydra Dewy Glow', step: 'Langkah 1 · Persiapan kulit glowing' },
+      { productId: 'mk-cushion', shadeLabel: 'C01 Porcelain / N02 Ivory', step: 'Langkah 2 · Dewy-satin base' },
+      { productId: 'mk-eyeshadow', shadeLabel: '01 Rose Petal Palette', step: 'Langkah 3 · Sapuan kelopak & aegyo-sal' },
+      { productId: 'mk-liptint', shadeLabel: '02 Rose Fig', step: 'Langkah 4 · Ombre bagian dalam bibir' },
+    ],
+    tips: [
+      'Fokuskan bedak hanya di area hidung dan bawah mata agar kilau sehat di tulang pipi tetap terjaga.',
+      'Baurkan lip tint menggunakan jari manis dari bagian dalam bibir untuk efek gradasi kelopak bunga.',
+    ],
   },
   {
     id: 'look-softglam',
     category: 'Soft Glam',
     title: 'Warm Rosewood Soft Glam',
-    description: 'Dimensi mata champagne-mocha berpadu bibir Rosewood Nude untuk acara sore hingga malam.',
-    skinToneNote: 'Menawan pada Medium hingga Deep Warm',
+    description:
+      'Dimensi mata champagne-mocha lembut berpadu kontur halus dan bibir Rosewood Nude untuk acara sore hingga resepsi.',
+    skinToneNote: 'Menawan pada Medium, Sawo Matang hingga Deep Warm',
     image: '/images/look-softglam.webp',
-    productIds: ['mk-cushion', 'mk-eyeshadow', 'mk-lipcream'],
+    productIds: ['mk-foundation', 'mk-concealer', 'mk-eyeshadow', 'mk-highlighter', 'mk-lipcream'],
+    shadesUsed: [
+      { productId: 'mk-foundation', shadeLabel: 'W03 Honey Beige / N04 Sand', step: 'Langkah 1 · Second-skin coverage' },
+      { productId: 'mk-concealer', shadeLabel: 'Medium Warm', step: 'Langkah 2 · Cerahkan area bawah mata' },
+      { productId: 'mk-eyeshadow', shadeLabel: '02 Warm Mocha & Champagne', step: 'Langkah 3 · Dimensi lipatan kelopak' },
+      { productId: 'mk-highlighter', shadeLabel: '01 Champagne Glow', step: 'Langkah 4 · Kilau halus tulang pipi' },
+      { productId: 'mk-lipcream', shadeLabel: '06 Rosewood Nude', step: 'Langkah 5 · Bibir velvet elegan' },
+    ],
+    tips: [
+      'Baurkan eyeshadow matte cokelat hangat di sudut luar mata sebelum menambahkan shimmer champagne di tengah kelopak.',
+      'Lapisi tepi bibir tipis dengan lip liner bernuansa nude-rose agar bentuk bibir lebih rapi dan tahan lama.',
+    ],
   },
   {
     id: 'look-office',
     category: 'Office Makeup',
     title: 'Polished All-Day Office',
-    description: 'Riasan semi-matte terkunci bedak tabur halus yang tetap rapi dan profesional hingga 10 jam.',
+    description:
+      'Riasan rapi semi-matte terkunci bedak tabur halus, alis tertata natural, dan warna bibir mauve profesional hingga 10 jam.',
     skinToneNote: 'Rekomendasi kulit kombinasi & berminyak',
     image: '/images/look-office.webp',
-    productIds: ['mk-cushion', 'mk-loose-powder', 'mk-eyebrow-pencil', 'mk-lipcream'],
+    productIds: ['mk-cushion', 'mk-loose-powder', 'mk-eyebrow-pencil', 'mk-mascara', 'mk-lipcream'],
+    shadesUsed: [
+      { productId: 'mk-cushion', shadeLabel: 'N02 Ivory / W03 Honey Beige', step: 'Langkah 1 · Semi-matte tahan minyak' },
+      { productId: 'mk-loose-powder', shadeLabel: '01 Translucent Silk', step: 'Langkah 2 · Kunci zona-T bebas kilap' },
+      { productId: 'mk-eyebrow-pencil', shadeLabel: '02 Soft Brown', step: 'Langkah 3 · Bingkai alis rapi' },
+      { productId: 'mk-mascara', shadeLabel: '01 Jet Black', step: 'Langkah 4 · Lentikkan bulu mata' },
+      { productId: 'mk-lipcream', shadeLabel: '01 Warm Nude', step: 'Langkah 5 · Warna bibir kantor elegan' },
+    ],
+    tips: [
+      'Gunakan puff bedak tabur dengan teknik tekan-putar ringan di area dahi dan samping hidung untuk menahan sebum.',
+      'Bawa compact powder atau blotting paper untuk touch-up cepat di jam istirahat siang.',
+    ],
   },
   {
     id: 'look-daily',
     category: 'Daily Makeup',
-    title: '5-Minute Fresh Campus & Daily',
-    description: 'Cukup cushion tipis, alis presisi, dan lip tint segar untuk tampilan rapi tanpa ribet.',
-    skinToneNote: 'Praktis untuk pemula',
+    title: '5-Minute Fresh Peach Daily',
+    description:
+      'Cukup cushion tipis, blush peach hangat, alis presisi, dan lip tint segar untuk tampilan ceria kuliah atau kerja tanpa ribet.',
+    skinToneNote: 'Praktis & ramah bagi pemula',
     image: '/images/look-daily.webp',
-    productIds: ['mk-cushion', 'mk-eyebrow-pencil', 'mk-liptint'],
+    productIds: ['mk-cushion', 'mk-eyebrow-gel', 'mk-blush', 'mk-liptint'],
+    shadesUsed: [
+      { productId: 'mk-cushion', shadeLabel: 'W03 Honey Beige', step: 'Langkah 1 · Meratakan warna kulit 60 detik' },
+      { productId: 'mk-eyebrow-gel', shadeLabel: '01 Clear Hold', step: 'Langkah 2 · Sisir rambut alis ke atas' },
+      { productId: 'mk-blush', shadeLabel: '02 Warm Coral', step: 'Langkah 3 · Rona pipi segar alami' },
+      { productId: 'mk-liptint', shadeLabel: '01 Honey Coral', step: 'Langkah 4 · Pulas tipis merata' },
+    ],
+    tips: [
+      'Aplikasikan sedikit blush di ujung hidung untuk efek sun-kissed segar khas iklim tropis.',
+      'Sisir alis mengikuti arah tumbuh alami dengan brow gel agar rapi seharian tanpa terasa kaku.',
+    ],
   },
   {
     id: 'look-bold',
     category: 'Bold Makeup',
-    title: 'Velvet Espresso Statement',
-    description: 'Sorotan warna bibir berkarakter dengan riasan mata tegas bernuansa mocha pekat.',
-    skinToneNote: 'Tegas & elegan untuk malam hari',
+    title: 'Classic Velvet Red Statement',
+    description:
+      'Sorotan bibir merah klasik yang percaya diri dipadukan kompleksi halus dan eyeliner presisi yang timeless.',
+    skinToneNote: 'Tegas & berkarakter untuk acara formal malam',
     image: '/images/look-bold.webp',
-    productIds: ['mk-cushion', 'mk-loose-powder', 'mk-eyeshadow', 'mk-lipcream'],
+    productIds: ['mk-foundation', 'mk-eyeliner', 'mk-lipliner', 'mk-lipstick', 'mk-setting-spray'],
+    shadesUsed: [
+      { productId: 'mk-foundation', shadeLabel: 'N02 Ivory / W03 Honey Beige', step: 'Langkah 1 · Kanvas complexion halus' },
+      { productId: 'mk-eyeliner', shadeLabel: '01 Deep Noir', step: 'Langkah 2 · Garis winged liner bersih' },
+      { productId: 'mk-lipliner', shadeLabel: '03 Classic Crimson', step: 'Langkah 3 · Bentuk garis bibir simetris' },
+      { productId: 'mk-lipstick', shadeLabel: '03 Velvet Red', step: 'Langkah 4 · Isi warna bibir intens' },
+      { productId: 'mk-setting-spray', shadeLabel: 'Soft Lock Mist', step: 'Langkah 5 · Kunci riasan antigeser' },
+    ],
+    tips: [
+      'Saat memilih bibir merah bold, jaga riasan mata tetap bersih dengan eyeliner presisi agar fokus wajah seimbang.',
+      'Tempelkan tisu tipis lalu tap sedikit loose powder setelah lapisan pertama lipstik agar warna makin tahan lama.',
+    ],
   },
   {
     id: 'look-party',
     category: 'Party Makeup',
-    title: 'Champagne Evening Glow',
-    description: 'Kilau halus champagne di mata dengan kompleksi tahan lama dan rona pipi hangat.',
-    skinToneNote: 'Siap foto di pencahayaan malam',
+    title: 'Evening Glam Champagne Glow',
+    description:
+      'Kilau champagne-bronze di kelopak mata, bulu mata bervolume, dan kulit bercahaya yang siap tampil menawan di pencahayaan malam.',
+    skinToneNote: 'Siap foto di acara malam, gala, & perayaan',
     image: '/images/look-party.webp',
-    productIds: ['mk-cushion', 'mk-blush', 'mk-eyeshadow', 'mk-lipcream'],
+    productIds: ['mk-foundation', 'mk-contour', 'mk-eyeshadow', 'mk-false-lashes', 'mk-highlighter', 'mk-lipgloss'],
+    shadesUsed: [
+      { productId: 'mk-foundation', shadeLabel: 'N04 Sand / W05 Caramel', step: 'Langkah 1 · Coverage tahan lama' },
+      { productId: 'mk-contour', shadeLabel: '02 Warm Bronze', step: 'Langkah 2 · Tegaskan struktur rahang' },
+      { productId: 'mk-eyeshadow', shadeLabel: '03 Evening Amber Shimmer', step: 'Langkah 3 · Smoky champagne-gold' },
+      { productId: 'mk-false-lashes', shadeLabel: '02 Wispy Glam', step: 'Langkah 4 · Dimensi bulu mata dramatis' },
+      { productId: 'mk-highlighter', shadeLabel: '02 Rose Gold', step: 'Langkah 5 · Kilau tulang pipi & bahu' },
+      { productId: 'mk-lipgloss', shadeLabel: '02 Champagne Shimmer', step: 'Langkah 6 · Bibir berkilau penuh' },
+    ],
+    tips: [
+      'Semprotkan sedikit setting spray pada kuas sebelum mengambil eyeshadow shimmer agar kilau lebih intens tanpa fallout.',
+      'Aplikasikan highlighter pada tulang pipi, pangkal hidung, dan sudut dalam mata untuk dimensi foto malam.',
+    ],
+  },
+  {
+    id: 'look-romantic',
+    category: 'Romantic Makeup',
+    title: 'Romantic Dusty Rose Blush',
+    description:
+      'Perpaduan feminin warna dusty rose pada kelopak mata, pipi lembut, dan bibir satin-mauve untuk kencan maupun momen spesial.',
+    skinToneNote: 'Feminin & lembut pada semua skin tone',
+    image: '/images/look-romantic.webp',
+    productIds: ['mk-cushion', 'mk-blush', 'mk-eyeshadow', 'mk-mascara', 'mk-lipstick'],
+    shadesUsed: [
+      { productId: 'mk-cushion', shadeLabel: 'N02 Ivory / W03 Honey Beige', step: 'Langkah 1 · Soft luminous base' },
+      { productId: 'mk-blush', shadeLabel: '04 Dusty Mauve', step: 'Langkah 2 · Baurkan lembut ke pelipis' },
+      { productId: 'mk-eyeshadow', shadeLabel: '01 Dusty Rose & Soft Pink', step: 'Langkah 3 · Gradasi kelopak romantis' },
+      { productId: 'mk-mascara', shadeLabel: '02 Soft Brown', step: 'Langkah 4 · Bulu mata lentik halus' },
+      { productId: 'mk-lipstick', shadeLabel: '02 Petal Rose', step: 'Langkah 5 · Bibir satin mawar lembut' },
+    ],
+    tips: [
+      'Gunakan maskara cokelat gelap sebagai pengganti hitam untuk memberikan kesan tatapan yang lebih lembut dan romantis.',
+      'Pilih palet warna senada (monokromatik dusty rose) pada mata, pipi, dan bibir agar riasan tampak harmonis.',
+    ],
   },
 ];
 
@@ -1966,36 +2150,393 @@ export const SEED_BANNERS: CmsBanner[] = [
 export const SEED_ARTICLES: BeautyArticle[] = [
   {
     id: 'art-1',
-    title: 'Memahami Urutan Skincare Pagi & Malam yang Efektif Tanpa Over-Layering',
-    category: 'Skincare Guide',
-    readMinutes: 4,
-    excerpt: 'Tidak semua produk harus dipakai sekaligus. Pelajari fondasi Cleanse, Moisturize, dan Protect serta jadwal aman eksfoliasi.',
+    slug: 'cara-mengenali-jenis-kulit-dan-kebutuhannya',
+    title: 'Cara Mengenali Jenis Kulit dan Kebutuhannya',
+    category: 'Skin Care Education',
+    coverImage: '/images/articles/art-01-skin-type.webp',
+    readMinutes: 5,
+    excerpt:
+      'Memahami perbedaan kulit normal, kering, berminyak, kombinasi, hingga sensitif adalah langkah pertama sebelum memilih rangkaian skincare yang tepat.',
     content:
-      'Rutinitas skincare yang baik dimulai dari kesederhanaan. Di pagi hari, fokus pada pembersihan lembut, hidrasi ringan, dan perlindungan tabir surya SPF 50+. Di malam hari, lakukan double cleansing bila memakai make up atau sunscreen tahan air, lalu jadwalkan exfoliator maksimal 2× seminggu tanpa menggabungkannya dengan retinoid pada malam yang sama.',
+      'Banyak orang merasa produk skincare tidak bekerja maksimal bukan karena formulanya kurang baik, melainkan karena teksturnya belum sesuai dengan karakter kulitnya. Mengenali jenis kulit secara akurat membantu kamu menentukan pembersih, serum, dan pelembap yang nyaman digunakan jangka panjang.',
+    sections: [
+      {
+        heading: 'Tes Sederhana Bare-Face Selama 2 Jam',
+        body: 'Cuci wajah menggunakan facial cleanser lembut ber-pH seimbang, tepuk kering dengan handuk bersih, lalu biarkan wajah tanpa skincare apa pun selama 1–2 jam di ruangan bersuhu normal. Amati rasa di pipi serta kilap minyak pada area dahi, hidung, dan dagu (zona-T).',
+      },
+      {
+        heading: 'Ciri Utama 5 Jenis Kulit',
+        body: 'Kulit kering cenderung terasa tertarik dan sedikit bersisik; kulit berminyak tampak mengilap merata dengan pori terlihat lebih jelas; kulit kombinasi berminyak di zona-T namun kering atau normal di pipi; kulit normal terasa seimbang; sementara kulit sensitif mudah memerah atau perih saat terpapar pewangi maupun perubahan cuaca.',
+      },
+      {
+        heading: 'Memilih Tekstur Berdasarkan Kebutuhan Kulit',
+        body: 'Kulit berminyak lebih nyaman dengan tekstur gel ringan dan non-comedogenic. Kulit kering membutuhkan pelembap kaya ceramide dan squalane untuk mengunci air. Sedangkan kulit sensitif sebaiknya memprioritaskan formula fragrance-free yang menenangkan skin barrier.',
+      },
+    ],
+    tips: [
+      'Ulangi pengamatan jenis kulit setiap pergantian musim atau saat pola tidur dan lingkungan AC berubah.',
+      'Bedakan kulit kering (kurang minyak) dengan kulit dehidrasi (kurang air) — kulit berminyak pun bisa mengalami dehidrasi.',
+      'Lakukan patch test di belakang telinga atau rahang selama 24 jam sebelum mencoba bahan aktif baru.',
+    ],
+    relatedProductIds: ['sk-cleanser', 'sk-ceramide', 'sk-moist'],
+    relatedSlugs: [
+      'urutan-penggunaan-skincare-pagi-yang-benar',
+      'urutan-skincare-malam-untuk-merawat-kulit',
+      'kebiasaan-sederhana-untuk-menjaga-kesehatan-kulit',
+    ],
     status: 'published',
-    publishedAt: '22 Des 2026',
+    publishedAt: '27 Des 2026',
   },
   {
     id: 'art-2',
-    title: 'Cara Mengenali Cool, Warm, dan Neutral Undertone Sebelum Memilih Cushion',
-    category: 'Make Up Tips',
-    readMinutes: 3,
-    excerpt: 'Panduan praktis membedakan skin tone dan undertone agar warna complexion menyatu alami tanpa terlihat abu-abu.',
+    slug: 'urutan-penggunaan-skincare-pagi-yang-benar',
+    title: 'Urutan Penggunaan Skincare Pagi yang Benar',
+    category: 'Skincare Routine',
+    coverImage: '/images/articles/art-02-morning-routine.webp',
+    readMinutes: 4,
+    excerpt:
+      'Rutinitas pagi berfokus pada hidrasi ringan, antioksidan, dan perlindungan UV optimal agar kulit tetap segar sekaligus siap menerima make up.',
     content:
-      'Skin tone adalah tingkat terang-gelap permukaan kulit, sedangkan undertone adalah rona dasar di bawah kulit. Periksa warna urat nadi di pergelangan tangan pada cahaya alami dan uji swatch pada garis rahang. Ingat bahwa pencahayaan ruang dan layar perangkat selalu dapat memengaruhi persepsi warna.',
+      'Rutinitas pagi tidak harus rumit atau terdiri dari sepuluh langkah. Prinsip utamanya adalah mengaplikasikan produk dari tekstur paling cair hingga paling kental, lalu menutupnya dengan tabir surya sebagai perisai harian kulit.',
+    sections: [
+      {
+        heading: '1. Pembersih Lembut & Hydrating Toner',
+        body: 'Awali pagi dengan gentle cleanser berbusa halus untuk mengangkat sebum dan sisa krim malam tanpa mengikis lipid alami kulit. Lanjutkan dengan hydrating toner saat kulit masih agak lembap agar penyerapan lapisan berikutnya lebih optimal.',
+      },
+      {
+        heading: '2. Serum Antioksidan & Pelembap Ringan',
+        body: 'Aplikasikan 2–3 tetes serum seperti Niacinamide, Hyaluronic Acid, atau Vitamin C untuk membantu menjaga rona cerah sepanjang hari. Kunci dengan pelembap ringan agar permukaan kulit kenyal dan riasan tidak mudah patchy.',
+      },
+      {
+        heading: '3. Sunscreen Sebagai Langkah Wajib Terakhir',
+        body: 'Gunakan sunscreen minimal SPF 30–50 PA++++ sebanyak dua ruas jari untuk wajah dan leher. Beri jeda 3–5 menit sebelum menimpa primer atau cushion agar lapisan proteksi UV terbentuk merata.',
+      },
+    ],
+    tips: [
+      'Beri jeda 30–60 detik antar-lapisan skincare agar produk tidak menggumpal (pilling) saat memakai make up.',
+      'Jangan lupa oleskan sunscreen hingga area daun telinga, tengkuk, dan punggung tangan.',
+      'Re-apply sunscreen setiap 2–3 jam terutama bila banyak beraktivitas di luar ruangan.',
+    ],
+    relatedProductIds: ['sk-cleanser', 'sk-toner', 'sk-sunscreen'],
+    relatedSlugs: [
+      'urutan-skincare-malam-untuk-merawat-kulit',
+      'tips-memilih-sunscreen-sesuai-jenis-kulit',
+      'cara-menggunakan-serum-agar-lebih-optimal',
+    ],
     status: 'published',
-    publishedAt: '18 Des 2026',
+    publishedAt: '25 Des 2026',
   },
   {
     id: 'art-3',
-    title: 'Mengenal Peran Ceramide, Niacinamide, dan Centella untuk Skin Barrier',
-    category: 'Ingredients',
+    slug: 'urutan-skincare-malam-untuk-merawat-kulit',
+    title: 'Urutan Skincare Malam untuk Merawat Kulit',
+    category: 'Skincare Routine',
+    coverImage: '/images/articles/art-03-night-routine.webp',
     readMinutes: 5,
-    excerpt: 'Ketahui fungsi ketiga bahan populer ini untuk menjaga kenyamanan kulit sensitif dan dehidrasi sehari-hari.',
+    excerpt:
+      'Malam hari adalah momen regenerasi alami kulit. Pelajari double cleansing, penjadwalan eksfoliasi aman, hingga penguncian kelembapan.',
     content:
-      'Ceramide membantu menjaga keutuhan lapisan lipid kulit, Niacinamide berperan menyeimbangkan minyak dan menjaga kecerahan merata, sementara Centella Asiatica dikenal membantu menenangkan kulit. Konsistensi pemakaian sesuai petunjuk label jauh lebih penting daripada mengejar kadar persentase tinggi.',
+      'Sepanjang hari kulit terpapar debu, polusi, minyak, dan residu riasan. Rutinitas malam yang terstruktur membersihkan pori secara menyeluruh sekaligus memberikan nutrisi pemulihan skin barrier selama kamu beristirahat.',
+    sections: [
+      {
+        heading: '1. Double Cleansing Tanpa Gesekan Berlebih',
+        body: 'Langkah pertama gunakan cleansing oil atau micellar water untuk meluruhkan sunscreen tahan air dan make up, kemudian lanjutkan dengan facial cleanser ber-pH seimbang agar pori benar-benar bersih tanpa terasa perih.',
+      },
+      {
+        heading: '2. Eksfoliasi Terjadwal (Maksimal 2× Seminggu)',
+        body: 'Gunakan exfoliator lembut seperti PHA atau BHA hanya 1–2 malam dalam seminggu untuk mengangkat sel kulit mati. Pada malam lainnya, langsung lanjutkan ke hydrating toner dan serum perawatan.',
+      },
+      {
+        heading: '3. Serum Perbaikan, Eye Cream & Pelembap Malam',
+        body: 'Pilih serum berbahan Ceramide atau Peptide untuk menenangkan kulit lelah, tepuk ringan eye cream di area bawah mata menggunakan jari manis, lalu tutup dengan moisturizer yang sedikit lebih kaya agar hidrasi bertahan hingga pagi.',
+      },
+    ],
+    tips: [
+      'Hindari mencampur exfoliator asam dengan retinoid pada malam yang sama untuk mencegah iritasi.',
+      'Ganti sarung bantal minimal seminggu sekali agar bakteri tidak berpindah ke wajah yang sudah bersih.',
+      'Gunakan acne spot treatment hanya pada titik jerawat aktif sebagai langkah paling akhir.',
+    ],
+    relatedProductIds: ['sk-remover', 'sk-exfoliator', 'sk-eyecream', 'sk-moist'],
+    relatedSlugs: [
+      'urutan-penggunaan-skincare-pagi-yang-benar',
+      'cara-menggunakan-serum-agar-lebih-optimal',
+      'kebiasaan-sederhana-untuk-menjaga-kesehatan-kulit',
+    ],
     status: 'published',
-    publishedAt: '12 Des 2026',
+    publishedAt: '23 Des 2026',
+  },
+  {
+    id: 'art-4',
+    slug: 'tips-memilih-sunscreen-sesuai-jenis-kulit',
+    title: 'Tips Memilih Sunscreen Sesuai Jenis Kulit',
+    category: 'Sun Protection',
+    coverImage: '/images/articles/art-04-sunscreen.webp',
+    readMinutes: 4,
+    excerpt:
+      'Temukan perbedaan tekstur gel, fluid, dan cream agar tabir surya terasa nyaman tanpa whitecast dan tidak membuat riasan geser.',
+    content:
+      'Sunscreen terbaik adalah sunscreen yang nyaman kamu pakai setiap hari dalam takaran cukup. Di iklim tropis Indonesia dengan indeks UV tinggi, memilih tekstur yang sesuai jenis kulit membuat kebiasaan melindungi kulit terasa jauh lebih menyenangkan.',
+    sections: [
+      {
+        heading: 'Memahami Arti SPF dan PA++++',
+        body: 'SPF menunjukkan tingkat perlindungan terhadap sinar UVB penyebab sunburn, sedangkan tanda PA (+ hingga ++++) menandakan perlindungan terhadap sinar UVA yang berperan pada penuaan dini dan noda gelap. Untuk aktivitas harian, SPF 30–50 PA+++/++++ sudah sangat memadai.',
+      },
+      {
+        heading: 'Tekstur Terbaik untuk Setiap Jenis Kulit',
+        body: 'Kulit berminyak dan rentan berjerawat cocok dengan sunscreen fluid atau aqua gel yang cepat meresap dengan hasil satin-matte. Kulit kering lebih nyaman dengan cream-lotion ber-ceramide, sementara kulit sensitif dapat memilih formula bebas alkohol denat dan pewangi.',
+      },
+      {
+        heading: 'Menghindari Whitecast di Kulit Sawo Matang',
+        body: 'Pilih hybrid atau chemical UV filter modern yang transparan di kulit. Aplikasikan bertahap dalam dua lapis tipis agar cepat menyatu dengan kulit medium hingga deep tanpa meninggalkan jejak keabu-abuan.',
+      },
+    ],
+    tips: [
+      'Gunakan takaran dua ruas jari penuh (sekitar 1/4 sendok teh) untuk area wajah agar nilai SPF tercapai.',
+      'Tunggu 3–5 menit setelah sunscreen meresap sebelum mengaplikasikan foundation atau cushion.',
+      'Tetap pakai sunscreen meski di dalam ruangan berjendela besar karena sinar UVA menembus kaca.',
+    ],
+    relatedProductIds: ['sk-sunscreen', 'sk-moist', 'mk-cushion'],
+    relatedSlugs: [
+      'urutan-penggunaan-skincare-pagi-yang-benar',
+      'cara-mengenali-jenis-kulit-dan-kebutuhannya',
+      'tips-membuat-natural-makeup-untuk-aktivitas-sehari-hari',
+    ],
+    status: 'published',
+    publishedAt: '21 Des 2026',
+  },
+  {
+    id: 'art-5',
+    slug: 'cara-menggunakan-serum-agar-lebih-optimal',
+    title: 'Cara Menggunakan Serum agar Lebih Optimal',
+    category: 'Skincare Tips',
+    coverImage: '/images/articles/art-05-serum.webp',
+    readMinutes: 5,
+    excerpt:
+      'Kenali waktu aplikasi terbaik, takaran tetes yang pas, serta cara aman mengombinasikan Ceramide, Niacinamide, Hyaluronic Acid, dan Vitamin C.',
+    content:
+      'Serum dirancang dengan konsentrasi bahan aktif terukur dan molekul ringan untuk menyasar kebutuhan kulit tertentu. Namun penggunaan yang berlebihan justru berisiko membuat kulit sensitif atau produk menggumpal di permukaan.',
+    sections: [
+      {
+        heading: 'Aplikasikan di Kulit Lembap, Bukan Basah Kuyup',
+        body: 'Untuk serum humektan seperti Hyaluronic Acid atau Ceramide, aplikasikan beberapa detik setelah hydrating toner saat kulit masih lembap agar molekul air ikut terikat ke lapisan epidermis.',
+      },
+      {
+        heading: 'Cukup 2–4 Tetes & Hindari Pipet Menyentuh Kulit',
+        body: 'Teteskan serum ke telapak tangan yang bersih, ratakan lembut, lalu tekan perlahan ke seluruh wajah dan leher. Menjaga ujung dropper tetap higienis mencegah kontaminasi bakteri ke dalam botol.',
+      },
+      {
+        heading: 'Aturan Emas Layering Maksimal 2 Serum',
+        body: 'Batasi maksimal dua jenis serum dalam satu sesi. Contoh kombinasi aman: Vitamin C di pagi hari untuk kecerahan, lalu Ceramide atau Niacinamide di malam hari untuk menenangkan dan memperkuat skin barrier.',
+      },
+    ],
+    tips: [
+      'Selalu tutup serum dengan moisturizer agar hidrasi tidak menguap kembali ke udara kering ruangan ber-AC.',
+      'Simpan serum Vitamin C di tempat sejuk dan terhindar dari sinar matahari langsung agar tidak cepat teroksidasi.',
+      'Konsistensi pemakaian selama 4–8 minggu jauh lebih efektif dibanding sering berganti produk setiap minggu.',
+    ],
+    relatedProductIds: ['sk-ceramide', 'sk-toner', 'sk-moist'],
+    relatedSlugs: [
+      'urutan-penggunaan-skincare-pagi-yang-benar',
+      'urutan-skincare-malam-untuk-merawat-kulit',
+      'cara-mengenali-jenis-kulit-dan-kebutuhannya',
+    ],
+    status: 'published',
+    publishedAt: '19 Des 2026',
+  },
+  {
+    id: 'art-6',
+    slug: 'tips-memilih-foundation-sesuai-skin-tone',
+    title: 'Tips Memilih Foundation Sesuai Skin Tone',
+    category: 'Makeup Guide',
+    coverImage: '/images/articles/art-06-foundation.webp',
+    readMinutes: 5,
+    excerpt:
+      'Panduan akurat membedakan skin tone dan undertone (Cool, Warm, Neutral) agar foundation dan cushion menyatu alami tanpa terlihat abu-abu.',
+    content:
+      'Kesalahan paling umum saat membeli complexion adalah hanya melihat tingkat terang-gelap kulit tanpa memperhatikan undertone. Ketika undertone tepat, foundation akan tampak seperti kulit asli bahkan tanpa bedak tebal.',
+    sections: [
+      {
+        heading: 'Membedakan Skin Tone vs Undertone',
+        body: 'Skin tone adalah warna permukaan kulit (Fair, Light, Medium, Sawo Matang/Tan, hingga Deep) yang bisa berubah sedikit karena paparan matahari. Undertone adalah rona dasar di bawah kulit yang tetap: Cool (merah muda/kebiruan), Warm (kuning/keemasan), atau Neutral (seimbang).',
+      },
+      {
+        heading: 'Uji Swatch di Garis Rahang, Bukan Punggung Tangan',
+        body: 'Warna kulit punggung tangan sering lebih gelap atau berbeda undertone dari wajah. Aplikasikan 2–3 garis tipis di perbatasan rahang dan leher pada cahaya alami jendela, lalu pilih warna yang paling "menghilang" saat dibaurkan.',
+      },
+      {
+        heading: 'Perhitungkan Oksidasi 10–15 Menit',
+        body: 'Beberapa formula complexion dapat menggelap sekitar setengah tingkat setelah bereaksi dengan oksigen dan sebum kulit. Tunggu 10 menit setelah swatch sebelum memutuskan shade finalmu.',
+      },
+    ],
+    tips: [
+      'Gunakan fitur Virtual Shade Finder dan Swatch Gallery tangan asli di halaman Make Up RANUM sebagai referensi awal.',
+      'Jika ragu di antara dua shade, pilih undertone yang paling cocok dengan warna leher agar wajah tidak tampak seperti topeng.',
+      'Siapkan kulit dengan hydrating primer agar foundation lebih mudah menyatu dan tidak cepat teroksidasi.',
+    ],
+    relatedProductIds: ['mk-foundation', 'mk-cushion', 'mk-concealer', 'mk-primer'],
+    relatedSlugs: [
+      'cara-menentukan-shade-lipstick-yang-sesuai',
+      'tips-membuat-natural-makeup-untuk-aktivitas-sehari-hari',
+      'kesalahan-makeup-yang-sering-dilakukan-dan-cara-menghindarinya',
+    ],
+    status: 'published',
+    publishedAt: '17 Des 2026',
+  },
+  {
+    id: 'art-7',
+    slug: 'cara-menentukan-shade-lipstick-yang-sesuai',
+    title: 'Cara Menentukan Shade Lipstick yang Sesuai',
+    category: 'Makeup Guide',
+    coverImage: '/images/articles/art-07-lipstick.webp',
+    readMinutes: 4,
+    excerpt:
+      'Pelajari cara mencocokkan warna nude, rose, coral, berry, hingga red dengan undertone kulit serta teknik mengatasi bibir dua warna.',
+    content:
+      'Satu warna lipstik yang tepat dapat seketika mencerahkan rona wajah bahkan saat kamu tidak memakai banyak riasan lainnya. Kuncinya terletak pada keseimbangan undertone kulit, pigmentasi alami bibir, dan hasil akhir yang diinginkan.',
+    sections: [
+      {
+        heading: 'Paduan Warna Berdasarkan Undertone Kulit',
+        body: 'Undertone Cool bersinar dengan nuansa rose pink, berry, mauve, dan merah berdasar biru. Undertone Warm tampak memikat dengan peach nude, terracotta, coral, dan brick red. Undertone Neutral leluasa memadukan rosewood, dusty pink, hingga cinnamon nude.',
+      },
+      {
+        heading: 'Menyesuaikan dengan Warna Asli Bibir',
+        body: 'Jika tepi bibir cenderung gelap, awali dengan lip liner atau base nude-peach berpigmen sedang (seperti Warm Nude atau Rosewood Nude) sebelum menimpa lip tint atau lip gloss di bagian tengah untuk efek ombre rapi.',
+      },
+      {
+        heading: 'Memilih Tekstur: Satin, Velvet Matte, atau Gloss',
+        body: 'Lipstick satin dan lip balm tinted cocok untuk bibir kering agar tampak halus; velvet lip cream ideal untuk ketahanan sepanjang hari kerja; sementara lip tint memberi kesan ringan segar untuk aktivitas harian.',
+      },
+    ],
+    tips: [
+      'Eksfoliasi lembut bibir seminggu sekali dan oleskan lip balm sebelum mulai merias wajah, lalu hapus kelebihan balm sebelum memulas lip cream.',
+      'Gunakan shade lipstik setingkat lebih hangat dari warna kulit jika memilih nude agar wajah tidak terlihat pucat.',
+      'Cek tampilan pulasan langsung pada Swatch Gallery RANUM untuk melihat perbandingan warna di kulit nyata.',
+    ],
+    relatedProductIds: ['mk-lipstick', 'mk-lipcream', 'mk-liptint', 'mk-lipliner'],
+    relatedSlugs: [
+      'tips-memilih-foundation-sesuai-skin-tone',
+      'tips-membuat-natural-makeup-untuk-aktivitas-sehari-hari',
+      'kesalahan-makeup-yang-sering-dilakukan-dan-cara-menghindarinya',
+    ],
+    status: 'published',
+    publishedAt: '15 Des 2026',
+  },
+  {
+    id: 'art-8',
+    slug: 'tips-membuat-natural-makeup-untuk-aktivitas-sehari-hari',
+    title: 'Tips Membuat Natural Makeup untuk Aktivitas Sehari-hari',
+    category: 'Makeup Tutorial',
+    coverImage: '/images/articles/art-08-natural-makeup.webp',
+    readMinutes: 5,
+    excerpt:
+      'Langkah praktis riasan 5 menit yang segar, ringan, tahan lembap, dan menonjolkan kecantikan alami tanpa terlihat berlebihan.',
+    content:
+      'Natural everyday makeup bertujuan meratakan warna kulit dan memberi rona segar tanpa menyembunyikan karakter asli wajahmu. Dengan teknik tipis berlapis, riasan akan tetap nyaman dipakai dari pagi hingga sore.',
+    sections: [
+      {
+        heading: '1. Skin Prep adalah 50% Kunci Natural Look',
+        body: 'Riasan tipis tidak bisa menutupi kulit yang kering mengelupas. Pastikan wajah lembap merata dengan toner, pelembap ringan, dan sunscreen sebelum menyentuh produk make up.',
+      },
+      {
+        heading: '2. Base Tipis + Spot Concealing',
+        body: 'Alih-alih melapisi seluruh wajah dengan foundation tebal, gunakan satu tekan ringan cushion merata, lalu tutup bekas jerawat atau lingkaran mata hanya di titik yang membutuhkan menggunakan concealer.',
+      },
+      {
+        heading: '3. Rona Hangat di Pipi, Alis Rapi & Bibir Segar',
+        body: 'Sisir alis dengan brow gel, baurkan blush peach atau dusty rose tipis di puncak tulang pipi, lentikkan bulu mata dengan maskara tahan luntur, lalu tutup dengan lip tint atau satin lipstick bernuansa rose.',
+      },
+    ],
+    tips: [
+      'Gunakan kuas halus atau spons sedikit lembap agar produk complexion menyatu tanpa garis batas.',
+      'Kunci area rawan berminyak (cuping hidung, dahi, dagu) dengan loose powder transparan menggunakan kuas kecil.',
+      'Akhiri dengan 2–3 semprotan setting spray agar tampilan bedak luruh menyatu seperti kulit asli.',
+    ],
+    relatedProductIds: ['mk-cushion', 'mk-blush', 'mk-eyebrow-gel', 'mk-liptint', 'mk-setting-spray'],
+    relatedSlugs: [
+      'tips-memilih-foundation-sesuai-skin-tone',
+      'cara-menentukan-shade-lipstick-yang-sesuai',
+      'kesalahan-makeup-yang-sering-dilakukan-dan-cara-menghindarinya',
+    ],
+    status: 'published',
+    publishedAt: '13 Des 2026',
+  },
+  {
+    id: 'art-9',
+    slug: 'kesalahan-makeup-yang-sering-dilakukan-dan-cara-menghindarinya',
+    title: 'Kesalahan Makeup yang Sering Dilakukan dan Cara Menghindarinya',
+    category: 'Beauty Tips',
+    coverImage: '/images/articles/art-09-makeup-mistakes.webp',
+    readMinutes: 5,
+    excerpt:
+      'Dari complexion cakey, alis terlalu kaku, hingga melewatkan pembersihan kuas — simak solusi mudah agar riasan selalu tampak halus profesional.',
+    content:
+      'Hasil make up yang kurang rapi sering kali bukan disebabkan kualitas produk, melainkan detail kecil pada persiapan kulit, takaran produk, dan teknik membaurkan. Memperbaiki beberapa kebiasaan sederhana dapat langsung meningkatkan hasil riasanmu.',
+    sections: [
+      {
+        heading: '1. Langsung Memakai Base Tanpa Menunggu Skincare Meresap',
+        body: 'Mengaplikasikan cushion atau foundation saat sunscreen masih basah menyebabkan produk bergeser dan menggumpal. Selalu beri jeda 3–5 menit dan tepuk lembut tisu bila ada minyak berlebih.',
+      },
+      {
+        heading: '2. Mengambil Produk Terlalu Banyak Sekaligus',
+        body: 'Mulailah dari jumlah sedikit dan bangun coverage secara bertahap. Terlalu banyak concealer di bawah mata justru mempertegas garis halus (creasing) dalam beberapa jam.',
+      },
+      {
+        heading: '3. Mengabaikan Kebersihan Spons & Kuas Make Up',
+        body: 'Spons puff dan kuas yang menumpuk sisa produk lama membuat warna blush dan eyeshadow keruh sekaligus memicu timbulnya jerawat. Cuci spons minimal seminggu sekali dengan pembersih lembut.',
+      },
+    ],
+    tips: [
+      'Selalu tap kelebihan produk di punggung tangan atau tutup cushion sebelum menempelkannya ke wajah.',
+      'Baurkan bagian pangkal alis dengan spoolie agar gradasinya lembut dan tidak tampak seperti garis kotak.',
+      'Gunakan pencahayaan depan yang netral saat merias wajah agar takaran blush dan kontur seimbang kiri-kanan.',
+    ],
+    relatedProductIds: ['mk-primer', 'mk-loose-powder', 'mk-concealer', 'sk-remover'],
+    relatedSlugs: [
+      'tips-membuat-natural-makeup-untuk-aktivitas-sehari-hari',
+      'tips-memilih-foundation-sesuai-skin-tone',
+      'urutan-skincare-malam-untuk-merawat-kulit',
+    ],
+    status: 'published',
+    publishedAt: '11 Des 2026',
+  },
+  {
+    id: 'art-10',
+    slug: 'kebiasaan-sederhana-untuk-menjaga-kesehatan-kulit',
+    title: 'Kebiasaan Sederhana untuk Menjaga Kesehatan Kulit',
+    category: 'Skin Care Education',
+    coverImage: '/images/articles/art-10-healthy-habits.webp',
+    readMinutes: 4,
+    excerpt:
+      'Skincare terbaik akan bekerja jauh lebih optimal bila didukung kebiasaan harian sederhana: tidur cukup, hidrasi, dan manajemen stres.',
+    content:
+      'Kesehatan kulit mencerminkan keseimbangan antara perawatan luar dan gaya hidup harian. Tanpa harus mengubah segalanya drastis, kebiasaan kecil yang konsisten mampu membantu kulit tampak lebih tenang, lembap, dan bercahaya.',
+    sections: [
+      {
+        heading: '1. Tidur Berkualitas 7–8 Jam Setiap Malam',
+        body: 'Saat tidur nyenyak, aliran darah ke kulit meningkat untuk mendukung pembaruan sel dan pemulihan skin barrier. Kurang tidur kronis sering memicu lingkaran gelap bawah mata serta kulit tampak kusam.',
+      },
+      {
+        heading: '2. Cukupi Cairan & Nutrisi Antioksidan',
+        body: 'Minum air putih secara bertahap sepanjang hari serta konsumsi buah dan sayuran kaya vitamin C, E, dan omega-3 membantu menjaga elastisitas dan kenyamanan kulit dari dalam.',
+      },
+      {
+        heading: '3. Hindari Kebiasaan Menyentuh & Memencet Wajah',
+        body: 'Tangan membawa minyak dan kotoran dari layar ponsel maupun permukaan meja. Menghentikan kebiasaan menopang dagu atau memencet jerawat mencegah bekas noda gelap dan iritasi berkepanjangan.',
+      },
+    ],
+    tips: [
+      'Bersihkan layar ponsel secara rutin dengan tisu alkohol agar bakteri tidak menempel di pipi saat menelepon.',
+      'Luangkan 10 menit relaksasi mingguan memakai hydrating face mask sembari membatasi paparan layar sebelum tidur.',
+      'Catat perubahan kondisi kulitmu di Beauty Journal RANUM untuk melihat kebiasaan apa yang paling cocok untukmu.',
+    ],
+    relatedProductIds: ['sk-mask', 'sk-ceramide', 'sk-sunscreen'],
+    relatedSlugs: [
+      'cara-mengenali-jenis-kulit-dan-kebutuhannya',
+      'urutan-skincare-malam-untuk-merawat-kulit',
+      'urutan-penggunaan-skincare-pagi-yang-benar',
+    ],
+    status: 'published',
+    publishedAt: '09 Des 2026',
   },
 ];
 

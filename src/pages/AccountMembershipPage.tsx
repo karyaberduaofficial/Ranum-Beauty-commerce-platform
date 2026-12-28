@@ -18,6 +18,7 @@ import {
   CharacterReveal,
   CountUpNumber,
   Reveal,
+  ThemeSegmentedControl,
   TiltFrame,
 } from '../components/MotionPrimitives';
 
@@ -505,7 +506,18 @@ export const AccountMembershipPage: React.FC = () => {
 
           {tab === 'privacy' && (
             <section className="space-y-5 rounded-2xl border border-[#EADCD1] bg-white p-6">
-              <div className="flex items-center gap-2">
+              {/* Theme Appearance Settings (Light / Dark / System) */}
+              <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-[#E5C5CC] bg-[#FCF3F5]/60 p-4">
+                <div>
+                  <h3 className="text-sm font-bold text-[#3A2623]">Mode Tampilan Aplikasi (Light &amp; Dark Mode)</h3>
+                  <p className="mt-0.5 text-[11px] text-[#7A655E]">
+                    Pilih mode Terang (Warm Ivory), Gelap (Deep Cocoa &amp; Rosewood), atau ikuti preferensi perangkat secara otomatis.
+                  </p>
+                </div>
+                <ThemeSegmentedControl />
+              </div>
+
+              <div className="flex items-center gap-2 pt-2">
                 <Bell className="h-5 w-5 text-[#B86B78]" />
                 <h2 className="font-editorial text-3xl font-semibold text-[#3A2623]">
                   Preferensi Notifikasi Web Push &amp; Privasi Akun

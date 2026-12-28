@@ -15,7 +15,7 @@ import { formatIDR, formatShortIDR } from '../utils/format';
 import { downloadCSV, downloadProfessionalExcel, type ReportKind } from '../utils/excelExport';
 import { downloadProfessionalPdf } from '../utils/pdfExport';
 import { BrandLogo } from '../components/BrandLogo';
-import { CountUpNumber, Reveal } from '../components/MotionPrimitives';
+import { CountUpNumber, Reveal, ThemeToggleButton } from '../components/MotionPrimitives';
 
 type OwnerTab = 'executive' | 'reports' | 'rbac_audit' | 'settings';
 
@@ -203,7 +203,8 @@ export const OwnerDashboardPage: React.FC = () => {
               Periode: 01–27 Des 2026 &middot; 7 Laporan PDF &amp; Excel 100% Sinkron &middot; Spacing &amp; Tipografi Resmi
             </p>
           </div>
-          <div className="flex flex-wrap gap-2">
+          <div className="flex flex-wrap items-center gap-2">
+            <ThemeToggleButton />
             <button
               type="button"
               onClick={() => setRole('admin')}

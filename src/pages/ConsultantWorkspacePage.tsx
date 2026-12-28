@@ -12,6 +12,7 @@ import {
 import { useRanum } from '../context/RanumStore';
 import { ConsultantAvatar } from '../components/ConsultantAvatar';
 import { BrandLogo } from '../components/BrandLogo';
+import { ThemeToggleButton } from '../components/MotionPrimitives';
 import { formatIDR } from '../utils/format';
 
 export const ConsultantWorkspacePage: React.FC = () => {
@@ -93,6 +94,7 @@ export const ConsultantWorkspacePage: React.FC = () => {
           </div>
 
           <div className="flex flex-wrap items-center gap-2.5">
+            <ThemeToggleButton />
             <div className="flex items-center gap-2 rounded-xl border border-[#EADCD1] bg-[#FBF7F2] px-3 py-1.5 text-xs">
               <div className="overflow-hidden rounded-lg border border-[#EADCD1]">
                 <ConsultantAvatar avatarKey={currentConsultant.avatarKey} size={28} />
