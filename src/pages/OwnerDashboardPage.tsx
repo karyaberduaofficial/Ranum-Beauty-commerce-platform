@@ -1,13 +1,16 @@
 import React, { useMemo, useState } from 'react';
 import {
+  AlertTriangle,
   ArrowLeft,
   BarChart3,
+  CheckCircle2,
   Download,
   FileSpreadsheet,
   FileText,
   Lock,
   Settings,
   ShieldCheck,
+  Truck,
   Users,
 } from 'lucide-react';
 import { useRanum } from '../context/RanumStore';
@@ -18,7 +21,7 @@ import { downloadProfessionalPdf } from '../utils/pdfExport';
 import { BrandLogo } from '../components/BrandLogo';
 import { CountUpNumber, Reveal, ThemeToggleButton } from '../components/MotionPrimitives';
 
-type OwnerTab = 'executive' | 'reports' | 'rbac_audit' | 'settings';
+type OwnerTab = 'executive' | 'expedition' | 'reports' | 'rbac_audit' | 'settings';
 
 export const OwnerDashboardPage: React.FC = () => {
   const {
@@ -38,6 +41,8 @@ export const OwnerDashboardPage: React.FC = () => {
     appendAuditLog,
     membershipConfig,
     updateMembershipConfig,
+    overloadConfig,
+    updateOverloadConfig,
     currentUserLabel,
     setRole,
     navigate,
@@ -49,6 +54,7 @@ export const OwnerDashboardPage: React.FC = () => {
   const [maskPii, setMaskPii] = useState<boolean>(true);
   const [memDraft, setMemDraft] = useState(membershipConfig);
   const [fefoDraft, setFefoDraft] = useState(fefoConfig);
+  const [overloadDraft, setOverloadDraft] = useState(overloadConfig);
   const [newAdminName, setNewAdminName] = useState('');
   const [newAdminEmail, setNewAdminEmail] = useState('');
 
@@ -150,8 +156,9 @@ export const OwnerDashboardPage: React.FC = () => {
     pushToast('success', 'Laporan CSV berhasil diunduh.');
   };
 
-  const navItems: { id: OwnerTab; label: string; icon: React.ComponentType<{ className?: string }> }[] = [
-    { id: 'executive', label: 'Executive & Financial Analytics', icon: BarChart3 },
+  const navItems: { id: OwnerTab; label: string; icon: React.ComponentType<{ className?: string }>; badge?: string }[] = [
+    { id: 'executive', label: 'Dashboard Executive & Finansial', icon: BarChart3 },
+    { id: 'expedition', label: 'Ekspedisi', icon: Truck, badge: overloadConfig.active ? 'OVERLOAD' : 'NORMAL' },
     { id: 'reports', label: 'Pusat Laporan (7 PDF & Excel)', icon: FileSpreadsheet },
     { id: 'rbac_audit', label: 'Admin RBAC & Audit Logs', icon: Users },
     { id: 'settings', label: 'Kebijakan Bisnis & 2FA', icon: Settings },
@@ -186,17 +193,28 @@ export const OwnerDashboardPage: React.FC = () => {
               const Icon = it.icon;
               const active = tab === it.id;
               return (
-                <button
-                  key={it.id}
-                  type="button"
-                  onClick={() => setTab(it.id)}
-                  className={`ranum-btn flex shrink-0 items-center gap-2 rounded-xl px-3 py-2 text-left text-xs font-semibold ${
-                    active ? 'bg-[#FCF3F5] text-[#B86B78]' : 'text-[#7A655E] hover:bg-[#FBF7F2] hover:text-[#3A2623]'
-                  }`}
-                >
-                  <Icon className="h-4 w-4" />
-                  {it.label}
-                </button>
+                  <button
+                    key={it.id}
+                    type="button"
+                    onClick={() => setTab(it.id)}
+                    className={`ranum-btn flex shrink-0 items-center justify-between gap-2 rounded-xl px-3 py-2 text-left text-xs font-semibold ${
+                      active ? 'bg-[#FCF3F5] text-[#B86B78]' : 'text-[#7A655E] hover:bg-[#FBF7F2] hover:text-[#3A2623]'
+                    }`}
+                  >
+                    <span className="inline-flex items-center gap-2">
+                      <Icon className="h-4 w-4" />
+                      {it.label}
+                    </span>
+                    {it.badge && (
+                      <span
+                        className={`rounded-full px-2 py-0.5 text-[9.5px] font-bold ${
+                          it.badge === 'OVERLOAD' ? 'bg-[#FEF5E6] text-[#9A5B13]' : 'bg-[#EBF5EF] text-[#1F6B43]'
+                        }`}
+                      >
+                        {it.badge}
+                      </span>
+                    )}
+                  </button>
               );
             })}
           </nav>
@@ -546,6 +564,153 @@ export const OwnerDashboardPage: React.FC = () => {
                 </div>
               </section>
             </>
+          )}
+
+          {/* EKSPEDISI & STATUS OVERLOAD PENGIRIMAN (OWNER VIEW) */}
+          {tab === 'expedition' && (
+            <div className="space-y-5 text-xs">
+              <section
+                className={`rounded-2xl border p-5 ${
+                  overloadConfig.active
+                    ? 'border-[#EBC687] bg-[#FEF5E6] text-[#74420A]'
+                    : 'border-[#BFE0CD] bg-[#EBF5EF] text-[#175233]'
+                }`}
+              >
+                <div className="flex flex-wrap items-start justify-between gap-3">
+                  <div className="space-y-1.5">
+                    <div className="inline-flex items-center gap-2 text-sm font-bold">
+                      {overloadConfig.active ? (
+                        <AlertTriangle className="h-4 w-4 text-[#9A5B13]" />
+                      ) : (
+                        <CheckCircle2 className="h-4 w-4 text-[#1F6B43]" />
+                      )}
+                      <span>
+                        {overloadConfig.active
+                          ? `Status Ekspedisi: OVERLOAD PENGIRIMAN (${overloadConfig.startDate} s/d ${overloadConfig.endDate})`
+                          : 'Status Ekspedisi: NORMAL — Seluruh Layanan Pengiriman Berjalan Lancar'}
+                      </span>
+                    </div>
+                    <p className="max-w-3xl leading-relaxed">
+                      {overloadConfig.active
+                        ? overloadConfig.bannerMessage
+                        : 'Tidak ada kendala overload ekspedisi saat ini. Seluruh pengiriman Regular & Same Day berjalan sesuai SLA normal.'}
+                    </p>
+                    <div className="flex flex-wrap gap-2 pt-1 text-[11px]">
+                      <span className="rounded-full bg-white/80 px-2.5 py-0.5 font-semibold">
+                        Wilayah: {overloadConfig.affectedRegions.join(', ')}
+                      </span>
+                      <span className="rounded-full bg-white/80 px-2.5 py-0.5 font-semibold">
+                        Estimasi Regular: {overloadConfig.active ? `Maks. ${overloadConfig.maxRegularDays} hari` : '1–2 hari kerja'}
+                      </span>
+                      <span className="rounded-full bg-white/80 px-2.5 py-0.5 font-semibold">
+                        Layanan Tutup Sementara: {overloadConfig.active ? overloadConfig.disabledServices.join(', ') : 'Tidak ada'}
+                      </span>
+                    </div>
+                  </div>
+                  <span
+                    className={`rounded-full px-3 py-1 text-[11px] font-bold ${
+                      overloadConfig.active ? 'bg-[#9A5B13] text-white' : 'bg-[#1F6B43] text-white'
+                    }`}
+                  >
+                    {overloadConfig.active ? 'OVERLOAD AKTIF' : 'NORMAL'}
+                  </span>
+                </div>
+              </section>
+
+              <div className="grid gap-5 xl:grid-cols-12">
+                <section className="space-y-3 rounded-2xl border border-[#EADCD1] bg-[#FFFDFB] p-5 xl:col-span-5">
+                  <h2 className="font-sans text-sm font-bold text-[#3A2623]">Performa Ekspedisi &amp; Dampak Overload</h2>
+                  <div className="space-y-2">
+                    <div className="flex justify-between rounded-xl bg-[#FBF7F2] px-3 py-2.5">
+                      <span>On-Time Delivery Rate</span>
+                      <strong className="tnum text-[#1F6B43]">93,4%</strong>
+                    </div>
+                    <div className="flex justify-between rounded-xl bg-[#FBF7F2] px-3 py-2.5">
+                      <span>Rata-rata Waktu Kirim</span>
+                      <strong className="tnum">2,3 hari</strong>
+                    </div>
+                    <div className="flex justify-between rounded-xl bg-[#FBF7F2] px-3 py-2.5">
+                      <span>Pesanan Terdampak Overload</span>
+                      <strong className="tnum text-[#9A5B13]">
+                        {orders.filter((o) => o.overloadAffected).length} order live (+{overloadConfig.active ? overloadConfig.extraDays : 0} hari)
+                      </strong>
+                    </div>
+                    <div className="flex justify-between rounded-xl bg-[#FBF7F2] px-3 py-2.5">
+                      <span>Komplain Pengiriman</span>
+                      <strong className="tnum">6 kasus</strong>
+                    </div>
+                  </div>
+                </section>
+
+                <section className="space-y-4 rounded-2xl border border-[#EADCD1] bg-[#FFFDFB] p-5 xl:col-span-7">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div>
+                      <h2 className="font-sans text-sm font-bold text-[#3A2623]">Kontrol Status Overload Ekspedisi (Owner)</h2>
+                      <p className="text-[11px] text-[#7A655E]">Perubahan disinkronkan langsung ke halaman Ekspedisi Admin dan estimasi kurir Checkout.</p>
+                    </div>
+                    <label className="inline-flex cursor-pointer items-center gap-2 font-bold">
+                      <input
+                        type="checkbox"
+                        checked={overloadDraft.active}
+                        onChange={(e) => setOverloadDraft({ ...overloadDraft, active: e.target.checked })}
+                        className="ranum-checkbox"
+                      />
+                      {overloadDraft.active ? 'OVERLOAD AKTIF' : 'NORMAL'}
+                    </label>
+                  </div>
+                  <div className="grid gap-3 sm:grid-cols-3">
+                    <div>
+                      <label className="mb-1 block font-semibold">Mulai Periode</label>
+                      <input
+                        type="date"
+                        value={overloadDraft.startDate}
+                        onChange={(e) => setOverloadDraft({ ...overloadDraft, startDate: e.target.value })}
+                        className="w-full rounded-xl border border-[#EADCD1] px-3 py-2"
+                      />
+                    </div>
+                    <div>
+                      <label className="mb-1 block font-semibold">Selesai Periode</label>
+                      <input
+                        type="date"
+                        value={overloadDraft.endDate}
+                        onChange={(e) => setOverloadDraft({ ...overloadDraft, endDate: e.target.value })}
+                        className="w-full rounded-xl border border-[#EADCD1] px-3 py-2"
+                      />
+                    </div>
+                    <div>
+                      <label className="mb-1 block font-semibold">Maks. Regular (Hari)</label>
+                      <input
+                        type="number"
+                        min={2}
+                        max={7}
+                        value={overloadDraft.maxRegularDays}
+                        onChange={(e) =>
+                          setOverloadDraft({
+                            ...overloadDraft,
+                            maxRegularDays: Number(e.target.value),
+                            extraDays: Math.max(0, Number(e.target.value) - 2),
+                          })
+                        }
+                        className="w-full rounded-xl border border-[#EADCD1] px-3 py-2"
+                      />
+                    </div>
+                  </div>
+                  <textarea
+                    rows={2}
+                    value={overloadDraft.bannerMessage}
+                    onChange={(e) => setOverloadDraft({ ...overloadDraft, bannerMessage: e.target.value })}
+                    className="w-full rounded-xl border border-[#EADCD1] p-3"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => updateOverloadConfig(overloadDraft)}
+                    className="ranum-btn rounded-full bg-[#B86B78] px-5 py-2 font-semibold text-white hover:bg-[#9B515F]"
+                  >
+                    Simpan Pengaturan Ekspedisi
+                  </button>
+                </section>
+              </div>
+            </div>
           )}
 
           {/* REPORTS & 100% SYNCHRONIZED EXCEL (.XLSX) + STRUCTURED PDF (.PDF) EXPORT (ALL 7 REPORTS) */}

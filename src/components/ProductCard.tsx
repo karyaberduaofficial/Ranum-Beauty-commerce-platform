@@ -13,7 +13,6 @@ interface ProductCardProps {
 
 export const ProductCard: React.FC<ProductCardProps> = ({
   product,
-  compact = false,
   featured = false,
 }) => {
   const { navigate, wishlist, toggleWishlist, addToCart } = useRanum();
@@ -63,25 +62,15 @@ export const ProductCard: React.FC<ProductCardProps> = ({
         <div>
           <div
             onClick={() => navigate(`/product/${product.slug}`)}
-            className="ranum-packshot-stage relative cursor-pointer overflow-hidden bg-[#FBF7F2]"
+            className="ranum-packshot-stage relative aspect-square w-full cursor-pointer overflow-hidden"
           >
-            {/* Subtle shade color aura behind packaging when a makeup swatch is active */}
-            {activeVariant.swatchHex && (
-              <span
-                aria-hidden="true"
-                className="pointer-events-none absolute -bottom-10 left-1/2 h-24 w-36 -translate-x-1/2 rounded-full opacity-25 blur-2xl transition-colors duration-300"
-                style={{ backgroundColor: activeVariant.swatchHex }}
-              />
-            )}
-
+            {/* Seamless full-frame 1:1 product display (zero pasted background box or letterbox margins) */}
             <img
               key={`${product.id}-${swapTick}`}
               src={displayImage}
               alt={`${product.name} — ${activeVariant.label}`}
               loading="lazy"
-              className={`ranum-variant-swap relative z-[1] w-full object-contain p-3 transition-transform duration-500 ease-out group-hover:scale-[1.055] ${
-                featured ? 'h-72 sm:h-80' : compact ? 'h-48' : 'h-60'
-              }`}
+              className="ranum-variant-swap relative z-[1] h-full w-full object-contain transition-transform duration-500 ease-out group-hover:scale-[1.045]"
             />
 
             <div className="absolute left-3 top-3 z-10 flex flex-wrap gap-1.5">
@@ -288,19 +277,12 @@ export const ProductCard: React.FC<ProductCardProps> = ({
         maxWidthClass="w-[min(94vw,760px)]"
       >
         <div className="grid gap-6 sm:grid-cols-12">
-          <div className="ranum-packshot-stage relative overflow-hidden rounded-2xl border border-[#EADCD1] bg-[#FBF7F2] p-4 sm:col-span-5">
-            {activeVariant.swatchHex && (
-              <span
-                aria-hidden="true"
-                className="pointer-events-none absolute -bottom-8 left-1/2 h-28 w-40 -translate-x-1/2 rounded-full opacity-30 blur-2xl"
-                style={{ backgroundColor: activeVariant.swatchHex }}
-              />
-            )}
+          <div className="ranum-packshot-stage relative aspect-square w-full overflow-hidden rounded-2xl border border-[#EADCD1] sm:col-span-5">
             <img
               key={`qv-${swapTick}`}
               src={displayImage}
               alt={product.name}
-              className="ranum-variant-swap relative z-[1] mx-auto h-56 w-full object-contain"
+              className="ranum-variant-swap relative z-[1] h-full w-full object-contain"
             />
           </div>
 

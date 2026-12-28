@@ -49,7 +49,6 @@ export const HomePage: React.FC = () => {
     articles,
     skincareSets,
     makeupLooks,
-    overloadConfig,
     addToCart,
     pushToast,
   } = useRanum();
@@ -61,8 +60,15 @@ export const HomePage: React.FC = () => {
     [published]
   );
   const bestSellers = useMemo(() => published.filter((p) => p.isBestSeller), [published]);
-  const spotlightProduct = bestSellers.find((p) => p.id === 'mk-cushion') ?? bestSellers[0] ?? published[0];
-  const secondaryBestSellers = bestSellers.filter((p) => p.id !== spotlightProduct?.id).slice(0, 4);
+  const featuredBestSellers = useMemo(() => {
+    const preferredIds = ['mk-cushion', 'sk-ceramide', 'sk-sunscreen', 'mk-lipcream', 'mk-blush', 'sk-cleanser'];
+    const picked = preferredIds
+      .map((id) => published.find((p) => p.id === id))
+      .filter((p): p is NonNullable<typeof p> => Boolean(p));
+    if (picked.length >= 6) return picked.slice(0, 6);
+    const extras = bestSellers.filter((p) => !picked.some((x) => x.id === p.id));
+    return [...picked, ...extras].slice(0, 6);
+  }, [published, bestSellers]);
 
   const carouselProducts = useMemo(() => {
     const picks = published.filter((p) => p.isNewArrival || p.isBestSeller);
@@ -89,13 +95,6 @@ export const HomePage: React.FC = () => {
   const onlineConsultantsCount = consultants.filter((c) => c.status === 'online').length;
 
   const [selectedLook, setSelectedLook] = useState<MakeupLook | null>(null);
-
-  const [spotlightVariantId, setSpotlightVariantId] = useState<string>(
-    spotlightProduct?.variants[2]?.id ?? spotlightProduct?.variants[0]?.id ?? ''
-  );
-  const [spotlightSwap, setSpotlightSwap] = useState(0);
-  const activeSpotlightVar =
-    spotlightProduct?.variants.find((v) => v.id === spotlightVariantId) ?? spotlightProduct?.variants[0];
 
   const carouselRef = useRef<HTMLDivElement>(null);
   const [activeSlideIdx, setActiveSlideIdx] = useState<number>(0);
@@ -150,25 +149,6 @@ export const HomePage: React.FC = () => {
 
   return (
     <div className="overflow-x-clip pb-0">
-      {/* Live Shipping Overload Notice */}
-      {overloadConfig.active && (
-        <div className="border-b border-[#EBC687] bg-[#FEF5E6]">
-          <div className="ranum-container flex flex-wrap items-center justify-between gap-2 py-2 text-xs text-[#74420A]">
-            <span>
-              <strong>Info Pengiriman ({overloadConfig.startDate} s/d {overloadConfig.endDate}):</strong>{' '}
-              {overloadConfig.bannerMessage}
-            </span>
-            <button
-              type="button"
-              onClick={() => navigate('/checkout')}
-              className="font-semibold text-[#B86B78] underline"
-            >
-              Cek Estimasi Kurir
-            </button>
-          </div>
-        </div>
-      )}
-
       <div className="space-y-12 lg:space-y-14">
         {/* A. PROPORTIONAL EDITORIAL HERO SECTION (Balanced Typography & Compact Height) */}
         <section className="ranum-container pt-4 lg:pt-6">
@@ -251,45 +231,50 @@ export const HomePage: React.FC = () => {
                 </div>
               </div>
 
-              {/* Clean Proportional Editorial Portrait (Never overshadows copy or clips badge!) */}
+              {/* Sculpted Unified Arch Hero Card — Outer card contour merges seamlessly with semi-circular arch portrait */}
               <div className="animate-hero-reveal relative flex min-w-0 justify-center lg:col-span-5 lg:justify-end">
-                <SoftParallax strength={8} className="relative w-full max-w-[360px]">
-                  <div className="overflow-hidden rounded-[24px] border-2 border-white bg-[#F5DCE0]/40 shadow-md">
-                    <img
-                      src="/images/hero-editorial.webp"
-                      alt="RANUM Beauty Editorial Campaign"
-                      fetchPriority="high"
-                      width={360}
-                      height={363}
-                      className="aspect-square w-full object-cover"
-                    />
-                  </div>
-
-                  <TiltFrame maxDeg={2.5} className="mt-3 sm:-ml-8 sm:-mt-12 sm:relative sm:z-10 sm:max-w-[310px]">
-                    <div
+                <SoftParallax strength={8} className="w-full max-w-[360px]">
+                  <TiltFrame maxDeg={2}>
+                    <article
                       onClick={() => navigate('/product/silk-matte-cushion-spf-35')}
-                      className="flex cursor-pointer items-center gap-3 rounded-[18px] border border-[#EADCD1] bg-[#FFFDFB]/96 p-3 shadow-md"
+                      className="group cursor-pointer overflow-hidden rounded-t-[9999px] rounded-b-[28px] border-2 border-white bg-[#FFFDFB] shadow-[0_24px_56px_-22px_rgba(116,58,69,0.28)] transition-shadow duration-300 hover:shadow-[0_28px_64px_-20px_rgba(184,107,120,0.34)]"
                     >
-                      <img
-                        src="/images/products/mk-cushion.webp"
-                        alt="RANUM Silk Matte Cushion"
-                        className="ranum-packshot-stage h-12 w-12 shrink-0 rounded-xl bg-[#FBF7F2] object-contain p-1"
-                      />
-                      <div className="min-w-0 flex-1">
-                        <div className="text-[9.5px] font-bold uppercase tracking-wider text-[#B86B78]">
-                          Signature Bestseller
-                        </div>
-                        <div className="truncate text-xs font-bold text-[#3A2623]">
-                          Silk Matte Cushion SPF 45
-                        </div>
-                        <div className="mt-0.5 flex items-center gap-1.5 text-[10.5px] text-[#7A655E]">
-                          <span className="inline-flex items-center gap-0.5 font-bold text-[#3A2623]">
-                            <Star className="h-3 w-3 fill-[#D99B43] text-[#D99B43]" /> 4.9
-                          </span>
-                          <span>&middot; 6 Shade Indonesia</span>
-                        </div>
+                      <div className="overflow-hidden bg-[#F5DCE0]/35">
+                        <img
+                          src="/images/hero-editorial.webp"
+                          alt="RANUM Beauty Editorial Campaign"
+                          fetchPriority="high"
+                          width={360}
+                          height={378}
+                          className="aspect-[20/21] w-full object-cover object-top transition-transform duration-700 ease-out group-hover:scale-[1.03]"
+                        />
                       </div>
-                    </div>
+
+                      <div className="flex items-center gap-3 border-t border-[#F3E9E1] bg-[#FFFDFB] px-5 py-3.5">
+                        <div className="h-12 w-12 shrink-0 overflow-hidden rounded-xl border border-[#EADCD1]">
+                          <img
+                            src="/images/products/mk-cushion.webp"
+                            alt="RANUM Silk Matte Cushion"
+                            className="h-full w-full object-cover"
+                          />
+                        </div>
+                        <div className="min-w-0 flex-1">
+                          <div className="text-[9.5px] font-bold uppercase tracking-wider text-[#B86B78]">
+                            Signature Bestseller
+                          </div>
+                          <div className="truncate text-xs font-bold text-[#3A2623] group-hover:text-[#B86B78]">
+                            Silk Matte Cushion SPF 45
+                          </div>
+                          <div className="mt-0.5 flex items-center gap-1.5 text-[10.5px] text-[#7A655E]">
+                            <span className="inline-flex items-center gap-0.5 font-bold text-[#3A2623]">
+                              <Star className="h-3 w-3 fill-[#D99B43] text-[#D99B43]" /> 4.9
+                            </span>
+                            <span>&middot; 6 Shade Indonesia</span>
+                          </div>
+                        </div>
+                        <ArrowRight className="h-4 w-4 shrink-0 text-[#B86B78] transition-transform duration-300 group-hover:translate-x-1" />
+                      </div>
+                    </article>
                   </TiltFrame>
                 </SoftParallax>
               </div>
@@ -338,13 +323,13 @@ export const HomePage: React.FC = () => {
           </Reveal>
         </section>
 
-        {/* C. FEATURED PRODUCTS (PROPORTIONAL, NON-CLIPPING MAGAZINE SHOWCASE) */}
-        {spotlightProduct && activeSpotlightVar && (
+        {/* C. FEATURED PRODUCTS — BALANCED 6-PRODUCT BEST SELLER GRID (ZERO OVERSIZED CARD / ZERO EMPTY SPACE) */}
+        {featuredBestSellers.length > 0 && (
           <section className="ranum-container space-y-5">
             <div className="flex flex-wrap items-end justify-between gap-3">
               <div>
                 <div className="text-[11px] font-bold uppercase tracking-[0.15em] text-[#9E727F]">
-                  Featured Products
+                  Featured Products &middot; 3 Make Up &amp; 3 Skincare Terfavorit
                 </div>
                 <h2 className="font-editorial text-2xl font-semibold text-[#3A2623] sm:text-3xl">
                   Pilihan Utama &amp; Best Seller RANUM
@@ -368,104 +353,12 @@ export const HomePage: React.FC = () => {
               </div>
             </div>
 
-            <div className="grid gap-5 lg:grid-cols-12">
-              <Reveal variant="zoom" className="lg:col-span-5">
-                <TiltFrame maxDeg={2} className="h-full">
-                  <div className="ranum-grad-blush-up flex h-full flex-col justify-between rounded-[24px] border border-[#E5C5CC] p-5">
-                    <div className="space-y-3.5">
-                      <div className="flex items-center justify-between">
-                        <span className="rounded-full bg-[#B86B78] px-3 py-0.5 text-[10px] font-bold uppercase tracking-wider text-white">
-                          Spotlight &middot; Make Up
-                        </span>
-                        <span className="inline-flex items-center gap-1 text-xs font-bold text-[#3A2623]">
-                          <Star className="h-3.5 w-3.5 fill-[#D99B43] text-[#D99B43]" />
-                          {spotlightProduct.rating.toFixed(1)} ({spotlightProduct.reviewCount})
-                        </span>
-                      </div>
-
-                      <div
-                        onClick={() => navigate(`/product/${spotlightProduct.slug}`)}
-                        className="ranum-packshot-stage relative cursor-pointer overflow-hidden rounded-[18px] bg-[#FFFDFB] p-4"
-                      >
-                        {activeSpotlightVar.swatchHex && (
-                          <span
-                            aria-hidden="true"
-                            className="pointer-events-none absolute -bottom-8 left-1/2 h-24 w-40 -translate-x-1/2 rounded-full opacity-30 blur-2xl transition-colors duration-300"
-                            style={{ backgroundColor: activeSpotlightVar.swatchHex }}
-                          />
-                        )}
-                        <img
-                          key={spotlightSwap}
-                          src={spotlightProduct.images[0]}
-                          alt={spotlightProduct.name}
-                          className="ranum-variant-swap relative z-[1] mx-auto h-52 w-full object-contain transition-transform duration-500 hover:scale-105"
-                        />
-                      </div>
-
-                      <div>
-                        <h3
-                          onClick={() => navigate(`/product/${spotlightProduct.slug}`)}
-                          className="cursor-pointer font-editorial text-2xl font-semibold text-[#3A2623] hover:text-[#B86B78]"
-                        >
-                          {spotlightProduct.name}
-                        </h3>
-                        <p className="mt-1 text-xs leading-relaxed text-[#7A655E]">
-                          {spotlightProduct.description}
-                        </p>
-                      </div>
-
-                      <div className="space-y-2 rounded-xl border border-[#EADCD1] bg-[#FFFDFB]/92 p-3">
-                        <div className="flex items-center justify-between text-[11px]">
-                          <span className="font-bold text-[#3A2623]">Pilih Shade Aktif:</span>
-                          <span className="font-semibold text-[#B86B78]">{activeSpotlightVar.label}</span>
-                        </div>
-                        <div className="flex flex-wrap gap-2">
-                          {spotlightProduct.variants.map((v) => (
-                            <button
-                              key={v.id}
-                              type="button"
-                              onClick={() => {
-                                setSpotlightVariantId(v.id);
-                                setSpotlightSwap((s) => s + 1);
-                              }}
-                              aria-label={v.label}
-                              title={`${v.label} (${v.undertone})`}
-                              className={`h-6 w-6 rounded-full border transition-all duration-200 ${
-                                v.id === activeSpotlightVar.id
-                                  ? 'scale-115 border-[#3A2623] ring-2 ring-[#B86B78] ring-offset-1'
-                                  : 'border-black/20 hover:scale-105'
-                              }`}
-                              style={{ backgroundColor: v.swatchHex }}
-                            />
-                          ))}
-                        </div>
-                      </div>
-                    </div>
-
-                    <div className="mt-4 flex items-center justify-between gap-3 border-t border-[#EADCD1] pt-3.5">
-                      <div>
-                        <div className="tnum text-lg font-bold text-[#3A2623]">{formatIDR(activeSpotlightVar.price)}</div>
-                        <div className="text-[10.5px] text-[#1F6B43]">Stok {activeSpotlightVar.stockAvailable} pcs &middot; BPOM {spotlightProduct.bpomCode}</div>
-                      </div>
-                      <button
-                        type="button"
-                        onClick={() => addToCart(spotlightProduct.id, activeSpotlightVar.id, 1)}
-                        className="ranum-btn ranum-btn-sheen inline-flex items-center gap-1.5 rounded-full bg-[#B86B78] px-4 py-2 text-xs font-semibold text-white hover:bg-[#9B515F]"
-                      >
-                        <ShoppingBag className="h-3.5 w-3.5" /> + Tas
-                      </button>
-                    </div>
-                  </div>
-                </TiltFrame>
-              </Reveal>
-
-              <div className="grid min-w-0 gap-4 sm:grid-cols-2 lg:col-span-7">
-                {secondaryBestSellers.map((prod, idx) => (
-                  <Reveal key={prod.id} delayMs={idx * 60}>
-                    <ProductCard product={prod} compact />
-                  </Reveal>
-                ))}
-              </div>
+            <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+              {featuredBestSellers.map((prod, idx) => (
+                <Reveal key={prod.id} delayMs={idx * 55}>
+                  <ProductCard product={prod} />
+                </Reveal>
+              ))}
             </div>
           </section>
         )}

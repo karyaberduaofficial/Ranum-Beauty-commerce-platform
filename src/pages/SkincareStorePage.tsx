@@ -381,12 +381,12 @@ export const SkincareStorePage: React.FC = () => {
                   <div className="grid items-center gap-6 rounded-[30px] border border-[#E5C5CC] bg-gradient-to-r from-[#FFFDFB] via-[#FCF3F5]/75 to-[#F6ECE3] p-5 sm:grid-cols-12 sm:p-6">
                     <div
                       onClick={() => navigate(`/product/${featuredSkincare.slug}`)}
-                      className="cursor-pointer overflow-hidden rounded-2xl border border-[#F3E9E1] bg-[#FFFDFB] p-4 sm:col-span-5"
+                      className="ranum-packshot-stage mx-auto aspect-square w-full max-w-[280px] cursor-pointer overflow-hidden rounded-2xl border border-[#F3E9E1] sm:col-span-5"
                     >
                       <img
                         src={featuredSkincare.images[0]}
                         alt={featuredSkincare.name}
-                        className="mx-auto h-56 w-full object-contain transition-transform duration-500 hover:scale-105"
+                        className="h-full w-full object-contain transition-transform duration-500 hover:scale-105"
                       />
                     </div>
                     <div className="space-y-2.5 sm:col-span-7">

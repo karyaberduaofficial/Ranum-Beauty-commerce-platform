@@ -1,4 +1,4 @@
-const CACHE_VERSION = 'ranum-pwa-v6';
+const CACHE_VERSION = 'ranum-pwa-v7';
 const APP_SHELL_CACHE = `${CACHE_VERSION}-shell`;
 const STATIC_ASSETS = [
   '/',

@@ -123,16 +123,9 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({ slug }) =>
 
       {/* Main Split Product Showcase */}
       <div className="grid gap-8 lg:grid-cols-12">
-        {/* Left Gallery */}
+        {/* Left Gallery — Full-frame 1:1 aspect ratio without inner padding box */}
         <Reveal variant="mask" className="space-y-3 lg:col-span-6">
-          <div className="relative overflow-hidden rounded-[26px] border border-[#EADCD1] bg-[#FBF7F2]">
-            {variant.swatchHex && (
-              <span
-                aria-hidden="true"
-                className="pointer-events-none absolute -bottom-12 left-1/2 h-36 w-56 -translate-x-1/2 rounded-full opacity-30 blur-3xl transition-colors duration-300"
-                style={{ backgroundColor: variant.swatchHex }}
-              />
-            )}
+          <div className="ranum-packshot-stage relative aspect-square w-full overflow-hidden rounded-[26px] border border-[#EADCD1]">
             <div className="absolute left-4 top-4 z-10 inline-flex items-center gap-1.5 rounded-full border border-[#EADCD1] bg-white/92 px-3 py-1 text-[10.5px] font-semibold text-[#9E727F]">
               <BrandLogo variant="symbol" className="h-4 w-4 object-contain" alt="RANUM Official Packaging" />
               Original RANUM Packaging
@@ -142,13 +135,13 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({ slug }) =>
               src={variant.image || product.images[activeImgIdx] || product.images[0]}
               alt={product.name}
               fetchPriority="high"
-              className="ranum-variant-swap relative z-[1] h-[360px] w-full object-contain p-6 transition-transform duration-500 hover:scale-[1.03] sm:h-[460px]"
+              className="ranum-variant-swap relative z-[1] h-full w-full object-contain transition-transform duration-500 hover:scale-[1.03]"
             />
             <button
               type="button"
               onClick={() => setZoomOpen(true)}
               aria-label="Perbesar gambar produk"
-              className="absolute bottom-4 right-4 inline-flex h-10 w-10 items-center justify-center rounded-full border border-[#EADCD1] bg-white/95 text-[#3A2623] shadow-sm hover:border-[#B86B78]"
+              className="absolute bottom-4 right-4 z-10 inline-flex h-10 w-10 items-center justify-center rounded-full border border-[#EADCD1] bg-white/95 text-[#3A2623] shadow-sm hover:border-[#B86B78]"
             >
               <ZoomIn className="h-4 w-4" />
             </button>

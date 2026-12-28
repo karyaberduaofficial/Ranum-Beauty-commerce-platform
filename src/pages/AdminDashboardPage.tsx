@@ -272,9 +272,9 @@ export const AdminDashboardPage: React.FC = () => {
     { id: 'bundles', label: 'Manajemen Bundle', icon: Gift, badge: `${skincareSets.length}` },
     { id: 'categories', label: 'Manajemen Kategori', icon: FolderTree, badge: '36' },
     { id: 'inventory', label: 'Stok FEFO & Batch', icon: Package, badge: `${nearExpiryCount}!` },
-    { id: 'orders', label: 'Pesanan & Fulfillment', icon: Truck, badge: `${orders.length}` },
+    { id: 'orders', label: 'Pesanan & Fulfillment', icon: Box, badge: `${orders.length}` },
     { id: 'customers_staff', label: 'Pelanggan & 10 Konsultan', icon: Users, badge: `${consultants.length}` },
-    { id: 'overload', label: 'Shipping Overload', icon: AlertTriangle, badge: overloadConfig.active ? 'ON' : 'OFF' },
+    { id: 'overload', label: 'Ekspedisi', icon: Truck, badge: overloadConfig.active ? 'OVERLOAD' : 'NORMAL' },
     { id: 'promotions', label: 'Promosi & Voucher', icon: Tag, badge: `${vouchers.length}` },
     { id: 'reports', label: 'Laporan PDF & Excel', icon: FileSpreadsheet },
     { id: 'reviews_cms', label: 'Ulasan & CMS Konten', icon: FileEdit },
@@ -410,7 +410,8 @@ export const AdminDashboardPage: React.FC = () => {
         </header>
 
         <div key={tab} className="ranum-page-enter flex-1 space-y-5 p-6">
-          {/* Asymmetric Operational Pulse Ribbon (Clean Scannable Hierarchy, Non-Boxy) */}
+          {/* Ringkasan Operasional — HANYA tampil pada halaman Dashboard Operasional Admin (tab === 'overview') */}
+          {tab === 'overview' && (
           <Reveal variant="fade">
             <section className="grid gap-4 overflow-hidden rounded-[26px] border border-[#E5C5CC] bg-[#FFFDFB] lg:grid-cols-12">
               <div className="flex flex-col justify-between gap-3 bg-gradient-to-br from-[#FCF0F3] via-[#F7E5EA] to-[#F3E6DA] p-5 lg:col-span-4">
@@ -478,6 +479,7 @@ export const AdminDashboardPage: React.FC = () => {
               </div>
             </section>
           </Reveal>
+          )}
 
           {/* BUNDLE & VISUAL ASSET MANAGEMENT TAB (Section 2 & 5) */}
           {tab === 'bundles' && (
@@ -1394,83 +1396,187 @@ export const AdminDashboardPage: React.FC = () => {
             </section>
           )}
 
-          {/* SHIPPING OVERLOAD CONTROL PANEL */}
+          {/* HALAMAN EKSPEDISI & PENGELOLAAN OVERLOAD PENGIRIMAN */}
           {tab === 'overload' && (
-            <section className="max-w-3xl space-y-4 rounded-2xl border border-[#EADCD1] bg-[#FFFDFB] p-6 text-xs">
-              <div className="flex items-center justify-between">
-                <div>
-                  <h2 className="font-sans text-base font-bold text-[#3A2623]">Shipping Overload Management</h2>
-                  <p className="text-[11px] text-[#7A655E]">
-                    Perubahan langsung tampil sebagai banner di Homepage &amp; halaman Checkout sebelum customer membayar.
-                  </p>
-                </div>
-                <label className="inline-flex cursor-pointer items-center gap-2 font-bold">
-                  <input
-                    type="checkbox"
-                    checked={overloadDraft.active}
-                    onChange={(e) => setOverloadDraft({ ...overloadDraft, active: e.target.checked })}
-                    className="ranum-checkbox"
-                  />
-                  {overloadDraft.active ? 'STATUS: OVERLOAD AKTIF' : 'STATUS: NORMAL'}
-                </label>
-              </div>
-
-              <div className="grid gap-3 sm:grid-cols-3">
-                <div>
-                  <label className="mb-1 block font-semibold">Mulai Periode</label>
-                  <input
-                    type="date"
-                    value={overloadDraft.startDate}
-                    onChange={(e) => setOverloadDraft({ ...overloadDraft, startDate: e.target.value })}
-                    className="w-full rounded-xl border border-[#EADCD1] px-3 py-2"
-                  />
-                </div>
-                <div>
-                  <label className="mb-1 block font-semibold">Selesai Periode</label>
-                  <input
-                    type="date"
-                    value={overloadDraft.endDate}
-                    onChange={(e) => setOverloadDraft({ ...overloadDraft, endDate: e.target.value })}
-                    className="w-full rounded-xl border border-[#EADCD1] px-3 py-2"
-                  />
-                </div>
-                <div>
-                  <label className="mb-1 block font-semibold">Maks. Estimasi Regular (Hari)</label>
-                  <input
-                    type="number"
-                    min={2}
-                    max={7}
-                    value={overloadDraft.maxRegularDays}
-                    onChange={(e) =>
-                      setOverloadDraft({
-                        ...overloadDraft,
-                        maxRegularDays: Number(e.target.value),
-                        extraDays: Math.max(0, Number(e.target.value) - 2),
-                      })
-                    }
-                    className="w-full rounded-xl border border-[#EADCD1] px-3 py-2"
-                  />
-                </div>
-              </div>
-
-              <div>
-                <label className="mb-1 block font-semibold">Pesan Pemberitahuan Customer (Banner Checkout)</label>
-                <textarea
-                  rows={3}
-                  value={overloadDraft.bannerMessage}
-                  onChange={(e) => setOverloadDraft({ ...overloadDraft, bannerMessage: e.target.value })}
-                  className="w-full rounded-xl border border-[#EADCD1] p-3"
-                />
-              </div>
-
-              <button
-                type="button"
-                onClick={() => updateOverloadConfig(overloadDraft)}
-                className="ranum-btn rounded-full bg-[#B86B78] px-6 py-2.5 font-semibold text-white hover:bg-[#9B515F]"
+            <div className="space-y-5">
+              {/* Banner Status Ekspedisi Live (Normal vs Overload — dipindahkan dari bawah header landing page) */}
+              <section
+                className={`rounded-2xl border p-5 text-xs ${
+                  overloadConfig.active
+                    ? 'border-[#EBC687] bg-[#FEF5E6] text-[#74420A]'
+                    : 'border-[#BFE0CD] bg-[#EBF5EF] text-[#175233]'
+                }`}
               >
-                Simpan &amp; Sinkronkan ke Checkout Storefront
-              </button>
-            </section>
+                <div className="flex flex-wrap items-start justify-between gap-3">
+                  <div className="space-y-1.5">
+                    <div className="inline-flex items-center gap-2 text-sm font-bold">
+                      {overloadConfig.active ? (
+                        <AlertTriangle className="h-4 w-4 text-[#9A5B13]" />
+                      ) : (
+                        <CheckCircle2 className="h-4 w-4 text-[#1F6B43]" />
+                      )}
+                      <span>
+                        {overloadConfig.active
+                          ? `Pemberitahuan Overload Pengiriman Aktif (${overloadConfig.startDate} s/d ${overloadConfig.endDate})`
+                          : 'Status Ekspedisi Normal — Seluruh Layanan Pengiriman Berjalan Lancar'}
+                      </span>
+                    </div>
+                    <p className="max-w-3xl leading-relaxed">
+                      {overloadConfig.active
+                        ? overloadConfig.bannerMessage
+                        : 'Volume pengiriman dalam batas normal. Estimasi pengiriman Regular 1–2 hari kerja dan layanan Same Day aktif sesuai jam operasional.'}
+                    </p>
+                    <div className="flex flex-wrap gap-2 pt-1 text-[11px]">
+                      <span className="rounded-full bg-white/80 px-2.5 py-0.5 font-semibold">
+                        Wilayah Terdampak: {overloadConfig.affectedRegions.join(', ')}
+                      </span>
+                      <span className="rounded-full bg-white/80 px-2.5 py-0.5 font-semibold">
+                        Estimasi Regular: {overloadConfig.active ? `Maks. ${overloadConfig.maxRegularDays} hari (+${overloadConfig.extraDays} hari)` : 'Normal (1–2 hari)'}
+                      </span>
+                      <span className="rounded-full bg-white/80 px-2.5 py-0.5 font-semibold">
+                        Pesanan Terdampak: {orders.filter((o) => o.overloadAffected).length} dari {orders.length} order
+                      </span>
+                    </div>
+                  </div>
+                  <span
+                    className={`rounded-full px-3 py-1 text-[11px] font-bold ${
+                      overloadConfig.active ? 'bg-[#9A5B13] text-white' : 'bg-[#1F6B43] text-white'
+                    }`}
+                  >
+                    {overloadConfig.active ? 'OVERLOAD AKTIF' : 'NORMAL'}
+                  </span>
+                </div>
+              </section>
+
+              {/* Status Layanan Kurir & Pengaturan Overload */}
+              <div className="grid gap-5 xl:grid-cols-12">
+                <section className="space-y-3 rounded-2xl border border-[#EADCD1] bg-[#FFFDFB] p-5 text-xs xl:col-span-5">
+                  <h2 className="font-sans text-sm font-bold text-[#3A2623]">Status Mitra Ekspedisi &amp; SLA</h2>
+                  <div className="space-y-2.5">
+                    {[
+                      {
+                        name: 'SiCepat REG',
+                        eta: overloadConfig.active ? `2–${overloadConfig.maxRegularDays} hari kerja (Overload)` : '1–2 hari kerja',
+                        status: overloadConfig.active ? 'Penyesuaian SLA' : 'Normal',
+                        tone: overloadConfig.active ? 'warn' : 'ok',
+                      },
+                      {
+                        name: 'JNE YES (Express)',
+                        eta: '1–2 hari kerja (Prioritas)',
+                        status: 'Normal',
+                        tone: 'ok',
+                      },
+                      {
+                        name: 'J&T / AnterAja Regular',
+                        eta: overloadConfig.active ? `2–${overloadConfig.maxRegularDays} hari kerja (Overload)` : '1–2 hari kerja',
+                        status: overloadConfig.active ? 'Penyesuaian SLA' : 'Normal',
+                        tone: overloadConfig.active ? 'warn' : 'ok',
+                      },
+                      {
+                        name: 'GoSend / GrabExpress Same Day',
+                        eta: overloadConfig.active ? 'Dinonaktifkan sementara di wilayah overload' : 'Tiba di hari yang sama (cut-off 15:00)',
+                        status: overloadConfig.active ? 'Tutup Sementara' : 'Aktif',
+                        tone: overloadConfig.active ? 'err' : 'ok',
+                      },
+                    ].map((srv) => (
+                      <div key={srv.name} className="flex items-center justify-between gap-2 rounded-xl border border-[#F3E9E1] bg-[#FBF7F2] p-3">
+                        <div>
+                          <div className="font-bold text-[#3A2623]">{srv.name}</div>
+                          <div className="text-[11px] text-[#7A655E]">{srv.eta}</div>
+                        </div>
+                        <span
+                          className={`shrink-0 rounded-full px-2.5 py-0.5 text-[10px] font-bold ${
+                            srv.tone === 'err'
+                              ? 'bg-[#FCECED] text-[#A32A38]'
+                              : srv.tone === 'warn'
+                                ? 'bg-[#FEF5E6] text-[#9A5B13]'
+                                : 'bg-[#EBF5EF] text-[#1F6B43]'
+                          }`}
+                        >
+                          {srv.status}
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+                </section>
+
+                <section className="space-y-4 rounded-2xl border border-[#EADCD1] bg-[#FFFDFB] p-6 text-xs xl:col-span-7">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div>
+                      <h2 className="font-sans text-base font-bold text-[#3A2623]">Pengaturan Mode Overload Ekspedisi</h2>
+                      <p className="text-[11px] text-[#7A655E]">
+                        Aktifkan atau nonaktifkan status overload pengiriman. Estimasi kurir pada halaman Checkout otomatis menyesuaikan.
+                      </p>
+                    </div>
+                    <label className="inline-flex cursor-pointer items-center gap-2 font-bold">
+                      <input
+                        type="checkbox"
+                        checked={overloadDraft.active}
+                        onChange={(e) => setOverloadDraft({ ...overloadDraft, active: e.target.checked })}
+                        className="ranum-checkbox"
+                      />
+                      {overloadDraft.active ? 'STATUS: OVERLOAD AKTIF' : 'STATUS: NORMAL'}
+                    </label>
+                  </div>
+
+                  <div className="grid gap-3 sm:grid-cols-3">
+                    <div>
+                      <label className="mb-1 block font-semibold">Mulai Periode</label>
+                      <input
+                        type="date"
+                        value={overloadDraft.startDate}
+                        onChange={(e) => setOverloadDraft({ ...overloadDraft, startDate: e.target.value })}
+                        className="w-full rounded-xl border border-[#EADCD1] px-3 py-2"
+                      />
+                    </div>
+                    <div>
+                      <label className="mb-1 block font-semibold">Selesai Periode</label>
+                      <input
+                        type="date"
+                        value={overloadDraft.endDate}
+                        onChange={(e) => setOverloadDraft({ ...overloadDraft, endDate: e.target.value })}
+                        className="w-full rounded-xl border border-[#EADCD1] px-3 py-2"
+                      />
+                    </div>
+                    <div>
+                      <label className="mb-1 block font-semibold">Maks. Estimasi Regular (Hari)</label>
+                      <input
+                        type="number"
+                        min={2}
+                        max={7}
+                        value={overloadDraft.maxRegularDays}
+                        onChange={(e) =>
+                          setOverloadDraft({
+                            ...overloadDraft,
+                            maxRegularDays: Number(e.target.value),
+                            extraDays: Math.max(0, Number(e.target.value) - 2),
+                          })
+                        }
+                        className="w-full rounded-xl border border-[#EADCD1] px-3 py-2"
+                      />
+                    </div>
+                  </div>
+
+                  <div>
+                    <label className="mb-1 block font-semibold">Catatan Operasional &amp; Pemberitahuan Ekspedisi</label>
+                    <textarea
+                      rows={3}
+                      value={overloadDraft.bannerMessage}
+                      onChange={(e) => setOverloadDraft({ ...overloadDraft, bannerMessage: e.target.value })}
+                      className="w-full rounded-xl border border-[#EADCD1] p-3"
+                    />
+                  </div>
+
+                  <button
+                    type="button"
+                    onClick={() => updateOverloadConfig(overloadDraft)}
+                    className="ranum-btn rounded-full bg-[#B86B78] px-6 py-2.5 font-semibold text-white hover:bg-[#9B515F]"
+                  >
+                    Simpan Status &amp; Pengaturan Ekspedisi
+                  </button>
+                </section>
+              </div>
+            </div>
           )}
 
           {/* PROMOTIONS TAB */}
