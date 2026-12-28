@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { Filter, RotateCcw, ShoppingBag, SlidersHorizontal, Sparkles } from 'lucide-react';
+import { Filter, RotateCcw, SlidersHorizontal, Sparkles } from 'lucide-react';
 import { SKINCARE_CATEGORIES, SKIN_CONCERNS } from '../data/seedData';
 import { useRanum } from '../context/RanumStore';
 import type { SkinConcern, SkinType } from '../types';
@@ -30,6 +30,7 @@ export const SkincareStorePage: React.FC = () => {
   const [onlyAvailable, setOnlyAvailable] = useState<boolean>(false);
   const [sortBy, setSortBy] = useState<'popular' | 'newest' | 'price_asc' | 'price_desc' | 'rating'>('popular');
   const [mobileFilterOpen, setMobileFilterOpen] = useState<boolean>(false);
+  const [showAllBundles, setShowAllBundles] = useState<boolean>(false);
 
   const skincareProducts = useMemo(
     () => products.filter((p) => p.published && p.storeLine === 'skincare'),
@@ -90,9 +91,10 @@ export const SkincareStorePage: React.FC = () => {
   ]);
 
   const skincareBundles = useMemo(
-    () => skincareSets.filter((b) => b.active && (b.bundleCategory === 'Skincare Routine' || b.bundleCategory === 'Daily Beauty')),
+    () => skincareSets.filter((b) => b.active && b.bundleLine === 'skincare'),
     [skincareSets]
   );
+  const visibleSkincareBundles = showAllBundles ? skincareBundles : skincareBundles.slice(0, 6);
 
   const featuredSkincare = filtered[0];
   const restSkincare = selectedCategory === 'Semua' && filtered.length > 3 ? filtered.slice(1) : filtered;
@@ -233,7 +235,7 @@ export const SkincareStorePage: React.FC = () => {
           </div>
         </div>
         <div className="relative z-[1] flex justify-center lg:col-span-5 lg:justify-end">
-          <ImageClipReveal className="w-full max-w-[380px] overflow-hidden rounded-t-[160px] rounded-b-[26px] border-2 border-white bg-[#FBF7F2] shadow-md">
+          <ImageClipReveal className="w-full max-w-[380px] overflow-hidden rounded-[22px] border-2 border-white bg-[#FBF7F2] shadow-md">
             <img
               src="/images/banner-skincare.webp"
               alt="Koleksi Skincare RANUM HD"
@@ -379,7 +381,7 @@ export const SkincareStorePage: React.FC = () => {
                   <div className="grid items-center gap-6 rounded-[30px] border border-[#E5C5CC] bg-gradient-to-r from-[#FFFDFB] via-[#FCF3F5]/75 to-[#F6ECE3] p-5 sm:grid-cols-12 sm:p-6">
                     <div
                       onClick={() => navigate(`/product/${featuredSkincare.slug}`)}
-                      className="cursor-pointer overflow-hidden rounded-t-[110px] rounded-b-2xl bg-[#FFFDFB] p-4 sm:col-span-5"
+                      className="cursor-pointer overflow-hidden rounded-2xl border border-[#F3E9E1] bg-[#FFFDFB] p-4 sm:col-span-5"
                     >
                       <img
                         src={featuredSkincare.images[0]}
@@ -437,34 +439,44 @@ export const SkincareStorePage: React.FC = () => {
         </div>
       </div>
 
-      <BotanicalDivider label="6 Paket Bundle Skincare & Daily Beauty (Foto HD Unik)" />
+      <BotanicalDivider label={`${skincareBundles.length} Paket Bundle Skincare Berdasarkan Kebutuhan Kulit`} />
 
-      {/* Skincare & Daily Beauty Curated Bundle Boutique */}
+      {/* Skincare Curated Bundle Boutique (10 Purposeful Bundles) */}
       <Reveal variant="fade">
-        <section className="rounded-[34px] border border-[#EADCD1] bg-gradient-to-br from-[#FAF3EC] via-[#FCF1F4]/75 to-[#EFE2D6]/85 p-6 sm:p-9">
+        <section className="rounded-[28px] border border-[#EADCD1] bg-gradient-to-t from-[#F7E5EA]/70 via-[#FCF5F7]/85 to-[#FFFDFB] p-6 sm:p-8">
           <div className="mb-6 flex flex-wrap items-end justify-between gap-2">
             <div>
               <div className="text-[11px] font-bold uppercase tracking-[0.16em] text-[#B86B78]">
-                Premium Curated Bundle Sets
+                10 Curated Skincare Bundles &middot; Stok Otomatis FEFO
               </div>
               <h2 className="font-editorial text-3xl font-semibold text-[#3A2623] sm:text-4xl">
-                Skincare Routine &amp; Daily Beauty Sets
+                Paket Bundle Skincare Sesuai Kebutuhan Kulit
               </h2>
             </div>
             <span className="text-xs text-[#7A655E]">
-              Setiap foto bundle menampilkan produk asli sesuai isi paket &middot; klik <strong>Isi Paket</strong> untuk detail
+              Acne Care, Oily, Dry Hydration, Sensitive, Brightening, Morning &amp; Night hingga Complete Routine
             </span>
           </div>
 
-          <div className="grid gap-6 md:grid-cols-2 xl:grid-cols-3">
-            {skincareBundles.map((bundle, idx) => (
-              <BundleShowcaseCard
-                key={bundle.id}
-                bundle={bundle}
-                variant={idx % 3 === 0 ? 'arch' : idx % 3 === 1 ? 'pill' : 'editorial'}
-              />
+          <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">
+            {visibleSkincareBundles.map((bundle) => (
+              <BundleShowcaseCard key={bundle.id} bundle={bundle} />
             ))}
           </div>
+
+          {skincareBundles.length > 6 && (
+            <div className="mt-6 flex justify-center">
+              <button
+                type="button"
+                onClick={() => setShowAllBundles((s) => !s)}
+                className="ranum-btn rounded-full border border-[#B86B78] bg-white px-6 py-2.5 text-xs font-semibold text-[#B86B78] hover:bg-[#B86B78] hover:text-white"
+              >
+                {showAllBundles
+                  ? 'Tampilkan Lebih Ringkas (6 Paket)'
+                  : `Lihat Selengkapnya (${skincareBundles.length} Paket Skincare)`}
+              </button>
+            </div>
+          )}
         </section>
       </Reveal>
 

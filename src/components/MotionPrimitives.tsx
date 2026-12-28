@@ -23,7 +23,10 @@ export const Reveal: React.FC<RevealProps> = ({
   useEffect(() => {
     const el = ref.current;
     if (!el) return;
-    if (typeof IntersectionObserver === 'undefined') {
+    if (
+      typeof IntersectionObserver === 'undefined' ||
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    ) {
       setVisible(true);
       return;
     }
@@ -34,10 +37,18 @@ export const Reveal: React.FC<RevealProps> = ({
           observer.disconnect();
         }
       },
-      { rootMargin: '0px 0px -24px 0px', threshold: 0.05 }
+      { rootMargin: '0px 0px -16px 0px', threshold: 0.04 }
     );
     observer.observe(el);
-    return () => observer.disconnect();
+    // Safety fallback so scrolled/dynamic elements never get stuck invisible
+    const safety = window.setTimeout(() => {
+      const rect = el.getBoundingClientRect();
+      if (rect.top < window.innerHeight + 120) setVisible(true);
+    }, 900);
+    return () => {
+      observer.disconnect();
+      window.clearTimeout(safety);
+    };
   }, []);
 
   const cls =

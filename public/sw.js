@@ -1,4 +1,4 @@
-const CACHE_VERSION = 'ranum-pwa-v5';
+const CACHE_VERSION = 'ranum-pwa-v6';
 const APP_SHELL_CACHE = `${CACHE_VERSION}-shell`;
 const STATIC_ASSETS = [
   '/',
@@ -13,8 +13,10 @@ const STATIC_ASSETS = [
   '/images/hero-editorial.webp',
   '/images/banner-skincare.webp',
   '/images/banner-makeup.webp',
-  '/images/bundles/bundle-hydration.webp',
-  '/images/bundles/bundle-royal-special.webp',
+  '/images/bundles/bundle-acne-care.webp',
+  '/images/bundles/bundle-complete-skincare.webp',
+  '/images/bundles/bundle-complete-makeup.webp',
+  '/images/swatches/swatch-01-lipstick-light.webp',
   '/images/products/sk-serum.webp',
   '/images/products/mk-cushion.webp',
   '/images/products/mk-lipcream.webp',

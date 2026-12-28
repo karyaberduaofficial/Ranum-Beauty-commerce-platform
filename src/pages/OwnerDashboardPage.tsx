@@ -12,6 +12,7 @@ import {
 } from 'lucide-react';
 import { useRanum } from '../context/RanumStore';
 import { formatIDR, formatShortIDR } from '../utils/format';
+import { compareBatchesFEFO, getBatchFefoStatus, isBatchSellable } from '../utils/fefoEngine';
 import { downloadCSV, downloadProfessionalExcel, type ReportKind } from '../utils/excelExport';
 import { downloadProfessionalPdf } from '../utils/pdfExport';
 import { BrandLogo } from '../components/BrandLogo';
@@ -25,6 +26,8 @@ export const OwnerDashboardPage: React.FC = () => {
     orders,
     batches,
     stockMovements,
+    fefoConfig,
+    updateFefoConfig,
     consultants,
     consultations,
     loyaltyLedger,
@@ -45,8 +48,26 @@ export const OwnerDashboardPage: React.FC = () => {
   const [exportingKey, setExportingKey] = useState<string | null>(null);
   const [maskPii, setMaskPii] = useState<boolean>(true);
   const [memDraft, setMemDraft] = useState(membershipConfig);
+  const [fefoDraft, setFefoDraft] = useState(fefoConfig);
   const [newAdminName, setNewAdminName] = useState('');
   const [newAdminEmail, setNewAdminEmail] = useState('');
+
+  const fefoSummary = useMemo(() => {
+    const sorted = [...batches].sort(compareBatchesFEFO);
+    let sellableUnits = 0;
+    let urgent = 0;
+    let near = 0;
+    let expiredBlocked = 0;
+    for (const b of sorted) {
+      const info = getBatchFefoStatus(b, fefoConfig);
+      if (isBatchSellable(b)) sellableUnits += b.qtyAvailable;
+      if (info.status === 'Segera Kedaluwarsa') urgent += 1;
+      else if (info.status === 'Mendekati Kedaluwarsa') near += 1;
+      else if (info.status === 'Kedaluwarsa' || info.status === 'Karantina') expiredBlocked += 1;
+    }
+    const priorityToSell = sorted.filter((b) => isBatchSellable(b)).slice(0, 4);
+    return { sellableUnits, urgent, near, expiredBlocked, priorityToSell };
+  }, [batches, fefoConfig]);
 
   const fin = useMemo(() => {
     const liveOrdersSum = orders.reduce((a, o) => a + o.subtotal, 0);
@@ -456,6 +477,74 @@ export const OwnerDashboardPage: React.FC = () => {
                   <p className="mt-2 text-[10px] text-[#7A655E]">Lihat rekap penuh 10 konsultan pada Laporan PDF &amp; Excel.</p>
                 </div>
               </div>
+
+              {/* Executive FEFO Inventory Health & Expiry Risk Monitor */}
+              <section className="rounded-2xl border border-[#EADCD1] bg-[#FFFDFB] p-5 text-xs">
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <div>
+                    <h2 className="font-sans text-sm font-bold text-[#3A2623]">
+                      Kesehatan Persediaan FEFO &amp; Pengawasan Risiko Kedaluwarsa
+                    </h2>
+                    <p className="text-[11px] text-[#7A655E]">
+                      Pengeluaran stok dikunci 100% pada metode FEFO (First Expired, First Out) — batch kedaluwarsa otomatis diblokir.
+                    </p>
+                  </div>
+                  <div className="flex gap-2">
+                    <button
+                      type="button"
+                      onClick={() => handlePdfDownload('inventory')}
+                      className="ranum-btn inline-flex items-center gap-1 rounded-full border border-[#3A2623] bg-white px-3 py-1.5 text-[11px] font-semibold text-[#3A2623] hover:bg-[#FCF3F5]"
+                    >
+                      <FileText className="h-3 w-3" /> Laporan FEFO PDF
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => handleExcelDownload('inventory')}
+                      className="ranum-btn inline-flex items-center gap-1 rounded-full bg-[#B86B78] px-3 py-1.5 text-[11px] font-semibold text-white hover:bg-[#9B515F]"
+                    >
+                      <Download className="h-3 w-3" /> Laporan FEFO Excel
+                    </button>
+                  </div>
+                </div>
+
+                <div className="mt-3.5 grid gap-3 sm:grid-cols-4">
+                  <div className="rounded-xl bg-[#FBF7F2] p-3">
+                    <div className="text-[10px] font-bold uppercase text-[#7A655E]">Total Stok Siap Jual</div>
+                    <div className="tnum mt-1 text-lg font-bold text-[#3A2623]">{fefoSummary.sellableUnits.toLocaleString('id-ID')} pcs</div>
+                  </div>
+                  <div className="rounded-xl bg-[#FCECED]/80 p-3">
+                    <div className="text-[10px] font-bold uppercase text-[#A32A38]">Segera Exp (&le;{fefoConfig.urgentExpiryDays}h)</div>
+                    <div className="tnum mt-1 text-lg font-bold text-[#A32A38]">{fefoSummary.urgent} Batch</div>
+                  </div>
+                  <div className="rounded-xl bg-[#FEF5E6]/90 p-3">
+                    <div className="text-[10px] font-bold uppercase text-[#9A5B13]">Mendekati Exp (&le;{fefoConfig.nearExpiryDays}h)</div>
+                    <div className="tnum mt-1 text-lg font-bold text-[#9A5B13]">{fefoSummary.near} Batch</div>
+                  </div>
+                  <div className="rounded-xl bg-[#FCF3F5] p-3">
+                    <div className="text-[10px] font-bold uppercase text-[#9B515F]">Kedaluwarsa / Karantina</div>
+                    <div className="tnum mt-1 text-lg font-bold text-[#9B515F]">{fefoSummary.expiredBlocked} Batch Diblokir</div>
+                  </div>
+                </div>
+
+                <div className="mt-3 grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
+                  {fefoSummary.priorityToSell.map((b) => {
+                    const info = getBatchFefoStatus(b, fefoConfig);
+                    return (
+                      <div key={b.id} className="rounded-xl border border-[#F3E9E1] bg-[#FBF7F2] p-3">
+                        <div className="flex items-center justify-between">
+                          <span className="font-mono text-[11px] font-bold text-[#B86B78]">{b.batchNumber}</span>
+                          <span className="tnum text-[10px] font-bold text-[#9A5B13]">{info.daysLeft} hari</span>
+                        </div>
+                        <div className="mt-1 truncate font-semibold text-[#3A2623]">{b.productName}</div>
+                        <div className="mt-0.5 flex justify-between text-[10.5px] text-[#7A655E]">
+                          <span>Exp {b.expiryDate}</span>
+                          <strong className="tnum text-[#3A2623]">{b.qtyAvailable} pcs</strong>
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              </section>
             </>
           )}
 
@@ -692,8 +781,59 @@ export const OwnerDashboardPage: React.FC = () => {
                 onClick={() => updateMembershipConfig(memDraft)}
                 className="ranum-btn rounded-full bg-[#B86B78] px-6 py-2.5 font-semibold text-white hover:bg-[#9B515F]"
               >
-                Simpan Kebijakan Bisnis (Tercatat di Audit Log)
+                Simpan Kebijakan Membership (Tercatat di Audit Log)
               </button>
+
+              <div className="border-t border-[#EADCD1] pt-5">
+                <h3 className="font-sans text-sm font-bold text-[#3A2623]">
+                  Konfigurasi Batas Peringatan Kedaluwarsa FEFO
+                </h3>
+                <p className="mt-0.5 text-[11px] text-[#7A655E]">
+                  Mengatur peringatan otomatis batch Mendekati Kedaluwarsa, Segera Kedaluwarsa, dan ambang Stok Menipis di seluruh dashboard &amp; laporan.
+                </p>
+                <div className="mt-3 grid gap-3 sm:grid-cols-3">
+                  <div>
+                    <label className="mb-1 block font-semibold">Mendekati Exp (Hari)</label>
+                    <input
+                      type="number"
+                      min={15}
+                      max={365}
+                      value={fefoDraft.nearExpiryDays}
+                      onChange={(e) => setFefoDraft({ ...fefoDraft, nearExpiryDays: Number(e.target.value) })}
+                      className="w-full rounded-xl border border-[#EADCD1] px-3 py-2"
+                    />
+                  </div>
+                  <div>
+                    <label className="mb-1 block font-semibold">Segera Exp (Hari)</label>
+                    <input
+                      type="number"
+                      min={7}
+                      max={180}
+                      value={fefoDraft.urgentExpiryDays}
+                      onChange={(e) => setFefoDraft({ ...fefoDraft, urgentExpiryDays: Number(e.target.value) })}
+                      className="w-full rounded-xl border border-[#EADCD1] px-3 py-2"
+                    />
+                  </div>
+                  <div>
+                    <label className="mb-1 block font-semibold">Ambang Stok Menipis (pcs)</label>
+                    <input
+                      type="number"
+                      min={1}
+                      max={100}
+                      value={fefoDraft.lowStockThreshold}
+                      onChange={(e) => setFefoDraft({ ...fefoDraft, lowStockThreshold: Number(e.target.value) })}
+                      className="w-full rounded-xl border border-[#EADCD1] px-3 py-2"
+                    />
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => updateFefoConfig(fefoDraft)}
+                  className="ranum-btn mt-4 rounded-full border border-[#3A2623] bg-white px-6 py-2.5 font-semibold text-[#3A2623] hover:bg-[#FCF3F5]"
+                >
+                  Simpan Ambang Peringatan FEFO
+                </button>
+              </div>
             </section>
           )}
         </div>

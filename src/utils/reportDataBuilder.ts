@@ -322,33 +322,38 @@ export function buildCanonicalReport(input: ReportInput): CanonicalReportDocumen
 
     tables.push({
       sheetName: 'Batch & Expiry FEFO',
-      sectionTitle: 'Rincian Batch & Kedaluwarsa (FEFO)',
+      sectionTitle: 'Rincian Batch & Kedaluwarsa (Prioritas FEFO Otomatis)',
       columns: [
-        { header: 'No. Batch', width: 13, format: 'text', align: 'left' },
+        { header: 'No. Batch', width: 12, format: 'text', align: 'left' },
         { header: 'SKU', width: 15, format: 'text', align: 'left' },
-        { header: 'Nama Produk', width: 25, format: 'text', align: 'left' },
-        { header: 'Varian / Shade', width: 18, format: 'text', align: 'left' },
-        { header: 'Kedaluwarsa', width: 14, format: 'text', align: 'left' },
-        { header: 'Sisa Hari', width: 11, format: 'number', align: 'right' },
-        { header: 'Tersedia', width: 11, format: 'number', align: 'right' },
-        { header: 'Reservasi', width: 11, format: 'number', align: 'right' },
-        { header: 'Karantina', width: 11, format: 'number', align: 'right' },
-        { header: 'Status FEFO', width: 21, format: 'text', align: 'center' },
+        { header: 'Nama Produk', width: 24, format: 'text', align: 'left' },
+        { header: 'Tgl Masuk', width: 12, format: 'text', align: 'left' },
+        { header: 'Kedaluwarsa', width: 12, format: 'text', align: 'left' },
+        { header: 'Sisa Hari', width: 10, format: 'number', align: 'right' },
+        { header: 'Tersedia', width: 10, format: 'number', align: 'right' },
+        { header: 'Reservasi', width: 10, format: 'number', align: 'right' },
+        { header: 'Karantina', width: 10, format: 'number', align: 'right' },
+        { header: 'Status FEFO', width: 20, format: 'text', align: 'center' },
       ],
       rows: [
         ...input.batches.map((b) => {
           const rem = daysUntil(b.expiryDate);
-          const status = b.blockedForSale
-            ? 'DIBLOKIR (KARANTINA)'
-            : rem < 60
-              ? 'PRIORITAS FEFO #1'
-              : 'AKTIF';
+          const status =
+            rem <= 0
+              ? 'KEDALUWARSA (BLOKIR)'
+              : b.blockedForSale
+                ? 'KARANTINA'
+                : rem <= 30
+                  ? 'SEGERA KEDALUWARSA'
+                  : rem <= 90
+                    ? 'MENDEKATI EXPIRY'
+                    : 'AMAN (FEFO)';
           return {
             values: [
               b.batchNumber,
               b.sku,
-              b.productName,
-              b.variantLabel,
+              `${b.productName} (${b.variantLabel})`,
+              b.receivedDate ?? b.manufactureDate,
               b.expiryDate,
               rem,
               b.qtyAvailable,
@@ -356,7 +361,7 @@ export function buildCanonicalReport(input: ReportInput): CanonicalReportDocumen
               b.qtyQuarantine,
               status,
             ],
-            highlightTone: (b.blockedForSale ? 'err' : rem < 60 ? 'warn' : 'ok') as 'err' | 'warn' | 'ok',
+            highlightTone: (rem <= 30 || b.blockedForSale ? 'err' : rem <= 90 ? 'warn' : 'ok') as 'err' | 'warn' | 'ok',
           };
         }),
         {

@@ -15,21 +15,19 @@ import {
   TiltFrame,
 } from '../components/MotionPrimitives';
 
-type PromoBundleFilter = 'Semua' | 'Skincare Routine' | 'Daily Beauty' | 'Makeup Essentials' | 'Special Edition';
+type PromoBundleFilter = 'Semua' | 'skincare' | 'makeup' | 'Special Edition';
 
 export const PromoPage: React.FC = () => {
-  const { vouchers, skincareSets, products, addToCart, navigate, pushToast } = useRanum();
+  const { vouchers, skincareSets, addBundleToCart, navigate, pushToast } = useRanum();
   const [bundleTab, setBundleTab] = useState<PromoBundleFilter>('Semua');
 
   const activeBundles = useMemo(() => skincareSets.filter((b) => b.active), [skincareSets]);
-  const royalBundle = activeBundles.find((b) => b.bundleCategory === 'Special Edition') ?? activeBundles[0];
-  const filteredBundles = useMemo(
-    () =>
-      bundleTab === 'Semua'
-        ? activeBundles
-        : activeBundles.filter((b) => b.bundleCategory === bundleTab),
-    [activeBundles, bundleTab]
-  );
+  const royalBundle = activeBundles.find((b) => b.id === 'set-complete-makeup') ?? activeBundles[0];
+  const filteredBundles = useMemo(() => {
+    if (bundleTab === 'Semua') return activeBundles;
+    if (bundleTab === 'Special Edition') return activeBundles.filter((b) => b.bundleCategory === 'Special Edition');
+    return activeBundles.filter((b) => b.bundleLine === bundleTab);
+  }, [activeBundles, bundleTab]);
 
   const copyCode = (code: string) => {
     if (navigator.clipboard) navigator.clipboard.writeText(code).catch(() => undefined);
@@ -38,12 +36,7 @@ export const PromoPage: React.FC = () => {
 
   const addRoyalToCart = () => {
     if (!royalBundle) return;
-    royalBundle.productIds.forEach((pid) => {
-      const p = products.find((x) => x.id === pid);
-      const v = p?.variants.find((vr) => vr.active && vr.stockAvailable > 0) ?? p?.variants[0];
-      if (p && v) addToCart(p.id, v.id, 1);
-    });
-    pushToast('success', `Paket ${royalBundle.name} (${royalBundle.productIds.length} produk) masuk ke tas belanja.`);
+    addBundleToCart(royalBundle.id);
   };
 
   return (
@@ -62,11 +55,11 @@ export const PromoPage: React.FC = () => {
             </div>
             <AnimatedHeading
               as="h1"
-              text="Promo, Voucher & 8 Paket Bundle Eksklusif"
-              className="font-editorial text-4xl font-semibold leading-tight sm:text-5xl"
+              text="Promo, Voucher & 20 Paket Bundle Eksklusif"
+              className="font-editorial text-3xl font-semibold leading-tight sm:text-5xl"
             />
             <p className="text-xs leading-relaxed text-[#F5DCE0] sm:text-sm">
-              Setiap paket bundle tampil dalam fotografi dan kemasan resmi sesuai isi produk aslinya — hemat hingga 21% sekaligus bisa digabung dengan reward poin membership.
+              10 Skincare Bundle + 10 Makeup Bundle dengan foto produk asli sesuai isi paket — hemat hingga 22%, harga terhitung dari katalog, dan stok dikelola FEFO otomatis.
             </p>
           </div>
           <div className="flex items-center gap-4">
@@ -194,9 +187,9 @@ export const PromoPage: React.FC = () => {
           </Reveal>
         )}
 
-        <BotanicalDivider label="8 Paket Bundle Berbeda Sesuai Isi Produk" />
+        <BotanicalDivider label="20 Paket Bundle (10 Skincare + 10 Make Up)" />
 
-        {/* 4. ALL 8 DISTINCT HD BUNDLES WITH SLIDING CATEGORY TABS & VARIED FRAMES */}
+        {/* 4. ALL 20 DISTINCT HD BUNDLES WITH SLIDING CATEGORY TABS */}
         <section className="space-y-6">
           <div className="flex flex-wrap items-end justify-between gap-4">
             <div>
@@ -204,29 +197,25 @@ export const PromoPage: React.FC = () => {
                 Pilih Paket Bundle Sesuai Kebutuhanmu
               </h2>
               <p className="mt-1 text-xs text-[#7A655E]">
-                Skincare Routine, Daily Beauty Hybrid, Makeup Essentials, hingga Special Edition Gift Box.
+                10 Skincare Bundle (Acne, Oily, Dry, Sensitive, Brightening, Daily, Morning, Night, Hydration, Complete) &amp; 10 Makeup Bundle.
               </p>
             </div>
             <SlidingTabs
               items={[
                 { id: 'Semua', label: 'Semua', count: activeBundles.length },
-                { id: 'Skincare Routine', label: 'Skincare', count: activeBundles.filter((b) => b.bundleCategory === 'Skincare Routine').length },
-                { id: 'Daily Beauty', label: 'Daily Beauty', count: activeBundles.filter((b) => b.bundleCategory === 'Daily Beauty').length },
-                { id: 'Makeup Essentials', label: 'Make Up', count: activeBundles.filter((b) => b.bundleCategory === 'Makeup Essentials').length },
-                { id: 'Special Edition', label: 'Special', count: activeBundles.filter((b) => b.bundleCategory === 'Special Edition').length },
+                { id: 'skincare', label: 'Skincare Bundle', count: activeBundles.filter((b) => b.bundleLine === 'skincare').length },
+                { id: 'makeup', label: 'Makeup Bundle', count: activeBundles.filter((b) => b.bundleLine === 'makeup').length },
+                { id: 'Special Edition', label: 'Special Edition', count: activeBundles.filter((b) => b.bundleCategory === 'Special Edition').length },
               ]}
               value={bundleTab}
               onChange={setBundleTab}
             />
           </div>
 
-          <div className="grid gap-6 md:grid-cols-2 xl:grid-cols-4">
+          <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
             {filteredBundles.map((bundle, idx) => (
-              <Reveal key={bundle.id} delayMs={Math.min(idx, 5) * 60}>
-                <BundleShowcaseCard
-                  bundle={bundle}
-                  variant={idx % 3 === 0 ? 'arch' : idx % 3 === 1 ? 'pill' : 'editorial'}
-                />
+              <Reveal key={bundle.id} delayMs={Math.min(idx, 5) * 45}>
+                <BundleShowcaseCard bundle={bundle} />
               </Reveal>
             ))}
           </div>

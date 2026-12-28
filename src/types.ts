@@ -89,10 +89,14 @@ export type BundleCategory =
   | 'Makeup Essentials'
   | 'Special Edition';
 
+export type BundleLine = 'skincare' | 'makeup';
+
 export interface SkincareSet {
   id: string;
   name: string;
+  bundleLine?: BundleLine;
   bundleCategory?: BundleCategory;
+  targetNeed?: string;
   editionBadge?: string;
   subtitle: string;
   description: string;
@@ -107,11 +111,28 @@ export interface SkincareSet {
   active: boolean;
 }
 
+export type SwatchSkinTone = 'Fair' | 'Light' | 'Light Medium' | 'Medium' | 'Tan' | 'Deep';
+
+export type SwatchProductType =
+  | 'Lipstick'
+  | 'Lip Tint'
+  | 'Lip Cream'
+  | 'Lip Gloss'
+  | 'Foundation'
+  | 'Cushion'
+  | 'Concealer'
+  | 'Blush'
+  | 'Eyeshadow'
+  | 'Highlighter'
+  | 'Contour';
+
 export interface SwatchGalleryItem {
   id: string;
   productId: string;
   productName: string;
+  productType?: SwatchProductType;
   category: string;
+  skinToneGroup?: SwatchSkinTone;
   toneLabel: string;
   shades: string;
   undertone: string;
@@ -265,6 +286,19 @@ export interface OrderTimelineEvent {
   note: string;
 }
 
+export interface BatchAllocationRecord {
+  batchId: string;
+  batchNumber: string;
+  sku: string;
+  productId: string;
+  variantId: string;
+  productName: string;
+  variantLabel: string;
+  receivedDate: string;
+  expiryDate: string;
+  qty: number;
+}
+
 export interface Order {
   id: string;
   invoiceNumber: string;
@@ -300,8 +334,26 @@ export interface Order {
   status: OrderStatus;
   packingNote?: string;
   batchUsed?: string;
+  batchAllocations?: BatchAllocationRecord[];
+  bundleIds?: string[];
+  idempotencyKey?: string;
   returnReason?: string;
+  returnInspectionStatus?: 'none' | 'pending_inspection' | 'approved_restocked' | 'quarantined_unusable';
   timeline: OrderTimelineEvent[];
+}
+
+export type FefoBatchStatus =
+  | 'Aman'
+  | 'Mendekati Kedaluwarsa'
+  | 'Segera Kedaluwarsa'
+  | 'Kedaluwarsa'
+  | 'Karantina'
+  | 'Stok Menipis';
+
+export interface FefoConfig {
+  nearExpiryDays: number;
+  urgentExpiryDays: number;
+  lowStockThreshold: number;
 }
 
 export interface InventoryBatch {
@@ -313,11 +365,14 @@ export interface InventoryBatch {
   productName: string;
   variantLabel: string;
   manufactureDate: string;
+  receivedDate?: string;
   expiryDate: string;
+  qtyInitial?: number;
   qtyAvailable: number;
   qtyReserved: number;
   qtyDamaged: number;
   qtyQuarantine: number;
+  unitCost?: number;
   reorderThreshold: number;
   supplierRef: string;
   blockedForSale: boolean;
@@ -328,8 +383,22 @@ export interface StockMovement {
   timestamp: string;
   batchNumber: string;
   sku: string;
-  type: 'IN' | 'OUT_FEFO' | 'ADJUSTMENT' | 'QUARANTINE' | 'OPNAME';
+  productName?: string;
+  receivedDate?: string;
+  expiryDate?: string;
+  type:
+    | 'IN'
+    | 'OUT_FEFO'
+    | 'RETURN_CANCEL'
+    | 'RETURN_INSPECT'
+    | 'RETURN_RESTOCK'
+    | 'ADJUSTMENT'
+    | 'QUARANTINE'
+    | 'EXPIRED_BLOCK'
+    | 'OPNAME';
   qtyDelta: number;
+  remainingBatchQty?: number;
+  orderId?: string;
   actor: string;
   reason: string;
 }

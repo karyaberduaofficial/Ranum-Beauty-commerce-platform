@@ -8,13 +8,13 @@ import {
   Instagram,
   LogIn,
   Mail,
+  Menu,
   MessageCircle,
   Search,
   ShieldCheck,
   ShoppingBag,
   Sparkles,
   User,
-  Wifi,
   WifiOff,
   X,
 } from 'lucide-react';
@@ -24,9 +24,8 @@ import { formatIDR } from '../utils/format';
 import { ModalDialog } from './ModalDialog';
 import { BrandLogo } from './BrandLogo';
 import {
-  LuxuryBackdropOrnament,
-  LuxuryWaveDivider,
   ScrollProgressBar,
+  SlideDrawer,
   ThemeToggleButton,
 } from './MotionPrimitives';
 import { ConsultantAvatar } from './ConsultantAvatar';
@@ -61,6 +60,7 @@ export const StorefrontLayout: React.FC<StorefrontLayoutProps> = ({ children }) 
   const [searchQuery, setSearchQuery] = useState('');
   const [roleDialogOpen, setRoleDialogOpen] = useState(false);
   const [notifOpen, setNotifOpen] = useState(false);
+  const [mobileNavOpen, setMobileNavOpen] = useState(false);
   const [chatPopOpen, setChatPopOpen] = useState(false);
   const [openMenu, setOpenMenu] = useState<'skincare' | 'makeup' | null>(null);
   const [scrolled, setScrolled] = useState(false);
@@ -77,7 +77,7 @@ export const StorefrontLayout: React.FC<StorefrontLayoutProps> = ({ children }) 
   }, [cartCount]);
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 20);
+    const onScroll = () => setScrolled(window.scrollY > 18);
     window.addEventListener('scroll', onScroll, { passive: true });
     return () => window.removeEventListener('scroll', onScroll);
   }, []);
@@ -103,7 +103,7 @@ export const StorefrontLayout: React.FC<StorefrontLayoutProps> = ({ children }) 
     { path: '/skincare', label: 'Skincare', dropdown: 'skincare' as const },
     { path: '/makeup', label: 'Make Up', dropdown: 'makeup' as const },
     { path: '/beauty-guide', label: 'Beauty Guide' },
-    { path: '/consultant', label: 'Beauty Consultant' },
+    { path: '/consultant', label: 'Konsultan' },
     { path: '/promo', label: 'Promo & Bundle' },
     { path: '/account', label: 'Membership' },
   ];
@@ -130,13 +130,13 @@ export const StorefrontLayout: React.FC<StorefrontLayoutProps> = ({ children }) 
     {
       id: 'admin',
       title: 'Admin Operasional — Rina Kusuma',
-      subtitle: 'Kelola produk/variasi, kategori, FEFO stok, pesanan, pelanggan, 10 konsultan, laporan PDF & Excel.',
+      subtitle: 'Kelola produk/variasi, 20 bundle, kategori, FEFO otomatis, pesanan, 10 konsultan, laporan PDF & Excel.',
       badge: 'Admin RBAC',
     },
     {
       id: 'owner',
       title: 'Owner Management — Dina Pratama',
-      subtitle: 'Analitik finansial & HPP, RBAC staf, audit log, & seluruh laporan resmi PDF & Excel.',
+      subtitle: 'Analitik finansial & HPP, pengawasan FEFO, RBAC staf, audit log, & seluruh laporan resmi PDF & Excel.',
       badge: 'Owner Penuh',
     },
   ];
@@ -158,215 +158,217 @@ export const StorefrontLayout: React.FC<StorefrontLayoutProps> = ({ children }) 
         </div>
       )}
 
-      {/* Redesigned Luxury Editorial Header (Scroll-Aware, Bottom-to-Top Tint, Mega Preview, Light/Dark Switcher) */}
+      {/* Clean Non-Overlapping Responsive Header (Section 2 — Zero Search/Membership Collision at ANY Width!) */}
       <header
         onMouseLeave={() => setOpenMenu(null)}
         className={`no-print ranum-grad-header sticky top-0 z-40 border-b border-[#EADCD1] transition-all duration-300 ${
-          scrolled ? 'shadow-md backdrop-blur-xl' : 'backdrop-blur-md'
+          scrolled ? 'shadow-sm backdrop-blur-xl' : 'backdrop-blur-md'
         }`}
       >
-        {/* Subtle Champagne-Rose Top Hairline Accent */}
         <div
           aria-hidden="true"
-          className="h-[2.5px] w-full bg-gradient-to-r from-[#DFC3AA] via-[#B86B78] to-[#DFC3AA]"
+          className="h-[2px] w-full bg-gradient-to-r from-[#DFC3AA] via-[#B86B78] to-[#DFC3AA]"
         />
 
         <div
           className={`ranum-container flex items-center justify-between gap-3 transition-all duration-300 ${
-            scrolled ? 'h-[60px]' : 'h-[68px]'
+            scrolled ? 'h-[56px]' : 'h-[62px]'
           }`}
         >
-          <div className="flex items-center gap-4 xl:gap-7">
+          {/* Left: Hamburger (<xl) + Official Brand Logo */}
+          <div className="flex shrink-0 items-center gap-2.5">
+            <button
+              type="button"
+              onClick={() => setMobileNavOpen(true)}
+              aria-label="Buka menu navigasi"
+              className="ranum-btn inline-flex h-8 w-8 items-center justify-center rounded-full border border-[#EADCD1] bg-[#FFFDFB] text-[#3A2623] hover:border-[#B86B78] hover:text-[#B86B78] xl:hidden"
+            >
+              <Menu className="h-4 w-4" />
+            </button>
+
             <button
               type="button"
               onClick={() => navigate('/')}
               aria-label="Beranda RANUM Beauty"
               className="flex shrink-0 items-center transition-opacity hover:opacity-85"
             >
-              <BrandLogo variant="secondary" className="h-6 w-auto object-contain sm:h-7 lg:h-8" />
+              <BrandLogo variant="secondary" className="h-6 w-auto object-contain sm:h-7" />
             </button>
+          </div>
 
-            <nav aria-label="Navigasi utama" className="hidden items-center gap-3 xl:gap-5 lg:flex">
-              {navLinks.map((item) => {
-                const isActive =
-                  route === item.path ||
-                  (item.path === '/beauty-guide' && route.startsWith('/article/'));
-                return (
-                  <div
-                    key={item.path}
-                    className="relative"
-                    onMouseEnter={() => setOpenMenu(item.dropdown ?? null)}
+          {/* Center: Clean Horizontal Primary Navigation on xl+ (1280px+) — Zero overlap with Search or Actions! */}
+          <nav
+            aria-label="Navigasi utama"
+            className="hidden min-w-0 flex-1 items-center justify-center gap-4 2xl:gap-6 xl:flex"
+          >
+            {navLinks.map((item) => {
+              const isActive =
+                route === item.path ||
+                (item.path === '/beauty-guide' && route.startsWith('/article/'));
+              return (
+                <div
+                  key={item.path}
+                  className="relative shrink-0"
+                  onMouseEnter={() => setOpenMenu(item.dropdown ?? null)}
+                >
+                  <button
+                    type="button"
+                    data-active={isActive ? 'true' : 'false'}
+                    aria-current={isActive ? 'page' : undefined}
+                    onClick={() => {
+                      setOpenMenu(null);
+                      navigate(item.path);
+                    }}
+                    className={`ranum-nav-link relative inline-flex items-center gap-1 whitespace-nowrap py-1.5 text-[13px] font-medium transition-colors ${
+                      isActive ? 'font-semibold text-[#B86B78]' : 'text-[#7A655E] hover:text-[#3A2623]'
+                    }`}
                   >
-                    <button
-                      type="button"
-                      data-active={isActive ? 'true' : 'false'}
-                      onClick={() => {
-                        setOpenMenu(null);
-                        navigate(item.path);
-                      }}
-                      className={`ranum-nav-link relative inline-flex items-center gap-1 whitespace-nowrap py-1.5 text-[13px] font-medium transition-colors ${
-                        isActive ? 'font-semibold text-[#B86B78]' : 'text-[#7A655E] hover:text-[#3A2623]'
-                      }`}
-                    >
-                      <span>{item.label}</span>
-                      {item.dropdown && (
-                        <ChevronDown
-                          className={`h-3 w-3 opacity-70 transition-transform duration-200 ${
-                            openMenu === item.dropdown ? 'rotate-180 text-[#B86B78]' : ''
-                          }`}
-                        />
-                      )}
-                    </button>
+                    <span>{item.label}</span>
+                    {item.dropdown && (
+                      <ChevronDown
+                        className={`h-3 w-3 opacity-70 transition-transform duration-200 ${
+                          openMenu === item.dropdown ? 'rotate-180 text-[#B86B78]' : ''
+                        }`}
+                      />
+                    )}
+                  </button>
 
-                    {/* Refined Mega-Dropdown Preview */}
-                    {item.dropdown && openMenu === item.dropdown && (
-                      <div className="ranum-dropdown-open absolute left-0 top-full pt-2">
-                        <div className="w-[340px] rounded-[22px] border border-[#EADCD1] bg-[#FFFDFB] p-4 shadow-xl">
-                          {item.dropdown === 'skincare' ? (
-                            <div className="space-y-3">
-                              <div className="flex items-center justify-between border-b border-[#F3E9E1] pb-2">
-                                <span className="text-[11px] font-bold uppercase tracking-wider text-[#B86B78]">
-                                  Toko Skincare · 10 Kategori
-                                </span>
-                                <button
-                                  type="button"
-                                  onClick={() => {
-                                    setOpenMenu(null);
-                                    navigate('/skincare');
-                                  }}
-                                  className="text-[11px] font-semibold text-[#B86B78] hover:underline"
-                                >
-                                  Lihat Semua &rarr;
-                                </button>
-                              </div>
-                              <div className="grid grid-cols-2 gap-1.5 text-xs text-[#7A655E]">
-                                {['Facial Cleanser', 'Hydrating Toner', 'Ceramide Serum', 'Cloud Moisturizer', 'UV Sunscreen SPF 50+', 'Gentle Exfoliator'].map(
-                                  (cat) => (
-                                    <button
-                                      key={cat}
-                                      type="button"
-                                      onClick={() => {
-                                        setOpenMenu(null);
-                                        navigate('/skincare');
-                                      }}
-                                      className="rounded-lg px-2 py-1.5 text-left hover:bg-[#FCF3F5] hover:text-[#B86B78]"
-                                    >
-                                      {cat}
-                                    </button>
-                                  )
-                                )}
-                              </div>
+                  {/* Mega-Dropdown Preview */}
+                  {item.dropdown && openMenu === item.dropdown && (
+                    <div className="ranum-dropdown-open absolute left-0 top-full pt-2">
+                      <div className="w-[330px] rounded-[20px] border border-[#EADCD1] bg-[#FFFDFB] p-4 shadow-xl">
+                        {item.dropdown === 'skincare' ? (
+                          <div className="space-y-3">
+                            <div className="flex items-center justify-between border-b border-[#F3E9E1] pb-2">
+                              <span className="text-[11px] font-bold uppercase tracking-wider text-[#B86B78]">
+                                Toko Skincare · 10 Kategori
+                              </span>
                               <button
                                 type="button"
                                 onClick={() => {
                                   setOpenMenu(null);
-                                  navigate('/beauty-guide');
+                                  navigate('/skincare');
                                 }}
-                                className="flex w-full items-center justify-between rounded-xl bg-[#FCF3F5] px-3 py-2 text-[11px] font-semibold text-[#9B515F] hover:bg-[#F5DCE0]"
+                                className="text-[11px] font-semibold text-[#B86B78] hover:underline"
                               >
-                                <span>Bingung pilih skincare? Ikuti Skin Type Quiz</span>
-                                <span>&rarr;</span>
+                                Lihat Semua &rarr;
                               </button>
                             </div>
-                          ) : (
-                            <div className="space-y-3">
-                              <div className="flex items-center justify-between border-b border-[#F3E9E1] pb-2">
-                                <span className="text-[11px] font-bold uppercase tracking-wider text-[#B86B78]">
-                                  Toko Make Up · 26 Kategori
-                                </span>
-                                <button
-                                  type="button"
-                                  onClick={() => {
-                                    setOpenMenu(null);
-                                    navigate('/makeup');
-                                  }}
-                                  className="text-[11px] font-semibold text-[#B86B78] hover:underline"
-                                >
-                                  Buka Katalog &rarr;
-                                </button>
-                              </div>
-                              <div className="grid grid-cols-3 gap-2 text-xs">
-                                {[
-                                  { t: 'Face (12)', s: 'Cushion, Foundation, Blush' },
-                                  { t: 'Eyes (8)', s: 'Eyeshadow, Mascara, Brow' },
-                                  { t: 'Lips (6)', s: 'Lipstick, Tint, Lip Cream' },
-                                ].map((g) => (
+                            <div className="grid grid-cols-2 gap-1.5 text-xs text-[#7A655E]">
+                              {['Facial Cleanser', 'Hydrating Toner', 'Ceramide Serum', 'Cloud Moisturizer', 'UV Sunscreen SPF 50+', 'Gentle Exfoliator'].map(
+                                (cat) => (
                                   <button
-                                    key={g.t}
+                                    key={cat}
                                     type="button"
                                     onClick={() => {
                                       setOpenMenu(null);
-                                      navigate('/makeup');
+                                      navigate('/skincare');
                                     }}
-                                    className="rounded-xl border border-[#F3E9E1] bg-[#FBF7F2] p-2.5 text-left hover:border-[#B86B78]"
+                                    className="rounded-lg px-2 py-1.5 text-left hover:bg-[#FCF3F5] hover:text-[#B86B78]"
                                   >
-                                    <div className="font-bold text-[#3A2623]">{g.t}</div>
-                                    <div className="mt-0.5 text-[10px] leading-snug text-[#7A655E]">{g.s}</div>
+                                    {cat}
                                   </button>
-                                ))}
-                              </div>
-                              <div className="grid grid-cols-2 gap-2 text-[11px]">
-                                <button
-                                  type="button"
-                                  onClick={() => {
-                                    setOpenMenu(null);
-                                    navigate('/makeup');
-                                  }}
-                                  className="rounded-xl bg-[#FCF3F5] px-3 py-2 font-semibold text-[#9B515F] hover:bg-[#F5DCE0]"
-                                >
-                                  Swatch Tangan Asli &rarr;
-                                </button>
-                                <button
-                                  type="button"
-                                  onClick={() => {
-                                    setOpenMenu(null);
-                                    navigate('/makeup');
-                                  }}
-                                  className="rounded-xl border border-[#EADCD1] bg-[#FFFDFB] px-3 py-2 font-semibold text-[#3A2623] hover:border-[#B86B78]"
-                                >
-                                  8 Look Inspiration &rarr;
-                                </button>
-                              </div>
+                                )
+                              )}
                             </div>
-                          )}
-                        </div>
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setOpenMenu(null);
+                                navigate('/promo');
+                              }}
+                              className="flex w-full items-center justify-between rounded-xl bg-[#FCF3F5] px-3 py-2 text-[11px] font-semibold text-[#9B515F] hover:bg-[#F5DCE0]"
+                            >
+                              <span>10 Paket Skincare Bundle Hemat</span>
+                              <span>&rarr;</span>
+                            </button>
+                          </div>
+                        ) : (
+                          <div className="space-y-3">
+                            <div className="flex items-center justify-between border-b border-[#F3E9E1] pb-2">
+                              <span className="text-[11px] font-bold uppercase tracking-wider text-[#B86B78]">
+                                Toko Make Up · 26 Kategori
+                              </span>
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  setOpenMenu(null);
+                                  navigate('/makeup');
+                                }}
+                                className="text-[11px] font-semibold text-[#B86B78] hover:underline"
+                              >
+                                Buka Katalog &rarr;
+                              </button>
+                            </div>
+                            <div className="grid grid-cols-3 gap-2 text-xs">
+                              {[
+                                { t: 'Face (12)', s: 'Cushion, Foundation, Blush' },
+                                { t: 'Eyes (8)', s: 'Eyeshadow, Mascara, Brow' },
+                                { t: 'Lips (6)', s: 'Lipstick, Tint, Lip Cream' },
+                              ].map((g) => (
+                                <button
+                                  key={g.t}
+                                  type="button"
+                                  onClick={() => {
+                                    setOpenMenu(null);
+                                    navigate('/makeup');
+                                  }}
+                                  className="rounded-xl border border-[#F3E9E1] bg-[#FBF7F2] p-2 text-left hover:border-[#B86B78]"
+                                >
+                                  <div className="font-bold text-[#3A2623]">{g.t}</div>
+                                  <div className="mt-0.5 text-[10px] leading-snug text-[#7A655E]">{g.s}</div>
+                                </button>
+                              ))}
+                            </div>
+                            <div className="grid grid-cols-2 gap-2 text-[11px]">
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  setOpenMenu(null);
+                                  navigate('/makeup');
+                                }}
+                                className="rounded-xl bg-[#FCF3F5] px-2.5 py-2 font-semibold text-[#9B515F] hover:bg-[#F5DCE0]"
+                              >
+                                18 Swatch Kulit &rarr;
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  setOpenMenu(null);
+                                  navigate('/promo');
+                                }}
+                                className="rounded-xl border border-[#EADCD1] bg-[#FFFDFB] px-2.5 py-2 font-semibold text-[#3A2623] hover:border-[#B86B78]"
+                              >
+                                10 Makeup Bundle &rarr;
+                              </button>
+                            </div>
+                          </div>
+                        )}
                       </div>
-                    )}
-                  </div>
-                );
-              })}
-            </nav>
-          </div>
+                    </div>
+                  )}
+                </div>
+              );
+            })}
+          </nav>
 
+          {/* Right: Properly Spaced Compact Action Cluster */}
           <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
-            {/* Search trigger */}
+            {/* Search icon — clean circular button, NEVER collides with Membership! */}
             <button
               type="button"
               onClick={() => setSearchOpen(true)}
               aria-label="Cari produk skincare atau shade make up"
-              className="ranum-btn inline-flex h-8 w-8 items-center justify-center gap-2 whitespace-nowrap rounded-full border border-[#EADCD1] bg-[#FFFDFB] text-xs text-[#7A655E] hover:border-[#B86B78] hover:text-[#3A2623] sm:h-9 sm:w-auto sm:px-3"
+              title="Cari Produk"
+              className="ranum-btn inline-flex h-8 w-8 items-center justify-center rounded-full border border-[#EADCD1] bg-[#FFFDFB] text-[#7A655E] hover:border-[#B86B78] hover:text-[#3A2623] sm:h-9 sm:w-9"
             >
               <Search className="h-3.5 w-3.5 shrink-0" />
-              <span className="hidden 2xl:inline">Cari skincare, shade...</span>
             </button>
 
-            {/* Light / Dark Mode Switcher (Accessible Desktop & Mobile) */}
-            <ThemeToggleButton />
+            {/* Compact Light / Dark Switcher */}
+            <ThemeToggleButton compact />
 
-            {/* Passive live network badge */}
-            <span
-              title={isOnline ? 'Terhubung ke server RANUM' : 'Offline'}
-              className={`hidden items-center gap-1.5 whitespace-nowrap rounded-full border px-2.5 py-1.5 text-[11px] font-semibold 2xl:inline-flex ${
-                isOnline
-                  ? 'border-[#EADCD1] bg-[#FFFDFB] text-[#1F6B43]'
-                  : 'border-[#EBC687] bg-[#FEF5E6] text-[#9A5B13]'
-              }`}
-            >
-              {isOnline ? <Wifi className="h-3.5 w-3.5 shrink-0" /> : <WifiOff className="h-3.5 w-3.5 shrink-0" />}
-              {isOnline ? 'Online' : 'Offline'}
-            </span>
-
-            {/* Direct Login / Register link */}
+            {/* Login / Account */}
             <button
               type="button"
               onClick={() => navigate('/auth')}
@@ -381,10 +383,9 @@ export const StorefrontLayout: React.FC<StorefrontLayoutProps> = ({ children }) 
               type="button"
               onClick={() => setRoleDialogOpen(true)}
               aria-label={`Ganti portal akses (saat ini ${role})`}
-              className="ranum-btn inline-flex h-8 w-8 items-center justify-center gap-1 whitespace-nowrap rounded-full border border-[#E5C5CC] bg-[#FCF3F5] text-[11px] font-semibold text-[#3A2623] hover:bg-[#F5DCE0] sm:h-9 sm:w-auto sm:gap-1.5 sm:px-3 sm:py-1.5 sm:text-xs"
+              className="ranum-btn inline-flex h-8 w-8 items-center justify-center gap-1 whitespace-nowrap rounded-full border border-[#E5C5CC] bg-[#FCF3F5] text-xs font-semibold text-[#3A2623] hover:bg-[#F5DCE0] sm:h-9 sm:w-auto sm:px-3"
             >
               <ShieldCheck className="h-3.5 w-3.5 shrink-0 text-[#B86B78]" />
-              <span className="hidden sm:inline">Portal:</span>
               <span className="hidden text-[#9B515F] capitalize sm:inline">{role}</span>
             </button>
 
@@ -398,40 +399,40 @@ export const StorefrontLayout: React.FC<StorefrontLayoutProps> = ({ children }) 
               aria-label="Notifikasi"
               className="ranum-btn relative inline-flex h-8 w-8 items-center justify-center rounded-full border border-[#EADCD1] bg-[#FFFDFB] text-[#3A2623] hover:border-[#B86B78] sm:h-9 sm:w-9"
             >
-              <Bell className="h-4 w-4" />
+              <Bell className="h-3.5 w-3.5" />
               {unreadNotif > 0 && (
-                <span className="absolute -right-0.5 -top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-[#B86B78] px-1 text-[10px] font-bold text-white">
+                <span className="absolute -right-0.5 -top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-[#B86B78] px-1 text-[9.5px] font-bold text-white">
                   {unreadNotif}
                 </span>
               )}
             </button>
 
-            {/* Wishlist */}
+            {/* Wishlist (visible on lg+) */}
             <button
               type="button"
               onClick={() => navigate('/account')}
               aria-label="Wishlist"
-              className="ranum-btn relative hidden h-9 w-9 items-center justify-center rounded-full border border-[#EADCD1] bg-[#FFFDFB] text-[#3A2623] hover:border-[#B86B78] sm:inline-flex"
+              className="ranum-btn relative hidden h-9 w-9 items-center justify-center rounded-full border border-[#EADCD1] bg-[#FFFDFB] text-[#3A2623] hover:border-[#B86B78] lg:inline-flex"
             >
-              <Heart className="h-4 w-4" />
+              <Heart className="h-3.5 w-3.5" />
               {wishlist.length > 0 && (
-                <span className="absolute -right-0.5 -top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-[#9E727F] px-1 text-[10px] font-bold text-white">
+                <span className="absolute -right-0.5 -top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-[#9E727F] px-1 text-[9.5px] font-bold text-white">
                   {wishlist.length}
                 </span>
               )}
             </button>
 
-            {/* Shopping Bag with Animated Counter Pop */}
+            {/* Shopping Bag */}
             <button
               type="button"
               onClick={() => navigate('/checkout')}
-              className="ranum-btn inline-flex items-center gap-1.5 rounded-full bg-[#B86B78] px-3 py-1.5 text-xs font-semibold text-white hover:bg-[#9B515F] sm:px-3.5 sm:py-2"
+              className="ranum-btn inline-flex h-8 items-center gap-1.5 rounded-full bg-[#B86B78] px-2.5 text-xs font-semibold text-white hover:bg-[#9B515F] sm:h-9 sm:px-3.5"
             >
               <ShoppingBag className="h-3.5 w-3.5" />
               <span className="hidden sm:inline">Tas</span>
               <span
                 key={cartPopKey}
-                className={`tnum rounded-full bg-white/25 px-1.5 py-0.5 text-[10.5px] ${
+                className={`tnum rounded-full bg-white/25 px-1.5 py-0.5 text-[10px] ${
                   cartPopKey > 0 ? 'ranum-cart-pop' : ''
                 }`}
               >
@@ -442,6 +443,61 @@ export const StorefrontLayout: React.FC<StorefrontLayoutProps> = ({ children }) 
         </div>
       </header>
 
+      {/* Tablet & Mobile Slide-Out Navigation Drawer (Modern Web Guidance Responsive Nav) */}
+      <SlideDrawer
+        open={mobileNavOpen}
+        onClose={() => setMobileNavOpen(false)}
+        title="Navigasi RANUM Beauty"
+        subtitle="Skincare, Make Up, 20 Bundle, Beauty Guide & Konsultasi"
+      >
+        <div className="space-y-4">
+          <nav aria-label="Menu navigasi drawer" className="space-y-1.5">
+            {[
+              { path: '/', label: 'Beranda' },
+              ...navLinks,
+              { path: '/checkout', label: `Keranjang Belanja (${cartCount})` },
+              { path: '/auth', label: role === 'visitor' ? 'Masuk / Daftar Akun' : 'Akun & Profil Saya' },
+            ].map((item) => {
+              const active = route === item.path;
+              return (
+                <button
+                  key={item.path}
+                  type="button"
+                  aria-current={active ? 'page' : undefined}
+                  onClick={() => {
+                    setMobileNavOpen(false);
+                    navigate(item.path);
+                  }}
+                  className={`ranum-btn flex w-full items-center justify-between rounded-xl px-4 py-3 text-left text-sm font-semibold ${
+                    active
+                      ? 'bg-[#FCF3F5] text-[#B86B78]'
+                      : 'bg-[#FBF7F2] text-[#3A2623] hover:bg-[#FCF3F5]/60'
+                  }`}
+                >
+                  <span>{item.label}</span>
+                  <span className="text-xs opacity-60">&rarr;</span>
+                </button>
+              );
+            })}
+          </nav>
+
+          <div className="rounded-2xl border border-[#EADCD1] bg-[#FBF7F2] p-4 text-xs">
+            <div className="font-bold text-[#3A2623]">Akses Portal ({role.toUpperCase()})</div>
+            <p className="mt-1 text-[#7A655E]">Ganti mode pengguna Customer, Consultant, Admin, atau Owner.</p>
+            <button
+              type="button"
+              onClick={() => {
+                setMobileNavOpen(false);
+                setRoleDialogOpen(true);
+              }}
+              className="ranum-btn mt-3 w-full rounded-full bg-[#B86B78] py-2 text-xs font-semibold text-white"
+            >
+              Pilih Portal Akses
+            </button>
+          </div>
+        </div>
+      </SlideDrawer>
+
       {/* Main Content with smooth page transition */}
       <main key={route} className="ranum-page-enter flex-1 pb-20 lg:pb-0">
         {children}
@@ -449,10 +505,10 @@ export const StorefrontLayout: React.FC<StorefrontLayoutProps> = ({ children }) 
 
       {/* Floating Beauty Consultant Quick-Chat Pop-In/Out Widget */}
       {route !== '/consultant' && (
-        <div className="no-print fixed bottom-20 right-4 z-40 flex flex-col items-end gap-2 lg:bottom-6 lg:right-6">
+        <div className="no-print fixed bottom-20 right-4 z-40 flex flex-col items-end gap-2 lg:bottom-5 lg:right-5">
           {chatPopOpen && (
-            <div className="ranum-dropdown-open w-72 rounded-[22px] border border-[#EADCD1] bg-[#FFFDFB] p-4 shadow-xl">
-              <div className="flex items-center justify-between border-b border-[#F3E9E1] pb-2.5">
+            <div className="ranum-dropdown-open w-72 rounded-[20px] border border-[#EADCD1] bg-[#FFFDFB] p-4 shadow-xl">
+              <div className="flex items-center justify-between border-b border-[#F3E9E1] pb-2">
                 <div className="flex items-center gap-2">
                   <span className="h-2 w-2 rounded-full bg-[#1F6B43]" />
                   <span className="text-xs font-bold text-[#3A2623]">
@@ -468,13 +524,13 @@ export const StorefrontLayout: React.FC<StorefrontLayoutProps> = ({ children }) 
                   <X className="h-3.5 w-3.5" />
                 </button>
               </div>
-              <p className="mt-2.5 text-[11px] leading-relaxed text-[#7A655E]">
+              <p className="mt-2 text-[11px] leading-relaxed text-[#7A655E]">
                 Butuh rekomendasi shade cushion atau urutan skincare? Mulai obrolan langsung bersama 10 konsultan RANUM.
               </p>
-              <div className="mt-3 flex -space-x-2">
+              <div className="mt-2.5 flex -space-x-2">
                 {onlineConsultants.slice(0, 5).map((c) => (
                   <div key={c.id} className="overflow-hidden rounded-full border-2 border-white shadow-xs">
-                    <ConsultantAvatar avatarKey={c.avatarKey} size={34} />
+                    <ConsultantAvatar avatarKey={c.avatarKey} size={32} />
                   </div>
                 ))}
               </div>
@@ -484,7 +540,7 @@ export const StorefrontLayout: React.FC<StorefrontLayoutProps> = ({ children }) 
                   setChatPopOpen(false);
                   navigate('/consultant');
                 }}
-                className="ranum-btn mt-3.5 w-full rounded-full bg-[#B86B78] py-2 text-xs font-semibold text-white hover:bg-[#9B515F]"
+                className="ranum-btn mt-3 w-full rounded-full bg-[#B86B78] py-2 text-xs font-semibold text-white hover:bg-[#9B515F]"
               >
                 Buka Live Chat Konsultasi &rarr;
               </button>
@@ -494,7 +550,7 @@ export const StorefrontLayout: React.FC<StorefrontLayoutProps> = ({ children }) 
             type="button"
             onClick={() => setChatPopOpen((v) => !v)}
             aria-label="Tanya Beauty Consultant RANUM"
-            className="ranum-btn inline-flex items-center gap-2 rounded-full border border-[#E5C5CC] bg-[#B86B78] px-4 py-2.5 text-xs font-semibold text-white shadow-lg hover:bg-[#9B515F]"
+            className="ranum-btn inline-flex items-center gap-2 rounded-full border border-[#E5C5CC] bg-[#B86B78] px-3.5 py-2 text-xs font-semibold text-white shadow-md hover:bg-[#9B515F]"
           >
             <MessageCircle className="h-4 w-4" />
             <span className="hidden sm:inline">Tanya Konsultan</span>
@@ -502,35 +558,35 @@ export const StorefrontLayout: React.FC<StorefrontLayoutProps> = ({ children }) 
         </div>
       )}
 
-      {/* PWA Installable Banner with official Brand Symbol */}
+      {/* Compact PWA Installable Bar */}
       {!dismissedInstallBanner && (
         <div className="no-print border-t border-[#EADCD1] bg-[#3A2623] text-[#FBF7F2]">
-          <div className="ranum-container flex flex-wrap items-center justify-between gap-3 py-3">
-            <div className="flex items-center gap-3">
-              <div className="flex h-10 w-10 items-center justify-center overflow-hidden rounded-xl bg-[#FBF7F2] p-1">
-                <BrandLogo variant="symbol" className="h-8 w-8 object-contain" alt="Ikon Aplikasi RANUM" />
+          <div className="ranum-container flex flex-wrap items-center justify-between gap-2.5 py-2.5">
+            <div className="flex items-center gap-2.5">
+              <div className="flex h-8 w-8 items-center justify-center overflow-hidden rounded-lg bg-[#FBF7F2] p-1">
+                <BrandLogo variant="symbol" className="h-6 w-6 object-contain" alt="Ikon Aplikasi RANUM" />
               </div>
-              <div>
-                <div className="text-xs font-bold">Pasang Aplikasi RANUM Beauty (PWA Standalone)</div>
-                <div className="text-[11px] text-[#DFC8B2]">
-                  Akses cepat dari layar utama, katalog tersimpan saat offline, dan notifikasi pesanan real-time.
-                </div>
+              <div className="text-xs">
+                <strong>Pasang Aplikasi RANUM Beauty (PWA)</strong>
+                <span className="hidden text-[#DFC8B2] sm:inline">
+                  {' '}— Akses cepat, katalog offline &amp; notifikasi pesanan real-time.
+                </span>
               </div>
             </div>
             <div className="flex items-center gap-2">
               <button
                 type="button"
                 onClick={triggerInstallPrompt}
-                className="ranum-btn inline-flex items-center gap-1.5 rounded-full bg-[#B86B78] px-4 py-1.5 text-xs font-semibold text-white hover:bg-[#9B515F]"
+                className="ranum-btn inline-flex items-center gap-1.5 rounded-full bg-[#B86B78] px-3.5 py-1.5 text-[11px] font-semibold text-white hover:bg-[#9B515F]"
               >
                 <Download className="h-3.5 w-3.5" />
-                Install Aplikasi
+                Install
               </button>
               <button
                 type="button"
                 onClick={() => setDismissedInstallBanner(true)}
                 aria-label="Tutup banner install PWA"
-                className="rounded-full border border-white/20 p-1.5 text-[#DFC8B2] hover:text-white"
+                className="rounded-full border border-white/20 p-1 text-[#DFC8B2] hover:text-white"
               >
                 <X className="h-3.5 w-3.5" />
               </button>
@@ -539,89 +595,78 @@ export const StorefrontLayout: React.FC<StorefrontLayoutProps> = ({ children }) 
         </div>
       )}
 
-      {/* Redesigned Luxury Editorial Footer (Curved Organic Wave Top + Bottom-to-Top Rose-Ivory / Deep-Plum Gradient) */}
+      {/* Compact, Proportional Luxury Footer (Section 1 — Forbidden Lines Completely Removed!) */}
       <footer className="no-print ranum-grad-footer relative overflow-hidden border-t border-[#EADCD1] text-[#3A2623]">
-        <LuxuryWaveDivider className="-mt-px opacity-55" />
-        <LuxuryBackdropOrnament variant="right" />
-
-        <div className="ranum-container relative z-[1] grid gap-10 pb-12 pt-10 md:grid-cols-2 lg:grid-cols-12">
-          <div className="space-y-4 lg:col-span-4">
+        <div className="ranum-container grid gap-6 py-7 md:grid-cols-2 lg:grid-cols-12">
+          <div className="space-y-2.5 lg:col-span-4">
             <button type="button" onClick={() => navigate('/')} className="inline-block text-left">
-              <BrandLogo variant="primary" className="h-20 w-auto object-contain" />
+              <BrandLogo variant="primary" className="h-12 w-auto object-contain" />
             </button>
-            <p className="max-w-md text-xs leading-relaxed text-[#7A655E]">
-              <em className="font-medium text-[#3A2623]">Rawat kulitmu, pancarkan rona terbaikmu.</em> Rumah kecantikan modern Indonesia yang memadukan Skincare (10 kategori), Make Up (26 kategori), kurasi 8 paket bundle resmi, 10 artikel edukasi, dan 10 Beauty Consultant Indonesia.
+            <p className="max-w-sm text-xs leading-relaxed text-[#7A655E]">
+              <em className="font-medium text-[#3A2623]">Rawat kulitmu, pancarkan rona terbaikmu.</em> Platform beauty commerce Indonesia untuk Skincare, Make Up, 20 paket bundle terkurasi, dan konsultasi kecantikan personal.
             </p>
-            <div className="flex flex-wrap gap-2 text-[11px] font-medium text-[#9E727F]">
-              <span className="rounded-full border border-[#EADCD1] bg-[#FFFDFB] px-3 py-1">Bahasa Indonesia &middot; IDR</span>
-              <span className="rounded-full border border-[#EADCD1] bg-[#FFFDFB] px-3 py-1">BPOM &amp; PAO Transparan</span>
-              <span className="rounded-full border border-[#EADCD1] bg-[#FFFDFB] px-3 py-1">Light &amp; Dark Mode</span>
-            </div>
-            <div className="flex flex-wrap items-center gap-2 pt-1">
+            <div className="flex flex-wrap items-center gap-2 pt-0.5">
               <a
                 href="#instagram"
                 onClick={(e) => {
                   e.preventDefault();
                   navigate('/beauty-guide');
                 }}
-                className="inline-flex items-center gap-1.5 rounded-full border border-[#E5C5CC] bg-[#FFFDFB] px-3 py-1.5 text-[11px] font-semibold text-[#3A2623] hover:border-[#B86B78] hover:text-[#B86B78]"
+                className="inline-flex items-center gap-1.5 rounded-full border border-[#E5C5CC] bg-[#FFFDFB] px-2.5 py-1 text-[11px] font-semibold text-[#3A2623] hover:border-[#B86B78] hover:text-[#B86B78]"
               >
-                <Instagram className="h-3.5 w-3.5 text-[#B86B78]" /> @ranum.beauty
+                <Instagram className="h-3 w-3 text-[#B86B78]" /> @ranum.beauty
               </a>
               <a
                 href="mailto:halo@ranum.id"
-                className="inline-flex items-center gap-1.5 rounded-full border border-[#E5C5CC] bg-[#FFFDFB] px-3 py-1.5 text-[11px] font-semibold text-[#3A2623] hover:border-[#B86B78] hover:text-[#B86B78]"
+                className="inline-flex items-center gap-1.5 rounded-full border border-[#E5C5CC] bg-[#FFFDFB] px-2.5 py-1 text-[11px] font-semibold text-[#3A2623] hover:border-[#B86B78] hover:text-[#B86B78]"
               >
-                <Mail className="h-3.5 w-3.5 text-[#B86B78]" /> halo@ranum.id
+                <Mail className="h-3 w-3 text-[#B86B78]" /> halo@ranum.id
               </a>
             </div>
           </div>
 
           <div className="lg:col-span-2">
-            <h4 className="text-[11px] font-bold uppercase tracking-[0.16em] text-[#B86B78]">Kategori Belanja</h4>
-            <ul className="mt-3.5 space-y-2.5 text-xs text-[#7A655E]">
-              <li><button type="button" onClick={() => navigate('/skincare')} className="hover:text-[#B86B78]">Toko Skincare (10 Kategori)</button></li>
-              <li><button type="button" onClick={() => navigate('/makeup')} className="hover:text-[#B86B78]">Toko Make Up (26 Kategori)</button></li>
-              <li><button type="button" onClick={() => navigate('/promo')} className="hover:text-[#B86B78]">8 Paket Bundle &amp; Voucher</button></li>
+            <h4 className="text-[11px] font-bold uppercase tracking-[0.14em] text-[#B86B78]">Belanja</h4>
+            <ul className="mt-2.5 space-y-1.5 text-xs text-[#7A655E]">
+              <li><button type="button" onClick={() => navigate('/skincare')} className="hover:text-[#B86B78]">Toko Skincare</button></li>
+              <li><button type="button" onClick={() => navigate('/makeup')} className="hover:text-[#B86B78]">Toko Make Up</button></li>
+              <li><button type="button" onClick={() => navigate('/promo')} className="hover:text-[#B86B78]">20 Paket Bundle &amp; Promo</button></li>
               <li><button type="button" onClick={() => navigate('/checkout')} className="hover:text-[#B86B78]">Keranjang &amp; Lacak Pesanan</button></li>
             </ul>
           </div>
 
           <div className="lg:col-span-3">
-            <h4 className="text-[11px] font-bold uppercase tracking-[0.16em] text-[#B86B78]">Edukasi &amp; Layanan</h4>
-            <ul className="mt-3.5 space-y-2.5 text-xs text-[#7A655E]">
+            <h4 className="text-[11px] font-bold uppercase tracking-[0.14em] text-[#B86B78]">Edukasi &amp; Member</h4>
+            <ul className="mt-2.5 space-y-1.5 text-xs text-[#7A655E]">
               <li><button type="button" onClick={() => navigate('/beauty-guide')} className="hover:text-[#B86B78]">Skin Type Quiz &amp; Routine Builder</button></li>
-              <li><button type="button" onClick={() => navigate('/article/cara-mengenali-jenis-kulit-dan-kebutuhannya')} className="hover:text-[#B86B78]">10 Artikel Kecantikan RANUM</button></li>
-              <li><button type="button" onClick={() => navigate('/consultant')} className="hover:text-[#B86B78]">10 Beauty Consultant &amp; Live Chat</button></li>
-              <li><button type="button" onClick={() => navigate('/account')} className="hover:text-[#B86B78]">Membership &amp; Points Ledger</button></li>
-              <li><button type="button" onClick={() => setRoleDialogOpen(true)} className="hover:text-[#B86B78]">Portal Staf / Admin / Owner</button></li>
+              <li><button type="button" onClick={() => navigate('/article/cara-mengenali-jenis-kulit-dan-kebutuhannya')} className="hover:text-[#B86B78]">10 Artikel Kecantikan</button></li>
+              <li><button type="button" onClick={() => navigate('/consultant')} className="hover:text-[#B86B78]">Beauty Consultant &amp; Live Chat</button></li>
+              <li><button type="button" onClick={() => navigate('/account')} className="hover:text-[#B86B78]">Membership &amp; Poin Reward</button></li>
             </ul>
           </div>
 
           <div className="lg:col-span-3">
-            <h4 className="text-[11px] font-bold uppercase tracking-[0.16em] text-[#B86B78]">Layanan Pelanggan &amp; Kebijakan</h4>
-            <div className="mt-3.5 space-y-2.5 text-xs text-[#7A655E]">
-              <p className="leading-relaxed">
-                <strong className="text-[#3A2623]">Jam Operasional:</strong><br />
-                Senin–Sabtu, 09:00–18:00 WIB
+            <h4 className="text-[11px] font-bold uppercase tracking-[0.14em] text-[#B86B78]">Layanan &amp; Kebijakan</h4>
+            <div className="mt-2.5 space-y-1.5 text-xs text-[#7A655E]">
+              <p>
+                <strong className="text-[#3A2623]">Jam Layanan:</strong> Senin–Sabtu, 09:00–18:00 WIB
               </p>
-              <p className="leading-relaxed">
-                <strong className="text-[#3A2623]">Pusat Pengiriman FEFO:</strong><br />
-                Jakarta Selatan, Indonesia
+              <p>
+                <strong className="text-[#3A2623]">Standar Produk:</strong> BPOM &amp; PAO Transparan
               </p>
               <div className="flex flex-wrap gap-x-3 gap-y-1 pt-1 text-[11px]">
-                <button type="button" onClick={() => navigate('/account')} className="underline hover:text-[#B86B78]">Kebijakan Privasi</button>
-                <button type="button" onClick={() => navigate('/checkout')} className="underline hover:text-[#B86B78]">Retur &amp; Pengiriman</button>
+                <button type="button" onClick={() => navigate('/account')} className="underline hover:text-[#B86B78]">Privasi</button>
+                <button type="button" onClick={() => navigate('/checkout')} className="underline hover:text-[#B86B78]">Pengiriman &amp; Retur</button>
                 <button type="button" onClick={() => navigate('/auth')} className="underline hover:text-[#B86B78]">Syarat Layanan</button>
               </div>
             </div>
           </div>
         </div>
 
-        <div className="relative z-[1] border-t border-[#EADCD1]/90 py-5">
-          <div className="ranum-container flex flex-wrap items-center justify-between gap-2 text-[11px] text-[#7A655E] lg:pr-52">
+        <div className="border-t border-[#EADCD1]/85 py-3">
+          <div className="ranum-container flex flex-wrap items-center justify-between gap-2 text-[11px] text-[#7A655E] lg:pr-44">
             <span>&copy; 2026 RANUM Beauty Commerce Platform. Seluruh hak cipta dilindungi.</span>
-            <span>Edukasi produk kosmetik — tidak menggantikan diagnosis atau perawatan medis dokter kulit.</span>
+            <span>Edukasi produk kosmetik — tidak menggantikan diagnosis medis dokter kulit.</span>
           </div>
         </div>
       </footer>

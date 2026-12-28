@@ -3,6 +3,7 @@ import {
   AlertTriangle,
   ArrowLeft,
   Box,
+  CheckCircle2,
   Download,
   FileEdit,
   FileSpreadsheet,
@@ -12,14 +13,19 @@ import {
   LayoutDashboard,
   MessageSquare,
   Package,
+  PlusCircle,
+  Search,
   Shield,
   Tag,
   Truck,
   Users,
+  XCircle,
 } from 'lucide-react';
 import { useRanum } from '../context/RanumStore';
 import { MAKEUP_CATEGORY_MAP, SKINCARE_CATEGORIES } from '../data/seedData';
-import { daysUntil, formatIDR } from '../utils/format';
+import { formatIDR } from '../utils/format';
+import { compareBatchesFEFO, getBatchFefoStatus, isBatchExpired, isBatchSellable, todayISO } from '../utils/fefoEngine';
+import type { FefoBatchStatus } from '../types';
 import { downloadProfessionalExcel, type ReportKind } from '../utils/excelExport';
 import { downloadProfessionalPdf } from '../utils/pdfExport';
 import { BrandLogo } from '../components/BrandLogo';
@@ -48,9 +54,14 @@ export const AdminDashboardPage: React.FC = () => {
     updateBundle,
     batches,
     stockMovements,
+    fefoConfig,
+    updateFefoConfig,
+    receiveNewBatchFEFO,
     adjustBatchStock,
     orders,
     advanceOrderStatus,
+    cancelOrderFEFO,
+    inspectReturnOrderFEFO,
     overloadConfig,
     updateOverloadConfig,
     vouchers,
@@ -90,18 +101,142 @@ export const AdminDashboardPage: React.FC = () => {
   const [bannerTitleDraft, setBannerTitleDraft] = useState(banners[0]?.title ?? '');
   const [bannerSubDraft, setBannerSubDraft] = useState(banners[0]?.subtitle ?? '');
 
+  // FEFO Inventory controls & Receive Batch Form state
+  const [fefoQuery, setFefoQuery] = useState('');
+  const [fefoStatusFilter, setFefoStatusFilter] = useState<'Semua' | FefoBatchStatus>('Semua');
+  const [fefoCfgDraft, setFefoCfgDraft] = useState(fefoConfig);
+  const allVariantOptions = useMemo(
+    () =>
+      products.flatMap((p) =>
+        p.variants.map((v) => ({
+          productId: p.id,
+          variantId: v.id,
+          sku: v.sku,
+          productName: p.name,
+          variantLabel: v.label,
+          unitCost: v.cogs,
+        }))
+      ),
+    [products]
+  );
+  const [batchFormVariantId, setBatchFormVariantId] = useState<string>(() => products[0]?.variants[0]?.id ?? '');
+  const [batchFormNumber, setBatchFormNumber] = useState('');
+  const [batchFormReceivedDate, setBatchFormReceivedDate] = useState(() => todayISO());
+  const [batchFormExpiryDate, setBatchFormExpiryDate] = useState('2027-06-30');
+  const [batchFormQty, setBatchFormQty] = useState(30);
+  const [batchFormSupplier, setBatchFormSupplier] = useState('PT Ranum Derma Labs');
+  const [batchFormError, setBatchFormError] = useState<string | null>(null);
+
+  const sortedFefoBatches = useMemo(() => [...batches].sort(compareBatchesFEFO), [batches]);
+
+  // Earliest sellable batch ID per variantId (highlighted as Prioritas FEFO #1)
+  const topPriorityBatchByVariant = useMemo(() => {
+    const map = new Map<string, string>();
+    for (const b of sortedFefoBatches) {
+      if (isBatchSellable(b) && !map.has(b.variantId)) {
+        map.set(b.variantId, b.id);
+      }
+    }
+    return map;
+  }, [sortedFefoBatches]);
+
+  const fefoStats = useMemo(() => {
+    let totalSellableUnits = 0;
+    let activeBatchCount = 0;
+    let urgentCount = 0;
+    let nearCount = 0;
+    let expiredOrBlockedCount = 0;
+    let lowStockBatchCount = 0;
+
+    for (const b of sortedFefoBatches) {
+      const info = getBatchFefoStatus(b, fefoConfig);
+      if (isBatchSellable(b)) {
+        totalSellableUnits += b.qtyAvailable;
+        activeBatchCount += 1;
+      }
+      if (info.status === 'Segera Kedaluwarsa') urgentCount += 1;
+      else if (info.status === 'Mendekati Kedaluwarsa') nearCount += 1;
+      else if (info.status === 'Kedaluwarsa' || info.status === 'Karantina') expiredOrBlockedCount += 1;
+      else if (info.status === 'Stok Menipis') lowStockBatchCount += 1;
+    }
+    return {
+      totalSellableUnits,
+      activeBatchCount,
+      urgentCount,
+      nearCount,
+      expiredOrBlockedCount,
+      lowStockBatchCount,
+    };
+  }, [sortedFefoBatches, fefoConfig]);
+
+  const filteredFefoBatches = useMemo(() => {
+    const q = fefoQuery.trim().toLowerCase();
+    return sortedFefoBatches.filter((b) => {
+      const info = getBatchFefoStatus(b, fefoConfig);
+      if (fefoStatusFilter !== 'Semua' && info.status !== fefoStatusFilter) return false;
+      if (!q) return true;
+      return (
+        b.batchNumber.toLowerCase().includes(q) ||
+        b.sku.toLowerCase().includes(q) ||
+        b.productName.toLowerCase().includes(q) ||
+        b.variantLabel.toLowerCase().includes(q)
+      );
+    });
+  }, [sortedFefoBatches, fefoConfig, fefoStatusFilter, fefoQuery]);
+
+  const topUsedBatches = useMemo(() => {
+    const counts = new Map<string, { batchNumber: string; sku: string; qtyOut: number }>();
+    for (const m of stockMovements) {
+      if (m.type === 'OUT_FEFO' && m.qtyDelta < 0) {
+        const cur = counts.get(m.batchNumber);
+        const add = Math.abs(m.qtyDelta);
+        if (cur) cur.qtyOut += add;
+        else counts.set(m.batchNumber, { batchNumber: m.batchNumber, sku: m.sku, qtyOut: add });
+      }
+    }
+    return Array.from(counts.values())
+      .sort((a, b) => b.qtyOut - a.qtyOut)
+      .slice(0, 5);
+  }, [stockMovements]);
+
+  const handleReceiveBatchSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    const sel = allVariantOptions.find((o) => o.variantId === batchFormVariantId);
+    if (!sel) {
+      setBatchFormError('Pilih produk dan variasi terlebih dahulu.');
+      return;
+    }
+    const res = receiveNewBatchFEFO({
+      batchNumber: batchFormNumber,
+      sku: sel.sku,
+      productId: sel.productId,
+      variantId: sel.variantId,
+      productName: sel.productName,
+      variantLabel: sel.variantLabel,
+      receivedDate: batchFormReceivedDate,
+      expiryDate: batchFormExpiryDate,
+      qtyInitial: Number(batchFormQty),
+      unitCost: sel.unitCost,
+      supplierRef: batchFormSupplier,
+    });
+    if (!res.ok) {
+      setBatchFormError(res.error ?? 'Validasi batch FEFO gagal.');
+      return;
+    }
+    setBatchFormError(null);
+    setBatchFormNumber('');
+    setBatchFormQty(30);
+  };
+
   const totalVariations = useMemo(
     () => products.reduce((acc, p) => acc + p.variants.length, 0),
     [products]
   );
   const lowStockCount = useMemo(
-    () => products.flatMap((p) => p.variants).filter((v) => v.stockAvailable <= 10).length,
-    [products]
+    () => products.flatMap((p) => p.variants).filter((v) => v.stockAvailable <= fefoConfig.lowStockThreshold).length,
+    [products, fefoConfig.lowStockThreshold]
   );
-  const nearExpiryCount = useMemo(
-    () => batches.filter((b) => daysUntil(b.expiryDate) <= 60).length,
-    [batches]
-  );
+  const nearExpiryCount = fefoStats.urgentCount + fefoStats.nearCount;
   const pendingPackCount = useMemo(
     () => orders.filter((o) => o.status === 'Payment Confirmed' || o.status === 'Processing' || o.status === 'Packed').length,
     [orders]
@@ -325,11 +460,13 @@ export const AdminDashboardPage: React.FC = () => {
                   </button>
                 </div>
                 <div className="flex flex-col justify-center p-4">
-                  <div className="text-[10.5px] font-bold uppercase tracking-wider text-[#9E727F]">FEFO Expiry &lt;60h</div>
+                  <div className="text-[10.5px] font-bold uppercase tracking-wider text-[#9E727F]">FEFO Expiry &le;{fefoConfig.nearExpiryDays}h</div>
                   <div className="mt-1 text-xl font-bold text-[#A32A38]">
                     <CountUpNumber value={nearExpiryCount} suffix=" Batch" />
                   </div>
-                  <div className="mt-0.5 text-[11px] text-[#7A655E]">Prioritas keluar dulu</div>
+                  <div className="mt-0.5 text-[11px] text-[#7A655E]">
+                    {fefoStats.expiredOrBlockedCount} exp/karantina diblokir
+                  </div>
                 </div>
                 <div className="flex flex-col justify-center p-4">
                   <div className="text-[10.5px] font-bold uppercase tracking-wider text-[#9E727F]">Konsultan Online</div>
@@ -740,76 +877,323 @@ export const AdminDashboardPage: React.FC = () => {
             </div>
           )}
 
-          {/* INVENTORY FEFO TAB */}
+          {/* INVENTORY FEFO TAB — FULL AUTOMATIC FEFO ENGINE (NEVER FIFO) */}
           {(tab === 'overview' || tab === 'inventory') && (
-            <section className="space-y-4 rounded-2xl border border-[#EADCD1] bg-[#FFFDFB] p-5">
+            <section className="space-y-5 rounded-2xl border border-[#EADCD1] bg-[#FFFDFB] p-5">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div>
                   <h2 className="font-sans text-sm font-bold text-[#3A2623]">
-                    Pelacakan Inventaris FEFO, Batch &amp; Kedaluwarsa
+                    Sistem Manajemen Persediaan FEFO Otomatis (First Expired, First Out)
                   </h2>
                   <p className="text-[11px] text-[#7A655E]">
-                    Aturan pengeluaran First Expired, First Out (FEFO). Batch karantina otomatis diblokir dari checkout.
+                    Seluruh pengeluaran stok, paket bundle, pembatalan, dan inspeksi retur diurutkan otomatis berdasarkan <strong>tanggal kedaluwarsa paling dekat</strong> (bukan FIFO). Batch kedaluwarsa otomatis diblokir dari penjualan.
                   </p>
                 </div>
-                <span className="rounded-full bg-[#FCF3F5] px-3 py-1 text-[10.5px] font-bold text-[#B86B78]">
-                  FEFO Aktif
-                </span>
+                <div className="flex items-center gap-2">
+                  <span className="rounded-full bg-[#FCF3F5] px-3 py-1 text-[10.5px] font-bold text-[#B86B78]">
+                    FEFO Strict &middot; {batches.length} Batch
+                  </span>
+                  {tab === 'overview' && (
+                    <button
+                      type="button"
+                      onClick={() => setTab('inventory')}
+                      className="text-xs font-bold text-[#B86B78] hover:underline"
+                    >
+                      Buka Panel FEFO Lengkap &rarr;
+                    </button>
+                  )}
+                </div>
               </div>
+
+              {/* 6-Metric FEFO Monitoring Strip */}
+              <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-6">
+                {[
+                  { label: 'Total Stok Siap Jual', val: `${fefoStats.totalSellableUnits.toLocaleString('id-ID')} pcs`, tone: 'text-[#3A2623] bg-[#FBF7F2]' },
+                  { label: 'Batch Aktif FEFO', val: `${fefoStats.activeBatchCount} batch`, tone: 'text-[#1F6B43] bg-[#EBF5EF]/70' },
+                  { label: `Segera Exp (≤${fefoConfig.urgentExpiryDays}h)`, val: `${fefoStats.urgentCount} batch`, tone: 'text-[#A32A38] bg-[#FCECED]/80' },
+                  { label: `Mendekati Exp (≤${fefoConfig.nearExpiryDays}h)`, val: `${fefoStats.nearCount} batch`, tone: 'text-[#9A5B13] bg-[#FEF5E6]/90' },
+                  { label: 'Kedaluwarsa / Diblokir', val: `${fefoStats.expiredOrBlockedCount} batch`, tone: 'text-[#A32A38] bg-[#FCECED]/90' },
+                  { label: `Stok Menipis (≤${fefoConfig.lowStockThreshold})`, val: `${fefoStats.lowStockBatchCount} batch`, tone: 'text-[#9B515F] bg-[#FCF3F5]' },
+                ].map((m) => (
+                  <div key={m.label} className={`rounded-xl border border-[#EADCD1] p-3 ${m.tone}`}>
+                    <div className="text-[10px] font-bold uppercase tracking-wider opacity-80">{m.label}</div>
+                    <div className="tnum mt-1 text-base font-bold">{m.val}</div>
+                  </div>
+                ))}
+              </div>
+
+              {/* Full FEFO Management Panels (Visible on Inventory Tab) */}
+              {tab === 'inventory' && (
+                <div className="grid gap-4 xl:grid-cols-12">
+                  {/* Receive New Batch Form with Strict FEFO Validation */}
+                  <form
+                    onSubmit={handleReceiveBatchSubmit}
+                    className="space-y-3 rounded-2xl border border-[#EADCD1] bg-[#FBF7F2] p-4 text-xs xl:col-span-7"
+                  >
+                    <div className="flex items-center justify-between">
+                      <div className="inline-flex items-center gap-1.5 font-bold text-[#3A2623]">
+                        <PlusCircle className="h-4 w-4 text-[#B86B78]" />
+                        Penerimaan Batch Baru (Wajib Nomor Batch &amp; Tanggal Kedaluwarsa)
+                      </div>
+                      <span className="text-[10px] font-semibold text-[#7A655E]">Auto-Sort FEFO</span>
+                    </div>
+
+                    <div className="grid gap-2.5 sm:grid-cols-2">
+                      <label className="block sm:col-span-2">
+                        <span className="text-[10.5px] font-semibold text-[#7A655E]">Produk &amp; Variasi (SKU)</span>
+                        <select
+                          value={batchFormVariantId}
+                          onChange={(e) => setBatchFormVariantId(e.target.value)}
+                          className="mt-0.5 w-full rounded-xl border border-[#EADCD1] bg-white px-3 py-2 font-semibold text-[#3A2623]"
+                        >
+                          {allVariantOptions.map((opt) => (
+                            <option key={opt.variantId} value={opt.variantId}>
+                              {opt.sku} — {opt.productName} ({opt.variantLabel})
+                            </option>
+                          ))}
+                        </select>
+                      </label>
+
+                      <label className="block">
+                        <span className="text-[10.5px] font-semibold text-[#7A655E]">Nomor Batch Unik</span>
+                        <input
+                          type="text"
+                          required
+                          value={batchFormNumber}
+                          onChange={(e) => setBatchFormNumber(e.target.value)}
+                          placeholder="mis. B27-06A"
+                          className="mt-0.5 w-full rounded-xl border border-[#EADCD1] bg-white px-3 py-1.5 font-mono uppercase"
+                        />
+                      </label>
+
+                      <label className="block">
+                        <span className="text-[10.5px] font-semibold text-[#7A655E]">Jumlah Stok Masuk (pcs)</span>
+                        <input
+                          type="number"
+                          min={1}
+                          required
+                          value={batchFormQty}
+                          onChange={(e) => setBatchFormQty(Number(e.target.value))}
+                          className="tnum mt-0.5 w-full rounded-xl border border-[#EADCD1] bg-white px-3 py-1.5 font-semibold"
+                        />
+                      </label>
+
+                      <label className="block">
+                        <span className="text-[10.5px] font-semibold text-[#7A655E]">Tanggal Masuk Gudang</span>
+                        <input
+                          type="date"
+                          required
+                          value={batchFormReceivedDate}
+                          onChange={(e) => setBatchFormReceivedDate(e.target.value)}
+                          className="mt-0.5 w-full rounded-xl border border-[#EADCD1] bg-white px-3 py-1.5"
+                        />
+                      </label>
+
+                      <label className="block">
+                        <span className="text-[10.5px] font-semibold text-[#7A655E]">Tanggal Kedaluwarsa (Wajib)</span>
+                        <input
+                          type="date"
+                          required
+                          value={batchFormExpiryDate}
+                          onChange={(e) => setBatchFormExpiryDate(e.target.value)}
+                          className="mt-0.5 w-full rounded-xl border border-[#EADCD1] bg-white px-3 py-1.5 font-semibold text-[#B86B78]"
+                        />
+                      </label>
+
+                      <label className="block sm:col-span-2">
+                        <span className="text-[10.5px] font-semibold text-[#7A655E]">Supplier / Pabrik Manufaktur</span>
+                        <input
+                          type="text"
+                          value={batchFormSupplier}
+                          onChange={(e) => setBatchFormSupplier(e.target.value)}
+                          className="mt-0.5 w-full rounded-xl border border-[#EADCD1] bg-white px-3 py-1.5"
+                        />
+                      </label>
+                    </div>
+
+                    {batchFormError && (
+                      <div className="rounded-xl border border-[#E7C3C7] bg-[#FCECED] px-3 py-2 text-[11px] font-semibold text-[#A32A38]">
+                        {batchFormError}
+                      </div>
+                    )}
+
+                    <button
+                      type="submit"
+                      className="ranum-btn rounded-full bg-[#B86B78] px-5 py-2 font-semibold text-white hover:bg-[#9B515F]"
+                    >
+                      + Catat Penerimaan Batch FEFO
+                    </button>
+                  </form>
+
+                  {/* Configurable Warning Thresholds + Most-Used FEFO Batches */}
+                  <div className="flex flex-col justify-between gap-4 rounded-2xl border border-[#EADCD1] bg-[#FBF7F2] p-4 text-xs xl:col-span-5">
+                    <div className="space-y-2.5">
+                      <div className="font-bold text-[#3A2623]">Konfigurasi Batas Peringatan FEFO</div>
+                      <div className="grid grid-cols-3 gap-2">
+                        <label className="block">
+                          <span className="text-[10px] font-semibold text-[#7A655E]">Mendekati (hr)</span>
+                          <input
+                            type="number"
+                            min={15}
+                            max={365}
+                            value={fefoCfgDraft.nearExpiryDays}
+                            onChange={(e) => setFefoCfgDraft({ ...fefoCfgDraft, nearExpiryDays: Number(e.target.value) })}
+                            className="tnum mt-0.5 w-full rounded-lg border border-[#EADCD1] bg-white px-2 py-1.5 font-semibold"
+                          />
+                        </label>
+                        <label className="block">
+                          <span className="text-[10px] font-semibold text-[#7A655E]">Segera (hr)</span>
+                          <input
+                            type="number"
+                            min={7}
+                            max={180}
+                            value={fefoCfgDraft.urgentExpiryDays}
+                            onChange={(e) => setFefoCfgDraft({ ...fefoCfgDraft, urgentExpiryDays: Number(e.target.value) })}
+                            className="tnum mt-0.5 w-full rounded-lg border border-[#EADCD1] bg-white px-2 py-1.5 font-semibold"
+                          />
+                        </label>
+                        <label className="block">
+                          <span className="text-[10px] font-semibold text-[#7A655E]">Stok Min</span>
+                          <input
+                            type="number"
+                            min={1}
+                            max={100}
+                            value={fefoCfgDraft.lowStockThreshold}
+                            onChange={(e) => setFefoCfgDraft({ ...fefoCfgDraft, lowStockThreshold: Number(e.target.value) })}
+                            className="tnum mt-0.5 w-full rounded-lg border border-[#EADCD1] bg-white px-2 py-1.5 font-semibold"
+                          />
+                        </label>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => updateFefoConfig(fefoCfgDraft)}
+                        className="ranum-btn rounded-full border border-[#3A2623] bg-white px-4 py-1.5 text-[11px] font-semibold text-[#3A2623] hover:bg-[#FCF3F5]"
+                      >
+                        Simpan Ambang Peringatan
+                      </button>
+                    </div>
+
+                    <div className="border-t border-[#EADCD1] pt-3">
+                      <div className="mb-1.5 font-bold text-[#3A2623]">Batch Terbanyak Dikeluarkan (OUT_FEFO)</div>
+                      <div className="space-y-1">
+                        {topUsedBatches.map((item) => (
+                          <div key={item.batchNumber} className="flex items-center justify-between rounded-lg bg-white px-2.5 py-1.5">
+                            <span>
+                              <strong className="font-mono text-[#3A2623]">{item.batchNumber}</strong>{' '}
+                              <span className="text-[10.5px] text-[#7A655E]">({item.sku})</span>
+                            </span>
+                            <span className="tnum font-bold text-[#B86B78]">-{item.qtyOut} pcs</span>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              )}
+
+              {/* Search & FEFO Status Filter Bar (Inventory Tab) */}
+              {tab === 'inventory' && (
+                <div className="flex flex-wrap items-center justify-between gap-2.5 text-xs">
+                  <div className="relative min-w-[230px] flex-1 max-w-md">
+                    <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#9E727F]" />
+                    <input
+                      type="text"
+                      value={fefoQuery}
+                      onChange={(e) => setFefoQuery(e.target.value)}
+                      placeholder="Cari nomor batch, SKU, atau nama produk..."
+                      className="w-full rounded-full border border-[#EADCD1] bg-[#FBF7F2] py-1.5 pl-9 pr-3 text-xs outline-none focus:border-[#B86B78]"
+                    />
+                  </div>
+                  <div className="flex flex-wrap gap-1.5">
+                    {(
+                      ['Semua', 'Segera Kedaluwarsa', 'Mendekati Kedaluwarsa', 'Kedaluwarsa', 'Stok Menipis', 'Aman', 'Karantina'] as const
+                    ).map((st) => (
+                      <button
+                        key={st}
+                        type="button"
+                        onClick={() => setFefoStatusFilter(st)}
+                        className={`rounded-full border px-3 py-1 text-[10.5px] font-semibold transition-colors ${
+                          fefoStatusFilter === st
+                            ? 'border-[#B86B78] bg-[#B86B78] text-white'
+                            : 'border-[#EADCD1] bg-white text-[#7A655E] hover:border-[#B86B78]'
+                        }`}
+                      >
+                        {st}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              )}
 
               <div tabIndex={0} role="region" aria-label="Tabel batch FEFO" className="overflow-x-auto">
                 <table className="w-full border-collapse text-xs">
                   <thead>
                     <tr className="border-b border-[#EADCD1] bg-[#FBF7F2] text-left text-[10.5px] uppercase text-[#9E727F]">
-                      <th className="p-2.5">Batch</th>
+                      <th className="p-2.5">Batch &amp; Prioritas</th>
                       <th className="p-2.5">SKU &amp; Produk</th>
-                      <th className="p-2.5">Kedaluwarsa</th>
+                      <th className="p-2.5">Tgl Masuk</th>
+                      <th className="p-2.5">Kedaluwarsa (FEFO ASC)</th>
                       <th className="p-2.5 text-right">Tersedia</th>
-                      <th className="p-2.5 text-right">Reservasi</th>
                       <th className="p-2.5 text-right">Karantina</th>
                       <th className="p-2.5">Status FEFO</th>
                       <th className="p-2.5 text-right">Aksi Gudang</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-[#F3E9E1]">
-                    {batches.map((b) => {
-                      const rem = daysUntil(b.expiryDate);
+                    {(tab === 'overview' ? sortedFefoBatches.slice(0, 8) : filteredFefoBatches.slice(0, 45)).map((b) => {
+                      const info = getBatchFefoStatus(b, fefoConfig);
+                      const expired = isBatchExpired(b.expiryDate);
+                      const isPrimaryFefo = topPriorityBatchByVariant.get(b.variantId) === b.id;
                       return (
-                        <tr key={b.id}>
-                          <td className="p-2.5 font-mono font-bold">{b.batchNumber}</td>
+                        <tr key={b.id} className={expired ? 'bg-[#FCECED]/30' : undefined}>
+                          <td className="p-2.5">
+                            <div className="font-mono font-bold text-[#3A2623]">{b.batchNumber}</div>
+                            {isPrimaryFefo && (
+                              <span className="mt-0.5 inline-block rounded-full bg-[#B86B78] px-2 py-0.5 text-[9.5px] font-bold text-white">
+                                Prioritas #1 FEFO
+                              </span>
+                            )}
+                          </td>
                           <td className="p-2.5">
                             <strong>{b.sku}</strong> &middot; {b.productName}
                             <div className="text-[10.5px] text-[#7A655E]">{b.variantLabel}</div>
                           </td>
+                          <td className="p-2.5 font-mono text-[11px] text-[#7A655E]">
+                            {b.receivedDate ?? b.manufactureDate}
+                          </td>
                           <td
                             className={`p-2.5 font-mono font-semibold ${
-                              rem < 30 ? 'text-[#A32A38]' : rem < 70 ? 'text-[#9A5B13]' : 'text-[#3A2623]'
+                              info.tone === 'err'
+                                ? 'text-[#A32A38]'
+                                : info.tone === 'warn'
+                                  ? 'text-[#9A5B13]'
+                                  : 'text-[#3A2623]'
                             }`}
                           >
-                            {b.expiryDate} ({rem}h)
+                            {b.expiryDate} ({info.daysLeft <= 0 ? 'EXPIRED' : `${info.daysLeft}h`})
                           </td>
                           <td className="tnum p-2.5 text-right font-bold">{b.qtyAvailable}</td>
-                          <td className="tnum p-2.5 text-right">{b.qtyReserved}</td>
                           <td className="tnum p-2.5 text-right font-bold text-[#A32A38]">{b.qtyQuarantine}</td>
                           <td className="p-2.5">
                             <span
                               className={`rounded-full px-2.5 py-0.5 text-[10px] font-bold ${
-                                b.blockedForSale
+                                info.tone === 'err'
                                   ? 'bg-[#FCECED] text-[#A32A38]'
-                                  : rem < 70
+                                  : info.tone === 'warn'
                                     ? 'bg-[#FEF5E6] text-[#9A5B13]'
                                     : 'bg-[#EBF5EF] text-[#1F6B43]'
                               }`}
                             >
-                              {b.blockedForSale ? 'Diblokir Jual' : rem < 70 ? 'Prioritas FEFO #1' : 'Aktif'}
+                              {info.status}
                             </span>
                           </td>
                           <td className="p-2.5 text-right">
                             <div className="flex justify-end gap-1.5">
                               <button
                                 type="button"
+                                disabled={expired}
                                 onClick={() => adjustBatchStock(b.id, 'IN', 10, 'Restock masuk gudang (+10 pcs)')}
-                                className="ranum-btn rounded-full border border-[#EADCD1] px-2.5 py-1 text-[10.5px] font-semibold hover:bg-[#EBF5EF]"
+                                className="ranum-btn rounded-full border border-[#EADCD1] px-2.5 py-1 text-[10.5px] font-semibold hover:bg-[#EBF5EF] disabled:opacity-40"
                               >
                                 +10 Masuk
                               </button>
@@ -828,15 +1212,36 @@ export const AdminDashboardPage: React.FC = () => {
                     })}
                   </tbody>
                 </table>
+                {tab === 'inventory' && filteredFefoBatches.length > 45 && (
+                  <p className="mt-2 text-center text-[11px] text-[#7A655E]">
+                    Menampilkan 45 batch kedaluwarsa terdekat dari {filteredFefoBatches.length} batch cocok. Gunakan pencarian untuk menyaring SKU tertentu.
+                  </p>
+                )}
               </div>
 
-              <div className="rounded-xl border border-[#F3E9E1] bg-[#FBF7F2] p-3 text-[11px] text-[#7A655E]">
-                <strong className="text-[#3A2623]">Riwayat Mutasi Stok Terbaru:</strong>
-                <ul className="mt-1 space-y-1">
-                  {stockMovements.slice(0, 4).map((m) => (
-                    <li key={m.id}>
-                      <span className="font-mono">{m.timestamp}</span> &middot; <strong className="text-[#3A2623]">{m.batchNumber}</strong> ({m.sku}) &middot;{' '}
-                      <span className="font-bold text-[#B86B78]">{m.type} ({m.qtyDelta > 0 ? `+${m.qtyDelta}` : m.qtyDelta})</span> — {m.reason}
+              <div className="rounded-xl border border-[#F3E9E1] bg-[#FBF7F2] p-3.5 text-[11px] text-[#7A655E]">
+                <strong className="text-[#3A2623]">
+                  Riwayat Mutasi Batch FEFO Terbaru ({stockMovements.length} Catatan):
+                </strong>
+                <ul className="mt-1.5 space-y-1.5">
+                  {stockMovements.slice(0, tab === 'inventory' ? 12 : 4).map((m) => (
+                    <li key={m.id} className="flex flex-wrap items-center gap-1.5">
+                      <span className="font-mono text-[10.5px]">{m.timestamp}</span>
+                      <span
+                        className={`rounded-full px-2 py-0.5 text-[9.5px] font-bold ${
+                          m.type === 'OUT_FEFO'
+                            ? 'bg-[#FCF3F5] text-[#B86B78]'
+                            : m.type === 'RETURN_CANCEL' || m.type === 'RETURN_RESTOCK' || m.type === 'IN'
+                              ? 'bg-[#EBF5EF] text-[#1F6B43]'
+                              : 'bg-[#FCECED] text-[#A32A38]'
+                        }`}
+                      >
+                        {m.type} ({m.qtyDelta > 0 ? `+${m.qtyDelta}` : m.qtyDelta})
+                      </span>
+                      <strong className="font-mono text-[#3A2623]">{m.batchNumber}</strong>
+                      <span>({m.sku})</span>
+                      {m.orderId && <span className="font-mono text-[#B86B78]">#{m.orderId}</span>}
+                      <span>&mdash; {m.reason}</span>
                     </li>
                   ))}
                 </ul>
@@ -844,14 +1249,16 @@ export const AdminDashboardPage: React.FC = () => {
             </section>
           )}
 
-          {/* ORDERS & FULFILLMENT TAB */}
+          {/* ORDERS & FULFILLMENT TAB — WITH FEFO BATCH ALLOCATION, CANCEL RESTORE & RETURN QC */}
           {(tab === 'overview' || tab === 'orders') && (
             <section className="rounded-2xl border border-[#EADCD1] bg-[#FFFDFB] p-5">
-              <div className="mb-3 flex items-center justify-between">
+              <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
                 <div>
-                  <h2 className="font-sans text-sm font-bold text-[#3A2623]">Manajemen Pesanan &amp; Fulfillment</h2>
+                  <h2 className="font-sans text-sm font-bold text-[#3A2623]">
+                    Manajemen Pesanan, Alokasi Batch FEFO &amp; Inspeksi Retur
+                  </h2>
                   <p className="text-[11px] text-[#7A655E]">
-                    Resi/AWB diterbitkan melalui proses Create Shipment integrasi ekspedisi resmi.
+                    Pembatalan otomatis mengembalikan stok ke batch FEFO asal. Retur wajib melewati inspeksi QC &amp; cek kedaluwarsa sebelum restock.
                   </p>
                 </div>
               </div>
@@ -860,11 +1267,11 @@ export const AdminDashboardPage: React.FC = () => {
                   <thead>
                     <tr className="border-b border-[#EADCD1] bg-[#FBF7F2] text-left text-[10.5px] uppercase text-[#9E727F]">
                       <th className="p-2.5">Order &amp; Pembeli</th>
-                      <th className="p-2.5">Pembayaran</th>
+                      <th className="p-2.5">Batch FEFO Terpakai</th>
                       <th className="p-2.5">Status</th>
                       <th className="p-2.5">Ekspedisi &amp; AWB</th>
                       <th className="p-2.5 text-right">Total</th>
-                      <th className="p-2.5 text-right">Aksi Fulfillment</th>
+                      <th className="p-2.5 text-right">Aksi Fulfillment &amp; FEFO</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-[#F3E9E1]">
@@ -875,12 +1282,23 @@ export const AdminDashboardPage: React.FC = () => {
                           <div className="text-[10.5px] text-[#7A655E]">{o.customerName} &middot; {o.cityProvince}</div>
                         </td>
                         <td className="p-2.5">
-                          <span className="rounded-full bg-[#EBF5EF] px-2.5 py-0.5 text-[10px] font-bold text-[#1F6B43]">
+                          <div className="font-mono text-[10.5px] font-semibold text-[#3A2623]">
+                            {o.batchUsed ?? 'Batch tercatat di audit'}
+                          </div>
+                          <div className="text-[10px] text-[#7A655E]">
                             {o.paymentStatus} &middot; {o.paymentMethod}
-                          </span>
+                          </div>
                         </td>
                         <td className="p-2.5">
-                          <span className="rounded-full bg-[#FCF3F5] px-2.5 py-0.5 text-[10px] font-bold text-[#B86B78]">
+                          <span
+                            className={`rounded-full px-2.5 py-0.5 text-[10px] font-bold ${
+                              o.status === 'Cancelled' || o.status === 'Refunded'
+                                ? 'bg-[#FCECED] text-[#A32A38]'
+                                : o.status === 'Completed'
+                                  ? 'bg-[#EBF5EF] text-[#1F6B43]'
+                                  : 'bg-[#FCF3F5] text-[#B86B78]'
+                            }`}
+                          >
                             {o.status}
                           </span>
                         </td>
@@ -892,39 +1310,79 @@ export const AdminDashboardPage: React.FC = () => {
                         </td>
                         <td className="tnum p-2.5 text-right font-bold">{formatIDR(o.totalAmount)}</td>
                         <td className="p-2.5 text-right">
-                          <div className="flex justify-end gap-1.5">
-                            {!o.awb && o.status !== 'Return Requested' && (
-                              <button
-                                type="button"
-                                onClick={() =>
-                                  advanceOrderStatus(o.id, 'Shipped', 'Shipment dibuat via API ekspedisi', true)
-                                }
-                                className="ranum-btn rounded-full bg-[#B86B78] px-3 py-1 text-[10.5px] font-semibold text-white"
-                              >
-                                Buat Shipment &amp; AWB
-                              </button>
-                            )}
-                            {o.awb && o.status !== 'Completed' && o.status !== 'Refunded' && (
-                              <button
-                                type="button"
-                                onClick={() =>
-                                  advanceOrderStatus(o.id, 'Completed', 'Pesanan diterima & poin loyalty masuk')
-                                }
-                                className="ranum-btn rounded-full border border-[#1F6B43] px-3 py-1 text-[10.5px] font-semibold text-[#1F6B43]"
-                              >
-                                Selesaikan (+Poin)
-                              </button>
-                            )}
+                          <div className="flex flex-wrap justify-end gap-1.5">
+                            {!o.awb &&
+                              o.status !== 'Return Requested' &&
+                              o.status !== 'Cancelled' &&
+                              o.status !== 'Refunded' && (
+                                <button
+                                  type="button"
+                                  onClick={() =>
+                                    advanceOrderStatus(o.id, 'Shipped', 'Shipment dibuat via API ekspedisi', true)
+                                  }
+                                  className="ranum-btn rounded-full bg-[#B86B78] px-3 py-1 text-[10.5px] font-semibold text-white"
+                                >
+                                  Buat Shipment &amp; AWB
+                                </button>
+                              )}
+                            {o.awb &&
+                              o.status !== 'Completed' &&
+                              o.status !== 'Refunded' &&
+                              o.status !== 'Cancelled' &&
+                              o.status !== 'Return Requested' && (
+                                <button
+                                  type="button"
+                                  onClick={() =>
+                                    advanceOrderStatus(o.id, 'Completed', 'Pesanan diterima & poin loyalty masuk')
+                                  }
+                                  className="ranum-btn rounded-full border border-[#1F6B43] px-3 py-1 text-[10.5px] font-semibold text-[#1F6B43]"
+                                >
+                                  Selesaikan (+Poin)
+                                </button>
+                              )}
+                            {o.status !== 'Completed' &&
+                              o.status !== 'Cancelled' &&
+                              o.status !== 'Refunded' &&
+                              o.status !== 'Return Requested' && (
+                                <button
+                                  type="button"
+                                  onClick={() =>
+                                    cancelOrderFEFO(o.id, 'Dibatalkan Admin — stok dikembalikan ke batch FEFO asal')
+                                  }
+                                  className="ranum-btn rounded-full border border-[#E7C3C7] px-2.5 py-1 text-[10px] font-semibold text-[#A32A38] hover:bg-[#FCECED]"
+                                >
+                                  Batalkan (Restock FEFO)
+                                </button>
+                              )}
                             {o.status === 'Return Requested' && (
-                              <button
-                                type="button"
-                                onClick={() =>
-                                  advanceOrderStatus(o.id, 'Refunded', 'Retur diverifikasi & refund diproses')
-                                }
-                                className="ranum-btn rounded-full border border-[#A32A38] px-3 py-1 text-[10.5px] font-semibold text-[#A32A38]"
-                              >
-                                Proses Refund
-                              </button>
+                              <>
+                                <button
+                                  type="button"
+                                  onClick={() =>
+                                    inspectReturnOrderFEFO(
+                                      o.id,
+                                      true,
+                                      'Lolos QC fisik & belum kedaluwarsa — dikembalikan ke batch FEFO asal'
+                                    )
+                                  }
+                                  className="ranum-btn inline-flex items-center gap-1 rounded-full bg-[#1F6B43] px-2.5 py-1 text-[10px] font-semibold text-white"
+                                >
+                                  <CheckCircle2 className="h-3 w-3" /> QC Lolos &amp; Restock
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={() =>
+                                    inspectReturnOrderFEFO(
+                                      o.id,
+                                      false,
+                                      'Tidak layak jual / segel terbuka — dipindahkan ke karantina'
+                                    )
+                                  }
+                                  className="ranum-btn inline-flex items-center gap-1 rounded-full border border-[#A32A38] px-2.5 py-1 text-[10px] font-semibold text-[#A32A38]"
+                                >
+                                  <XCircle className="h-3 w-3" /> QC Karantina
+                                </button>
+                              </>
                             )}
                           </div>
                         </td>

@@ -35,6 +35,7 @@ import type {
   ChatMessage,
   CmsBanner,
   ConsultationSession,
+  FefoConfig,
   InventoryBatch,
   LoyaltyTransaction,
   MakeupLook,
@@ -55,6 +56,17 @@ import type {
   Voucher,
 } from '../types';
 import { formatDateID, nowTimestampID } from '../utils/format';
+import {
+  allocateStockFEFO,
+  cancelOrderRestoreFEFO,
+  compareBatchesFEFO,
+  DEFAULT_FEFO_CONFIG,
+  ensureCompleteFefoBatches,
+  inspectReturnedOrderFEFO,
+  syncCatalogFromBatches,
+  validateNewBatch,
+  type NewBatchValidationInput,
+} from '../utils/fefoEngine';
 
 export interface CustomerAddress {
   id: string;
@@ -144,6 +156,7 @@ interface RanumContextValue {
   // Cart, Checkout, Orders, Shipping Overload
   cart: CartItem[];
   addToCart: (productId: string, variantId: string, qty?: number) => void;
+  addBundleToCart: (bundleId: string) => boolean;
   updateCartQty: (productId: string, variantId: string, qty: number) => void;
   removeFromCart: (productId: string, variantId: string) => void;
   clearCart: () => void;
@@ -167,9 +180,12 @@ interface RanumContextValue {
     discountAmount: number;
     rewardVoucherId?: string;
     rewardDiscount: number;
+    idempotencyKey?: string;
   }) => Order | null;
   advanceOrderStatus: (orderId: string, nextStatus: OrderStatus, note: string, generateAwb?: boolean) => void;
+  cancelOrderFEFO: (orderId: string, reason: string) => void;
   requestOrderReturn: (orderId: string, reason: string) => void;
+  inspectReturnOrderFEFO: (orderId: string, sellableApproved: boolean, note: string) => void;
 
   // Membership & Loyalty Points Ledger
   membershipConfig: MembershipConfig;
@@ -198,6 +214,9 @@ interface RanumContextValue {
   ) => void;
   batches: InventoryBatch[];
   stockMovements: StockMovement[];
+  fefoConfig: FefoConfig;
+  updateFefoConfig: (cfg: FefoConfig) => void;
+  receiveNewBatchFEFO: (input: NewBatchValidationInput) => { ok: boolean; error?: string };
   adjustBatchStock: (
     batchId: string,
     action: 'IN' | 'ADJUSTMENT' | 'QUARANTINE' | 'OPNAME',
@@ -288,10 +307,24 @@ export const RanumProvider: React.FC<{ children: React.ReactNode }> = ({ childre
   const [deferredPrompt, setDeferredPrompt] = useState<any>(null);
   const [dismissedInstallBanner, setDismissedInstallBanner] = useState<boolean>(false);
 
-  const [products, setProducts] = useState<Product[]>(() => loadLS('ranum_products_v3', SEED_PRODUCTS));
-  const [skincareSets, setSkincareSets] = useState<SkincareSet[]>(() =>
-    loadLS('ranum_bundles_v4', SEED_SKINCARE_SETS)
+  const [batches, setBatches] = useState<InventoryBatch[]>(() => {
+    const saved = loadLS<InventoryBatch[] | null>('ranum_batches_v2', null);
+    if (saved && saved.length >= 20) return [...saved].sort(compareBatchesFEFO);
+    return ensureCompleteFefoBatches(SEED_PRODUCTS, SEED_BATCHES);
+  });
+  const [fefoConfig, setFefoConfig] = useState<FefoConfig>(() =>
+    loadLS('ranum_fefo_cfg_v1', DEFAULT_FEFO_CONFIG)
   );
+  const [processedOrderKeys] = useState<Set<string>>(() => new Set());
+
+  const [products, setProducts] = useState<Product[]>(() => {
+    const base = loadLS('ranum_products_v4', SEED_PRODUCTS);
+    return syncCatalogFromBatches(base, ensureCompleteFefoBatches(base, SEED_BATCHES), SEED_SKINCARE_SETS).products;
+  });
+  const [skincareSets, setSkincareSets] = useState<SkincareSet[]>(() => {
+    const base = loadLS('ranum_bundles_v5', SEED_SKINCARE_SETS);
+    return syncCatalogFromBatches(SEED_PRODUCTS, ensureCompleteFefoBatches(SEED_PRODUCTS, SEED_BATCHES), base).bundles;
+  });
   const [makeupLooks] = useState<MakeupLook[]>(SEED_MAKEUP_LOOKS);
   const [wishlist, setWishlist] = useState<string[]>(() =>
     loadLS('ranum_wishlist_v1', ['mk-cushion', 'sk-ceramide', 'mk-lipcream'])
@@ -337,9 +370,8 @@ export const RanumProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     loadLS('ranum_redeemed_v1', INITIAL_REDEEMED)
   );
 
-  const [batches, setBatches] = useState<InventoryBatch[]>(() => loadLS('ranum_batches_v1', SEED_BATCHES));
   const [stockMovements, setStockMovements] = useState<StockMovement[]>(() =>
-    loadLS('ranum_movements_v1', SEED_STOCK_MOVEMENTS)
+    loadLS('ranum_movements_v2', SEED_STOCK_MOVEMENTS)
   );
   const [banners, setBanners] = useState<CmsBanner[]>(() => loadLS('ranum_banners_v1', SEED_BANNERS));
   const [articles, setArticles] = useState<BeautyArticle[]>(SEED_ARTICLES);
@@ -369,8 +401,8 @@ export const RanumProvider: React.FC<{ children: React.ReactNode }> = ({ childre
   // Persist key slices to localStorage safely
   useEffect(() => {
     try {
-      localStorage.setItem('ranum_products_v3', JSON.stringify(products));
-      localStorage.setItem('ranum_bundles_v4', JSON.stringify(skincareSets));
+      localStorage.setItem('ranum_products_v4', JSON.stringify(products));
+      localStorage.setItem('ranum_bundles_v5', JSON.stringify(skincareSets));
       localStorage.setItem('ranum_role', JSON.stringify(role));
       localStorage.setItem('ranum_cart_v1', JSON.stringify(cart));
       localStorage.setItem('ranum_wishlist_v1', JSON.stringify(wishlist));
@@ -379,7 +411,9 @@ export const RanumProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       localStorage.setItem('ranum_ledger_v1', JSON.stringify(loyaltyLedger));
       localStorage.setItem('ranum_redeemed_v1', JSON.stringify(redeemedVouchers));
       localStorage.setItem('ranum_consultations_v1', JSON.stringify(consultations));
-      localStorage.setItem('ranum_batches_v1', JSON.stringify(batches));
+      localStorage.setItem('ranum_batches_v2', JSON.stringify(batches));
+      localStorage.setItem('ranum_movements_v2', JSON.stringify(stockMovements));
+      localStorage.setItem('ranum_fefo_cfg_v1', JSON.stringify(fefoConfig));
       localStorage.setItem('ranum_banners_v1', JSON.stringify(banners));
       localStorage.setItem('ranum_audit_v1', JSON.stringify(auditLogs));
       localStorage.setItem('ranum_beauty_profile_v1', JSON.stringify(beautyProfile));
@@ -398,6 +432,8 @@ export const RanumProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     redeemedVouchers,
     consultations,
     batches,
+    stockMovements,
+    fefoConfig,
     banners,
     auditLogs,
     beautyProfile,
@@ -811,6 +847,45 @@ export const RanumProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     );
   };
 
+  const addBundleToCart = (bundleId: string): boolean => {
+    const bundle = skincareSets.find((b) => b.id === bundleId && b.active);
+    if (!bundle) {
+      pushToast('error', 'Paket bundle sedang tidak aktif.');
+      return false;
+    }
+    // Validate FEFO availability of EVERY component product before adding
+    const components: { productId: string; variantId: string; stockAvailable: number; name: string }[] = [];
+    for (const pid of bundle.productIds) {
+      const prod = products.find((p) => p.id === pid && p.published);
+      const firstActive = prod?.variants.find((v) => v.active && v.stockAvailable > 0);
+      if (!prod || !firstActive) {
+        pushToast('error', `Salah satu produk dalam "${bundle.name}" sedang kehabisan stok FEFO.`);
+        return false;
+      }
+      components.push({
+        productId: prod.id,
+        variantId: firstActive.id,
+        stockAvailable: firstActive.stockAvailable,
+        name: prod.name,
+      });
+    }
+    setCart((prev) => {
+      let next = [...prev];
+      for (const comp of components) {
+        const idx = next.findIndex((i) => i.productId === comp.productId && i.variantId === comp.variantId);
+        if (idx >= 0) {
+          const capped = Math.min(comp.stockAvailable, next[idx].quantity + 1);
+          next[idx] = { ...next[idx], quantity: capped };
+        } else {
+          next.push({ productId: comp.productId, variantId: comp.variantId, quantity: 1 });
+        }
+      }
+      return next;
+    });
+    pushToast('success', `Paket "${bundle.name}" (${components.length} produk FEFO) masuk ke tas belanja.`);
+    return true;
+  };
+
   const updateCartQty = (productId: string, variantId: string, qty: number) => {
     if (qty <= 0) {
       removeFromCart(productId, variantId);
@@ -928,6 +1003,34 @@ export const RanumProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     const orderId = `RNM-0${seq}`;
     const invoiceNumber = `INV/RNM/2026/12/00${seq}`;
     const nowStr = nowTimestampID();
+    const idemKey = params.idempotencyKey ?? `idem-${orderId}-${subtotal}-${orderItems.map((i) => `${i.variantId}:${i.qty}`).join(',')}`;
+
+    // AUTOMATIC ATOMIC FEFO STOCK ALLOCATION (First Expired, First Out — NEVER FIFO!)
+    const fefoResult = allocateStockFEFO({
+      batches,
+      requests: orderItems.map((oi) => ({
+        productId: oi.productId,
+        variantId: oi.variantId,
+        sku: oi.sku,
+        productName: oi.productName,
+        variantLabel: oi.variantLabel,
+        qty: oi.qty,
+      })),
+      orderId,
+      actor: 'Sistem Otomatis FEFO (Checkout)',
+      idempotencyKey: idemKey,
+      processedKeys: processedOrderKeys,
+      reasonPrefix: 'Pengeluaran otomatis FEFO pesanan',
+    });
+
+    if (!fefoResult.ok) {
+      pushToast('error', fefoResult.error ?? 'Alokasi stok FEFO gagal: stok tidak mencukupi atau kedaluwarsa.');
+      return null;
+    }
+
+    const batchSummary = Array.from(
+      new Set(fefoResult.allocations.map((a) => `${a.batchNumber} (Exp ${a.expiryDate}, ${a.qty}u)`))
+    ).join(' / ');
 
     const newOrder: Order = {
       id: orderId,
@@ -952,33 +1055,28 @@ export const RanumProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       etaText: params.etaText,
       overloadAffected: overloadConfig.active && overloadConfig.affectedRegions.some((r) => addr.cityProvince.includes(r)),
       status: 'Payment Confirmed',
-      packingNote: 'Cek FEFO batch sebelum pengemasan',
+      packingNote: `Alokasi FEFO otomatis: ${batchSummary}`,
+      batchUsed: batchSummary,
+      batchAllocations: fefoResult.allocations,
+      idempotencyKey: idemKey,
+      returnInspectionStatus: 'none',
       timeline: [
-        { status: 'Pending Payment', timestamp: nowStr, actor: 'Customer', note: 'Pesanan dibuat & stok terreservasi' },
+        { status: 'Pending Payment', timestamp: nowStr, actor: 'Customer', note: 'Pesanan dibuat & batch FEFO dialokasikan otomatis' },
         {
           status: 'Payment Confirmed',
           timestamp: nowStr,
           actor: 'Payment Gateway Webhook',
-          note: `Pembayaran ${params.paymentMethod} terverifikasi oleh server`,
+          note: `Pembayaran ${params.paymentMethod} terverifikasi · FEFO: ${batchSummary}`,
         },
       ],
     };
 
-    // Deduct stock atomically
-    setProducts((prev) =>
-      prev.map((p) => ({
-        ...p,
-        variants: p.variants.map((v) => {
-          const ordered = orderItems.find((oi) => oi.variantId === v.id);
-          if (!ordered) return v;
-          return {
-            ...v,
-            stockAvailable: Math.max(0, v.stockAvailable - ordered.qty),
-            stockReserved: v.stockReserved + ordered.qty,
-          };
-        }),
-      }))
-    );
+    // Commit updated FEFO batches & reconcile product + bundle stock atomically
+    const synced = syncCatalogFromBatches(products, fefoResult.updatedBatches, skincareSets);
+    setBatches(fefoResult.updatedBatches);
+    setStockMovements((prev) => [...fefoResult.movements, ...prev]);
+    setProducts(synced.products);
+    setSkincareSets(synced.bundles);
 
     if (params.rewardVoucherId) {
       setRedeemedVouchers((prev) =>
@@ -987,20 +1085,134 @@ export const RanumProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     }
 
     setOrders((prev) => [newOrder, ...prev]);
+    appendAuditLog('Inventory', 'FEFO_AUTO_ALLOCATE', `Order #${orderId} dialokasikan otomatis via FEFO: ${batchSummary}`);
     setNotifications((prev) => [
       {
         id: `ntf-${Date.now()}`,
         category: 'transaction',
         title: `Pembayaran Terkonfirmasi · ${orderId}`,
-        body: `Pesanan senilai Rp${totalAmount.toLocaleString('id-ID')} via ${params.paymentMethod} telah dikonfirmasi webhook.`,
+        body: `Pesanan senilai Rp${totalAmount.toLocaleString('id-ID')} via ${params.paymentMethod} telah dialokasikan FEFO otomatis.`,
         timeAgo: 'Baru saja',
         read: false,
       },
       ...prev,
     ]);
     clearCart();
-    pushToast('success', `Pesanan ${orderId} berhasil dibuat & pembayaran terverifikasi server!`);
+    pushToast('success', `Pesanan ${orderId} berhasil dibuat dengan alokasi batch FEFO otomatis!`);
     return newOrder;
+  };
+
+  const cancelOrderFEFO = (orderId: string, reason: string) => {
+    const target = orders.find((o) => o.id === orderId);
+    if (!target || target.status === 'Cancelled' || target.status === 'Refunded') return;
+    if (target.batchAllocations && target.batchAllocations.length > 0) {
+      const restored = cancelOrderRestoreFEFO({
+        batches,
+        allocations: target.batchAllocations,
+        orderId,
+        actor: `${currentUserLabel} (${role.toUpperCase()})`,
+      });
+      const synced = syncCatalogFromBatches(products, restored.updatedBatches, skincareSets);
+      setBatches(restored.updatedBatches);
+      setStockMovements((prev) => [...restored.movements, ...prev]);
+      setProducts(synced.products);
+      setSkincareSets(synced.bundles);
+    }
+    setOrders((prev) =>
+      prev.map((o) =>
+        o.id === orderId
+          ? {
+              ...o,
+              status: 'Cancelled',
+              timeline: [
+                ...o.timeline,
+                {
+                  status: 'Cancelled',
+                  timestamp: nowTimestampID(),
+                  actor: `${currentUserLabel} (${role.toUpperCase()})`,
+                  note: `${reason} · Alokasi FEFO dikembalikan ke batch asal`,
+                },
+              ],
+            }
+          : o
+      )
+    );
+    appendAuditLog('Orders', 'CANCEL_FEFO_RESTORE', `Order #${orderId} dibatalkan; stok dikembalikan ke batch FEFO asal.`);
+    pushToast('info', `Pesanan #${orderId} dibatalkan & stok dikembalikan otomatis ke batch asal.`);
+  };
+
+  const inspectReturnOrderFEFO = (orderId: string, sellableApproved: boolean, note: string) => {
+    const target = orders.find((o) => o.id === orderId);
+    if (!target) return;
+    const allocs =
+      target.batchAllocations && target.batchAllocations.length > 0
+        ? target.batchAllocations
+        : target.items
+            .map((it) => {
+              const b = batches.find((x) => x.variantId === it.variantId || x.sku === it.sku);
+              return b
+                ? {
+                    batchId: b.id,
+                    batchNumber: b.batchNumber,
+                    sku: b.sku,
+                    productId: it.productId,
+                    variantId: it.variantId,
+                    productName: it.productName,
+                    variantLabel: it.variantLabel,
+                    receivedDate: b.receivedDate ?? b.manufactureDate,
+                    expiryDate: b.expiryDate,
+                    qty: it.qty,
+                  }
+                : null;
+            })
+            .filter((x): x is NonNullable<typeof x> => Boolean(x));
+
+    const inspected = inspectReturnedOrderFEFO({
+      batches,
+      allocations: allocs,
+      orderId,
+      actor: `${currentUserLabel} (QC FEFO)`,
+      sellableApproved,
+      inspectionNote: note,
+    });
+    const synced = syncCatalogFromBatches(products, inspected.updatedBatches, skincareSets);
+    setBatches(inspected.updatedBatches);
+    setStockMovements((prev) => [...inspected.movements, ...prev]);
+    setProducts(synced.products);
+    setSkincareSets(synced.bundles);
+    setOrders((prev) =>
+      prev.map((o) =>
+        o.id === orderId
+          ? {
+              ...o,
+              status: 'Returned',
+              returnInspectionStatus: sellableApproved ? 'approved_restocked' : 'quarantined_unusable',
+              timeline: [
+                ...o.timeline,
+                {
+                  status: 'Returned',
+                  timestamp: nowTimestampID(),
+                  actor: `${currentUserLabel} (QC FEFO)`,
+                  note: sellableApproved
+                    ? `Inspeksi Retur LOLOS (${note}) → dikembalikan ke batch asal`
+                    : `Inspeksi Retur KARANTINA (${note}) → tidak masuk stok jual`,
+                },
+              ],
+            }
+          : o
+      )
+    );
+    appendAuditLog(
+      'Inventory',
+      sellableApproved ? 'RETURN_QC_RESTOCK' : 'RETURN_QC_QUARANTINE',
+      `Retur #${orderId}: ${sellableApproved ? 'Layak jual & restock batch asal' : 'Masuk karantina'} (${note})`
+    );
+    pushToast(
+      sellableApproved ? 'success' : 'warn',
+      sellableApproved
+        ? `Retur #${orderId} lolos inspeksi QC & kembali ke batch asal FEFO.`
+        : `Retur #${orderId} dimasukkan ke karantina (tidak menambah stok jual).`
+    );
   };
 
   const advanceOrderStatus = (orderId: string, nextStatus: OrderStatus, note: string, generateAwb = false) => {
@@ -1200,6 +1412,74 @@ export const RanumProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     pushToast('success', 'Data paket bundle & aset visual berhasil diperbarui.');
   };
 
+  const updateFefoConfig = (cfg: FefoConfig) => {
+    setFefoConfig(cfg);
+    appendAuditLog(
+      'Inventory',
+      'UPDATE_FEFO_CONFIG',
+      `Batas peringatan FEFO diperbarui: Mendekati <= ${cfg.nearExpiryDays}h, Segera <= ${cfg.urgentExpiryDays}h, Stok Rendah <= ${cfg.lowStockThreshold}`
+    );
+    pushToast('success', 'Konfigurasi batas peringatan FEFO tersimpan.');
+  };
+
+  const receiveNewBatchFEFO = (input: NewBatchValidationInput): { ok: boolean; error?: string } => {
+    const check = validateNewBatch(input, batches);
+    if (!check.valid) {
+      pushToast('error', check.error ?? 'Data batch baru tidak valid.');
+      return { ok: false, error: check.error };
+    }
+    const newBatch: InventoryBatch = {
+      id: `bat-${Date.now()}`,
+      batchNumber: input.batchNumber.trim().toUpperCase(),
+      sku: input.sku,
+      productId: input.productId,
+      variantId: input.variantId,
+      productName: input.productName,
+      variantLabel: input.variantLabel,
+      manufactureDate: input.receivedDate,
+      receivedDate: input.receivedDate,
+      expiryDate: input.expiryDate,
+      qtyInitial: input.qtyInitial,
+      qtyAvailable: input.qtyInitial,
+      qtyReserved: 0,
+      qtyDamaged: 0,
+      qtyQuarantine: 0,
+      unitCost: input.unitCost,
+      reorderThreshold: input.reorderThreshold ?? fefoConfig.lowStockThreshold,
+      supplierRef: input.supplierRef.trim(),
+      blockedForSale: false,
+    };
+    const nextBatches = [...batches, newBatch].sort(compareBatchesFEFO);
+    const synced = syncCatalogFromBatches(products, nextBatches, skincareSets);
+    setBatches(nextBatches);
+    setProducts(synced.products);
+    setSkincareSets(synced.bundles);
+    setStockMovements((prev) => [
+      {
+        id: `mv-in-${Date.now()}`,
+        timestamp: nowTimestampID(),
+        batchNumber: newBatch.batchNumber,
+        sku: newBatch.sku,
+        productName: newBatch.productName,
+        receivedDate: newBatch.receivedDate,
+        expiryDate: newBatch.expiryDate,
+        type: 'IN',
+        qtyDelta: newBatch.qtyInitial ?? newBatch.qtyAvailable,
+        remainingBatchQty: newBatch.qtyAvailable,
+        actor: `${currentUserLabel} (${role.toUpperCase()})`,
+        reason: `Penerimaan stok batch baru dari ${newBatch.supplierRef} (Exp ${newBatch.expiryDate})`,
+      },
+      ...prev,
+    ]);
+    appendAuditLog(
+      'Inventory',
+      'RECEIVE_BATCH_FEFO',
+      `Penerimaan batch ${newBatch.batchNumber} (${newBatch.sku}, +${newBatch.qtyAvailable} unit, Exp ${newBatch.expiryDate})`
+    );
+    pushToast('success', `Batch baru ${newBatch.batchNumber} (+${newBatch.qtyAvailable} unit) dicatat & diurutkan FEFO.`);
+    return { ok: true };
+  };
+
   const adjustBatchStock = (
     batchId: string,
     action: 'IN' | 'ADJUSTMENT' | 'QUARANTINE' | 'OPNAME',
@@ -1208,40 +1488,48 @@ export const RanumProvider: React.FC<{ children: React.ReactNode }> = ({ childre
   ) => {
     const target = batches.find((b) => b.id === batchId);
     if (!target) return;
-    setBatches((prev) =>
-      prev.map((b) => {
-        if (b.id !== batchId) return b;
-        if (action === 'QUARANTINE') {
-          const moved = Math.min(b.qtyAvailable, Math.abs(qtyDelta));
-          return {
-            ...b,
-            qtyAvailable: b.qtyAvailable - moved,
-            qtyQuarantine: b.qtyQuarantine + moved,
-            blockedForSale: b.qtyAvailable - moved === 0,
-          };
-        }
+    const nextBatches = batches.map((b) => {
+      if (b.id !== batchId) return b;
+      if (action === 'QUARANTINE') {
+        const moved = Math.min(b.qtyAvailable, Math.abs(qtyDelta));
         return {
           ...b,
-          qtyAvailable: Math.max(0, b.qtyAvailable + qtyDelta),
-          blockedForSale: Math.max(0, b.qtyAvailable + qtyDelta) === 0 && b.qtyQuarantine > 0,
+          qtyAvailable: b.qtyAvailable - moved,
+          qtyQuarantine: b.qtyQuarantine + moved,
+          blockedForSale: b.qtyAvailable - moved === 0,
         };
-      })
-    );
+      }
+      const nextAvail = Math.max(0, b.qtyAvailable + qtyDelta);
+      return {
+        ...b,
+        qtyAvailable: nextAvail,
+        blockedForSale: nextAvail === 0 && b.qtyQuarantine > 0,
+      };
+    });
+    const updatedTarget = nextBatches.find((b) => b.id === batchId);
+    const synced = syncCatalogFromBatches(products, nextBatches, skincareSets);
+    setBatches(nextBatches);
+    setProducts(synced.products);
+    setSkincareSets(synced.bundles);
     setStockMovements((prev) => [
       {
         id: `mv-${Date.now()}`,
         timestamp: nowTimestampID(),
         batchNumber: target.batchNumber,
         sku: target.sku,
+        productName: target.productName,
+        receivedDate: target.receivedDate ?? target.manufactureDate,
+        expiryDate: target.expiryDate,
         type: action,
-        qtyDelta,
+        qtyDelta: action === 'QUARANTINE' ? -Math.min(target.qtyAvailable, Math.abs(qtyDelta)) : qtyDelta,
+        remainingBatchQty: updatedTarget?.qtyAvailable ?? 0,
         actor: `${currentUserLabel} (${role.toUpperCase()})`,
         reason,
       },
       ...prev,
     ]);
     appendAuditLog('Inventory', `BATCH_${action}`, `Batch ${target.batchNumber} (${target.sku}) Δ${qtyDelta}: ${reason}`);
-    pushToast('success', `Mutasi stok batch ${target.batchNumber} tercatat.`);
+    pushToast('success', `Mutasi stok batch ${target.batchNumber} tercatat & stok produk tersinkron FEFO.`);
   };
 
   const publishBanner = (bannerId: string) => {
@@ -1353,6 +1641,7 @@ export const RanumProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     toggleSessionBeautyProfileShare,
     cart,
     addToCart,
+    addBundleToCart,
     updateCartQty,
     removeFromCart,
     clearCart,
@@ -1367,7 +1656,9 @@ export const RanumProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     orders,
     placeOrder,
     advanceOrderStatus,
+    cancelOrderFEFO,
     requestOrderReturn,
+    inspectReturnOrderFEFO,
     membershipConfig,
     updateMembershipConfig,
     eligibleSpend12Mo,
@@ -1382,6 +1673,9 @@ export const RanumProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     updateBundle,
     batches,
     stockMovements,
+    fefoConfig,
+    updateFefoConfig,
+    receiveNewBatchFEFO,
     adjustBatchStock,
     banners,
     articles,
